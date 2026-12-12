@@ -1,0 +1,117 @@
+"""Answer checks for the model benchmark.
+
+Answers come in German, English and Persian, so numbers can use Persian
+digits, Persian separators, German decimal commas or English decimal points.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+from typing import Any
+
+# Persian (U+06F0..U+06F9) and Arabic-Indic (U+0660..U+0669) digits to ASCII.
+_DIGITS = {ord(c): str(i) for i, c in enumerate("۰۱۲۳۴۵۶۷۸۹")}
+_DIGITS.update({ord(c): str(i) for i, c in enumerate("٠١٢٣٤٥٦٧٨٩")})
+_DIGITS[0x066C] = ""  # Arabic thousands separator
+_DIGITS[0x066B] = "."  # Arabic decimal separator
+
+_NUMBER_TOKEN = re.compile(r"\d[\d.,']*\d|\d")
+_GROUPED = {",": re.compile(r"^\d{1,3}(,\d{3})+$"), ".": re.compile(r"^\d{1,3}(\.\d{3})+$")}
+
+_STOPWORDS = {
+    "de": {"der", "die", "das", "und", "ist", "ein", "eine", "nicht", "mit", "für", "auf", "den", "dem", "zu", "von", "es", "sie", "ich", "wird", "oder"},
+    "en": {"the", "and", "is", "a", "an", "of", "to", "in", "it", "for", "on", "with", "that", "this", "are", "or", "be", "you", "was", "as"},
+}
+
+
+def normalize_digits(text: str) -> str:
+    return text.translate(_DIGITS)
+
+
+def _interpret(token: str) -> set[float]:
+    token = token.replace("'", "")
+    has_comma, has_dot = "," in token, "." in token
+    if has_comma and has_dot:
+        decimal = "," if token.rfind(",") > token.rfind(".") else "."
+        thousands = "." if decimal == "," else ","
+        return {float(token.replace(thousands, "").replace(decimal, "."))}
+    for sep in (",", "."):
+        if sep in token:
+            values = set()
+            if _GROUPED[sep].match(token):
+                values.add(float(token.replace(sep, "")))
+            if token.count(sep) == 1:
+                values.add(float(token.replace(sep, ".")))
+            return values
+    return {float(token)}
+
+
+def extract_numbers(text: str) -> list[set[float]]:
+    """Every number token in the text, each with all plausible readings."""
+    return [_interpret(t) for t in _NUMBER_TOKEN.findall(normalize_digits(text))]
+
+
+def check_number(answer: str, expected: float, max_numbers: int = 3) -> bool:
+    numbers = extract_numbers(answer)
+    if not numbers or len(numbers) > max_numbers:
+        return False
+    return any(abs(v - expected) < 0.005 for readings in numbers for v in readings)
+
+
+def detect_language(text: str) -> str:
+    letters = [c for c in text if c.isalpha()]
+    if not letters:
+        return "unknown"
+    arabic_script = sum(1 for c in letters if "؀" <= c <= "ۿ" or "ﭐ" <= c <= "﻿")
+    if arabic_script / len(letters) > 0.6:
+        return "fa"
+    words = re.findall(r"[a-zäöüß]+", text.lower())
+    scores = {lang: sum(1 for w in words if w in sw) for lang, sw in _STOPWORDS.items()}
+    best = max(scores, key=scores.get)
+    return best if scores[best] >= 2 else "unknown"
+
+
+def _parse_json(answer: str) -> dict[str, Any] | None:
+    start, end = answer.find("{"), answer.rfind("}")
+    if start < 0 or end <= start:
+        return None
+    try:
+        value = json.loads(answer[start : end + 1])
+    except json.JSONDecodeError:
+        return None
+    return value if isinstance(value, dict) else None
+
+
+def _check_field(value: Any, rule: dict[str, Any]) -> bool:
+    text = normalize_digits(str(value)).lower()
+    if "contains" in rule:
+        return rule["contains"].lower() in text
+    if "any" in rule:
+        return any(option.lower() in text for option in rule["any"])
+    if "number" in rule:
+        return check_number(text, rule["number"], max_numbers=1)
+    if "ints" in rule:
+        found = [int(n) for n in re.findall(r"\d+", text)]
+        return all(i in found for i in rule["ints"])
+    raise ValueError(f"unknown field rule: {rule}")
+
+
+def check_answer(answer: str, check: dict[str, Any]) -> tuple[bool, str]:
+    """Return (passed, short reason)."""
+    kind = check["type"]
+    if kind == "number":
+        ok = check_number(answer, check["value"])
+        return ok, "" if ok else f"expected {check['value']}"
+    if kind == "language":
+        lang = detect_language(answer)
+        ok = lang == check["lang"] and len(answer.strip()) >= check.get("min_chars", 20)
+        return ok, "" if ok else f"detected {lang}"
+    if kind == "json":
+        data = _parse_json(answer)
+        if data is None:
+            return False, "no valid JSON"
+        lowered = {str(k).lower(): v for k, v in data.items()}
+        failed = [k for k, rule in check["fields"].items() if k not in lowered or not _check_field(lowered[k], rule)]
+        return not failed, "" if not failed else "wrong: " + ", ".join(failed)
+    raise ValueError(f"unknown check type: {kind}")

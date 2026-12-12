@@ -1,0 +1,383 @@
+{
+  "date": "2026-12-12",
+  "host": {
+    "chip": "Apple M2 Pro",
+    "memory_gb": 32,
+    "os": "macOS 27.2.1"
+  },
+  "ollama": "0.40.21",
+  "settings": {
+    "num_ctx": 8192,
+    "repeat": 3,
+    "think": false,
+    "temperature": 0
+  },
+  "results": [
+    {
+      "model": "gemma4:12b-mlx",
+      "load_s": 4.4,
+      "memory_gb": 7.7,
+      "gpu_share": 1.0,
+      "gen_tok_s": 21.8,
+      "ttft_s": 0.11,
+      "prompt_tokens": 2964,
+      "prefill_tok_s": 200.1,
+      "long_ttft_s": 14.98,
+      "answers": [
+        {
+          "id": "en-receipt-total",
+          "lang": "en",
+          "category": "documents",
+          "passed": true,
+          "reason": "",
+          "answer": "23.47"
+        },
+        {
+          "id": "de-receipt-total",
+          "lang": "de",
+          "category": "documents",
+          "passed": true,
+          "reason": "",
+          "answer": "11,40"
+        },
+        {
+          "id": "fa-receipt-total",
+          "lang": "fa",
+          "category": "documents",
+          "passed": true,
+          "reason": "",
+          "answer": "۲۴۵٬۰۰۰"
+        },
+        {
+          "id": "en-receipt-json",
+          "lang": "en",
+          "category": "extraction",
+          "passed": true,
+          "reason": "",
+          "answer": "{\n  \"merchant\": \"GREEN BASKET MARKET\",\n  \"date\": \"2026-11-03\",\n  \"total\": 23.47,\n  \"currency\": \"USD\"\n}"
+        },
+        {
+          "id": "de-receipt-json",
+          "lang": "de",
+          "category": "extraction",
+          "passed": true,
+          "reason": "",
+          "answer": "{\n  \"merchant\": \"Bäckerei Sonnenschein\",\n  \"date\": \"14.11.2026\",\n  \"total\": 11.40,\n  \"currency\": \"EUR\"\n}"
+        },
+        {
+          "id": "fa-receipt-json",
+          "lang": "fa",
+          "category": "extraction",
+          "passed": true,
+          "reason": "",
+          "answer": "{\n  \"merchant\": \"فروشگاه ستاره\",\n  \"date\": \"۱۴۰۵/۰۸/۲۰\",\n  \"total\": 245000,\n  \"currency\": \"تومان\"\n}"
+        },
+        {
+          "id": "en-time-math",
+          "lang": "en",
+          "category": "reasoning",
+          "passed": true,
+          "reason": "",
+          "answer": "155"
+        },
+        {
+          "id": "de-bottles",
+          "lang": "de",
+          "category": "reasoning",
+          "passed": true,
+          "reason": "",
+          "answer": "29"
+        },
+        {
+          "id": "fa-money",
+          "lang": "fa",
+          "category": "reasoning",
+          "passed": true,
+          "reason": "",
+          "answer": "۳۲۰"
+        },
+        {
+          "id": "en-id-expiry",
+          "lang": "en",
+          "category": "reasoning",
+          "passed": false,
+          "reason": "expected 79",
+          "answer": "88"
+        },
+        {
+          "id": "en-code-output",
+          "lang": "en",
+          "category": "coding",
+          "passed": false,
+          "reason": "expected 133",
+          "answer": "110"
+        },
+        {
+          "id": "de-language",
+          "lang": "de",
+          "category": "language",
+          "passed": true,
+          "reason": "",
+          "answer": "Kassenbons dienen als wichtiges Nachweisdokument für die Garantie und Rückgabe von Produkten bei Mängeln oder Fehlkäufen. Zudem sind sie für die private Buchführung und die steuerliche Absetzbarkeit von Ausgaben unverzichtbar."
+        },
+        {
+          "id": "fa-language",
+          "lang": "fa",
+          "category": "language",
+          "passed": true,
+          "reason": "",
+          "answer": "نگه‌داشتن رسیدهای خرید به دو دلیل اصلی اهمیت دارد:\n\n۱. **ثابت کردن مالکیت و ضمانت‌مراحز:** رسیدها به عنوان مدرکی برای گارانتی، تعویض یا مرجوع کردن کالا در صورت بروز مشکل عمل می‌کنند.\n\n۲. **مدیریت مالی و مالیات:** این رسیدها به شما کمک می‌کنند تا هزینه‌های خود را دقیق‌تر رصد کنید و در زمان محاسبه مالیات یا بررسی بودجه، مستندات معتبری در اختیار داشته باشید."
+        }
+      ],
+      "score": "11/13",
+      "score_en": "3/5",
+      "score_de": "4/4",
+      "score_fa": "4/4",
+      "think": false
+    },
+    {
+      "model": "gemma4:12b-it-q4_K_M",
+      "load_s": 7.2,
+      "memory_gb": 0.9,
+      "gpu_share": 1.0,
+      "gen_tok_s": 18.2,
+      "ttft_s": 0.16,
+      "prompt_tokens": 2964,
+      "prefill_tok_s": 167.2,
+      "long_ttft_s": 17.75,
+      "answers": [
+        {
+          "id": "en-receipt-total",
+          "lang": "en",
+          "category": "documents",
+          "passed": true,
+          "reason": "",
+          "answer": "23.47"
+        },
+        {
+          "id": "de-receipt-total",
+          "lang": "de",
+          "category": "documents",
+          "passed": true,
+          "reason": "",
+          "answer": "11,40"
+        },
+        {
+          "id": "fa-receipt-total",
+          "lang": "fa",
+          "category": "documents",
+          "passed": true,
+          "reason": "",
+          "answer": "۲۴۵٬۰۰۰"
+        },
+        {
+          "id": "en-receipt-json",
+          "lang": "en",
+          "category": "extraction",
+          "passed": true,
+          "reason": "",
+          "answer": "{\n  \"merchant\": \"GREEN BASKET MARKET\",\n  \"date\": \"2026-11-03\",\n  \"total\": 23.47,\n  \"currency\": \"USD\"\n}"
+        },
+        {
+          "id": "de-receipt-json",
+          "lang": "de",
+          "category": "extraction",
+          "passed": true,
+          "reason": "",
+          "answer": "{\n  \"merchant\": \"Bäckerei Sonnenschein\",\n  \"date\": \"14.11.2026\",\n  \"total\": 11.40,\n  \"currency\": \"EUR\"\n}"
+        },
+        {
+          "id": "fa-receipt-json",
+          "lang": "fa",
+          "category": "extraction",
+          "passed": true,
+          "reason": "",
+          "answer": "{\n  \"merchant\": \"فروشگاه ستاره\",\n  \"date\": \"۱۴۰۵/۰۸/۲۰\",\n  \"total\": 245000,\n  \"currency\": \"تومان\"\n}"
+        },
+        {
+          "id": "en-time-math",
+          "lang": "en",
+          "category": "reasoning",
+          "passed": true,
+          "reason": "",
+          "answer": "155"
+        },
+        {
+          "id": "de-bottles",
+          "lang": "de",
+          "category": "reasoning",
+          "passed": true,
+          "reason": "",
+          "answer": "29"
+        },
+        {
+          "id": "fa-money",
+          "lang": "fa",
+          "category": "reasoning",
+          "passed": true,
+          "reason": "",
+          "answer": "۳۲۰"
+        },
+        {
+          "id": "en-id-expiry",
+          "lang": "en",
+          "category": "reasoning",
+          "passed": false,
+          "reason": "expected 79",
+          "answer": "88"
+        },
+        {
+          "id": "en-code-output",
+          "lang": "en",
+          "category": "coding",
+          "passed": false,
+          "reason": "expected 133",
+          "answer": "108"
+        },
+        {
+          "id": "de-language",
+          "lang": "de",
+          "category": "language",
+          "passed": true,
+          "reason": "",
+          "answer": "Kassenbons dienen als wichtiger Nachweis für getätigte Ausgaben, was besonders bei der Steuererklärung oder bei Garantieansprüchen von Produkten entscheidend ist. Zudem ermöglichen sie es, den Überblick über das eigene Budget zu behalten und Fehlbuchungen oder Preisdifferenzen schnell zu reklamieren."
+        },
+        {
+          "id": "fa-language",
+          "lang": "fa",
+          "category": "language",
+          "passed": true,
+          "reason": "",
+          "answer": "نگه داشتن رسیدهای خرید برای **ثبت دقیق هزینه‌ها و مدیریت بودجه** شخصی یا تجاری ضروری است تا از هدررفت منابع جلوگیری شود. همچنین، این رسیدها در صورت بروز مشکلات با فروشنده یا برای **مطالبات مالیاتی و حسابرسی**، به عنوان مدرک قانونی معتبر عمل می‌کنند."
+        }
+      ],
+      "score": "11/13",
+      "score_en": "3/5",
+      "score_de": "4/4",
+      "score_fa": "4/4",
+      "think": false
+    },
+    {
+      "model": "qwen3.8:27b-mlx",
+      "load_s": 10.5,
+      "memory_gb": 18.5,
+      "gpu_share": 1.0,
+      "gen_tok_s": 13.7,
+      "ttft_s": 0.3,
+      "prompt_tokens": 3023,
+      "prefill_tok_s": 93.3,
+      "long_ttft_s": 32.81,
+      "answers": [
+        {
+          "id": "en-receipt-total",
+          "lang": "en",
+          "category": "documents",
+          "passed": true,
+          "reason": "",
+          "answer": "23.47"
+        },
+        {
+          "id": "de-receipt-total",
+          "lang": "de",
+          "category": "documents",
+          "passed": true,
+          "reason": "",
+          "answer": "11,40"
+        },
+        {
+          "id": "fa-receipt-total",
+          "lang": "fa",
+          "category": "documents",
+          "passed": true,
+          "reason": "",
+          "answer": "۲۴۵٬۰۰۰"
+        },
+        {
+          "id": "en-receipt-json",
+          "lang": "en",
+          "category": "extraction",
+          "passed": true,
+          "reason": "",
+          "answer": "{\n  \"merchant\": \"GREEN BASKET MARKET\",\n  \"date\": \"2026-11-03\",\n  \"total\": 23.47,\n  \"currency\": \"USD\"\n}"
+        },
+        {
+          "id": "de-receipt-json",
+          "lang": "de",
+          "category": "extraction",
+          "passed": true,
+          "reason": "",
+          "answer": "{\n  \"merchant\": \"Bäckerei Sonnenschein\",\n  \"date\": \"14.11.2026\",\n  \"total\": 11.40,\n  \"currency\": \"EUR\"\n}"
+        },
+        {
+          "id": "fa-receipt-json",
+          "lang": "fa",
+          "category": "extraction",
+          "passed": true,
+          "reason": "",
+          "answer": "{\n  \"merchant\": \"فروشگاه ستاره\",\n  \"date\": \"۱۴۰۵/۰۸/۲۰\",\n  \"total\": 245000,\n  \"currency\": \"تومان\"\n}"
+        },
+        {
+          "id": "en-time-math",
+          "lang": "en",
+          "category": "reasoning",
+          "passed": true,
+          "reason": "",
+          "answer": "155"
+        },
+        {
+          "id": "de-bottles",
+          "lang": "de",
+          "category": "reasoning",
+          "passed": true,
+          "reason": "",
+          "answer": "29"
+        },
+        {
+          "id": "fa-money",
+          "lang": "fa",
+          "category": "reasoning",
+          "passed": true,
+          "reason": "",
+          "answer": "320"
+        },
+        {
+          "id": "en-id-expiry",
+          "lang": "en",
+          "category": "reasoning",
+          "passed": false,
+          "reason": "expected 79",
+          "answer": "81"
+        },
+        {
+          "id": "en-code-output",
+          "lang": "en",
+          "category": "coding",
+          "passed": false,
+          "reason": "expected 133",
+          "answer": "108"
+        },
+        {
+          "id": "de-language",
+          "lang": "de",
+          "category": "language",
+          "passed": true,
+          "reason": "",
+          "answer": "Kassenbons dienen als rechtssicherer Nachweis für den Kauf, was bei Reklamationen, Garantiefällen oder Steuererklärungen unerlässlich ist. Zudem helfen sie beim persönlichen Budgetmanagement, indem sie eine transparente Übersicht über die eigenen Ausgaben ermöglichen."
+        },
+        {
+          "id": "fa-language",
+          "lang": "fa",
+          "category": "language",
+          "passed": true,
+          "reason": "",
+          "answer": "نگه‌داری رسیدها به شما امکان می‌دهد در صورت بروز مشکل یا نیاز به مرجوع کردن کالا، از حقوق قانونی و گارانتی خود استفاده کنید.\nهمچنین این اسناد به عنوان مستندات مالی معتبر برای ثبت هزینه‌ها، پیگیری مالیات و مدیریت بودجه شخصی یا سازمانی ضروری هستند."
+        }
+      ],
+      "score": "11/13",
+      "score_en": "3/5",
+      "score_de": "4/4",
+      "score_fa": "4/4",
+      "think": false
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+[project]
+name = "beyondme"
+version = "0.0.1"
+description = "A personal AI assistant that runs fully on your own Mac."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = []
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

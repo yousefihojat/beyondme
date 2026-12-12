@@ -21,7 +21,7 @@ from new documents (receipts, ID cards, contracts, notes).
 | D4 | Interfaces | CLI, local web app, phone over home Wi-Fi, macOS menu-bar app | All are clients of one local API (see section 3). |
 | D5 | Structured data | SQLite | Embedded, no server, one file, easy backup, exact queries (sums, dates, expiry). |
 | D6 | Vector search | sqlite-vec (default) or Chroma, behind one `VectorStore` interface | See section 5. Decided by a short spike in Phase 2. |
-| D7 | Model runtime | MLX (mlx-lm) vs llama.cpp (via Ollama or llama-server), decided by benchmark in Phase 0 | MLX is Apple's own framework, built for Apple Silicon, often faster and supports LoRA. llama.cpp/Ollama has the widest model choice and easiest setup. Both serve an OpenAI-compatible API, so the core does not depend on the choice. |
+| D7 | Model runtime | **Decided: MLX via Ollama** (see `docs/adr/0001-models.md`). Default model gemma4:12b-mlx, reasoning model qwen3.8:27b-mlx with thinking. | MLX is Apple's own framework, built for Apple Silicon, often faster and supports LoRA. llama.cpp/Ollama has the widest model choice and easiest setup. Both serve an OpenAI-compatible API, so the core does not depend on the choice. |
 | D10 | Core language | Python for the core, Swift for the menu-bar app | The heavy work runs inside the model runtime on the GPU (Metal); Python only orchestrates. MLX, OCR, embeddings and vector stores are all Python-first. |
 | D8 | Repo visibility | Public | Personal data never enters the repo. The repo ships with made-up demo data only. |
 | D9 | Disk | Free about 40 GB for models | Chat + coding + vision + embedding models need roughly 30-35 GB. |

@@ -1,0 +1,118 @@
+{
+  "documents": {
+    "receipt_en": "GREEN BASKET MARKET\n2026-11-03 18:42\nMilk 1L            1.29\nBread              2.49\nApples 1kg         3.99\nCoffee beans      12.90\nEggs (10)          2.80\n--------------------------\nTOTAL USD         23.47",
+    "receipt_de": "Bäckerei Sonnenschein\nDatum: 14.11.2026  08:15\n2x Brötchen          0,90\nVollkornbrot         4,20\nApfelkuchen          3,50\nKaffee               2,80\n--------------------------\nSumme EUR           11,40\nenthaltene MwSt 7%   0,75",
+    "receipt_fa": "فروشگاه ستاره\nتاریخ: ۱۴۰۵/۰۸/۲۰\nنان ۲ عدد          ۴۰٬۰۰۰\nپنیر               ۸۵٬۰۰۰\nچای               ۱۲۰٬۰۰۰\n--------------------------\nجمع کل: ۲۴۵٬۰۰۰ تومان"
+  },
+  "questions": [
+    {
+      "id": "en-receipt-total",
+      "lang": "en",
+      "category": "documents",
+      "prompt": "{receipt_en}\n\nWhat is the total amount on this receipt? Answer with the number only.",
+      "check": {"type": "number", "value": 23.47}
+    },
+    {
+      "id": "de-receipt-total",
+      "lang": "de",
+      "category": "documents",
+      "prompt": "{receipt_de}\n\nWie hoch ist die Summe auf diesem Kassenbon? Antworte nur mit der Zahl.",
+      "check": {"type": "number", "value": 11.40}
+    },
+    {
+      "id": "fa-receipt-total",
+      "lang": "fa",
+      "category": "documents",
+      "prompt": "{receipt_fa}\n\nمبلغ کل این رسید چقدر است؟ فقط عدد را بنویس.",
+      "check": {"type": "number", "value": 245000}
+    },
+    {
+      "id": "en-receipt-json",
+      "lang": "en",
+      "category": "extraction",
+      "prompt": "{receipt_en}\n\nExtract a JSON object with the keys merchant, date, total, currency from this receipt. Return only the JSON.",
+      "json": true,
+      "check": {"type": "json", "fields": {
+        "merchant": {"contains": "green basket"},
+        "date": {"ints": [2026, 11, 3]},
+        "total": {"number": 23.47},
+        "currency": {"any": ["usd", "$"]}
+      }}
+    },
+    {
+      "id": "de-receipt-json",
+      "lang": "de",
+      "category": "extraction",
+      "prompt": "{receipt_de}\n\nExtrahiere aus diesem Kassenbon ein JSON-Objekt mit den Schlüsseln merchant, date, total, currency. Gib nur das JSON zurück.",
+      "json": true,
+      "check": {"type": "json", "fields": {
+        "merchant": {"contains": "sonnenschein"},
+        "date": {"ints": [14, 11, 2026]},
+        "total": {"number": 11.40},
+        "currency": {"any": ["eur", "€"]}
+      }}
+    },
+    {
+      "id": "fa-receipt-json",
+      "lang": "fa",
+      "category": "extraction",
+      "prompt": "{receipt_fa}\n\nاز این رسید یک شیء JSON با کلیدهای merchant، date، total و currency استخراج کن. فقط JSON را برگردان.",
+      "json": true,
+      "check": {"type": "json", "fields": {
+        "merchant": {"contains": "ستاره"},
+        "date": {"ints": [1405, 8, 20]},
+        "total": {"number": 245000},
+        "currency": {"any": ["تومان", "toman", "irt"]}
+      }}
+    },
+    {
+      "id": "en-time-math",
+      "lang": "en",
+      "category": "reasoning",
+      "prompt": "A train leaves at 14:35 and arrives at 17:10. How many minutes does the trip take? Answer with the number only.",
+      "check": {"type": "number", "value": 155}
+    },
+    {
+      "id": "de-bottles",
+      "lang": "de",
+      "category": "reasoning",
+      "prompt": "Ich habe 3 Kisten mit je 12 Flaschen und trinke 7 Flaschen. Wie viele Flaschen bleiben übrig? Antworte nur mit der Zahl.",
+      "check": {"type": "number", "value": 29}
+    },
+    {
+      "id": "fa-money",
+      "lang": "fa",
+      "category": "reasoning",
+      "prompt": "علی ۵۰۰ هزار تومان داشت و ۱۸۰ هزار تومان خرج کرد. چند هزار تومان برایش باقی ماند؟ فقط عدد را بنویس.",
+      "check": {"type": "number", "value": 320}
+    },
+    {
+      "id": "en-id-expiry",
+      "lang": "en",
+      "category": "reasoning",
+      "prompt": "Today is 2026-12-12. My ID card expires on 2027-03-01. How many days are left until it expires? Answer with the number only.",
+      "check": {"type": "number", "value": 79}
+    },
+    {
+      "id": "en-code-output",
+      "lang": "en",
+      "category": "coding",
+      "prompt": "What does this Python code print? Answer with the printed value only.\n\nxs = [3, 1, 4, 1, 5, 9, 2, 6]\nprint(sum(x for x in xs if x % 2 == 1) * len(set(xs)))",
+      "check": {"type": "number", "value": 133}
+    },
+    {
+      "id": "de-language",
+      "lang": "de",
+      "category": "language",
+      "prompt": "Erkläre in zwei Sätzen, warum man Kassenbons aufbewahren sollte.",
+      "check": {"type": "language", "lang": "de"}
+    },
+    {
+      "id": "fa-language",
+      "lang": "fa",
+      "category": "language",
+      "prompt": "در دو جمله توضیح بده چرا باید رسیدهای خرید را نگه داشت.",
+      "check": {"type": "language", "lang": "fa"}
+    }
+  ]
+}
