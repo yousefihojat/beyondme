@@ -1,0 +1,45 @@
+# Personal data - never commit
+/data/
+/inbox/
+BeyondMeData/
+*.db
+*.sqlite
+*.sqlite3
+*.db-journal
+*.db-wal
+*.db-shm
+chroma/
+*.lance/
+
+# Model files
+models/
+*.gguf
+*.safetensors
+*.bin
+
+# Secrets
+.env
+.env.*
+!.env.example
+certs/
+*.pem
+*.key
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+dist/
+build/
+*.egg-info/
+
+# Node
+node_modules/
+
+# macOS / Xcode
+.DS_Store
+DerivedData/
+xcuserdata/
