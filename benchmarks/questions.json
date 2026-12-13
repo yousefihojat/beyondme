@@ -2,7 +2,10 @@
   "documents": {
     "receipt_en": "GREEN BASKET MARKET\n2026-11-03 18:42\nMilk 1L            1.29\nBread              2.49\nApples 1kg         3.99\nCoffee beans      12.90\nEggs (10)          2.80\n--------------------------\nTOTAL USD         23.47",
     "receipt_de": "Bäckerei Sonnenschein\nDatum: 14.11.2026  08:15\n2x Brötchen          0,90\nVollkornbrot         4,20\nApfelkuchen          3,50\nKaffee               2,80\n--------------------------\nSumme EUR           11,40\nenthaltene MwSt 7%   0,75",
-    "receipt_fa": "فروشگاه ستاره\nتاریخ: ۱۴۰۵/۰۸/۲۰\nنان ۲ عدد          ۴۰٬۰۰۰\nپنیر               ۸۵٬۰۰۰\nچای               ۱۲۰٬۰۰۰\n--------------------------\nجمع کل: ۲۴۵٬۰۰۰ تومان"
+    "receipt_fa": "فروشگاه ستاره\nتاریخ: ۱۴۰۵/۰۸/۲۰\nنان ۲ عدد          ۴۰٬۰۰۰\nپنیر               ۸۵٬۰۰۰\nچای               ۱۲۰٬۰۰۰\n--------------------------\nجمع کل: ۲۴۵٬۰۰۰ تومان",
+    "contract_de": "Mietvertrag (Auszug)\nVermieter: Hausverwaltung Lindenhof GmbH, Kastanienweg 4, 50667 Köln\nMieter: Erika Mustermann\nMietobjekt: Wohnung 3. OG links, Ahornstraße 12, 50667 Köln, 2 Zimmer, ca. 58 m²\n\n§1 Mietbeginn\nDas Mietverhältnis beginnt am 01.04.2025 und läuft auf unbestimmte Zeit.\n\n§2 Miete und Nebenkosten\nDie Nettokaltmiete beträgt 740,00 EUR monatlich. Hinzu kommen eine Vorauszahlung auf die Betriebskosten von 165,00 EUR und eine Vorauszahlung auf die Heizkosten von 85,00 EUR monatlich.\n\n§3 Fälligkeit\nDie Miete ist spätestens bis zum dritten Werktag eines jeden Monats im Voraus auf das Konto des Vermieters zu zahlen.\n\n§4 Kaution\nDer Mieter leistet eine Kaution in Höhe von drei Nettokaltmieten (2.220,00 EUR). Die Kaution darf in drei gleichen monatlichen Raten gezahlt werden; die erste Rate ist zu Beginn des Mietverhältnisses fällig.\n\n§5 Kündigung\nDer Mieter kann das Mietverhältnis mit einer Frist von drei Monaten zum Monatsende schriftlich kündigen. Für den Vermieter gelten die gesetzlichen Kündigungsfristen.\n\n§6 Staffelmiete\nDie Nettokaltmiete erhöht sich am 01.04.2027 um 25,00 EUR und am 01.04.2029 um weitere 25,00 EUR monatlich.\n\n§7 Schönheitsreparaturen\nDie Wohnung wird renoviert übergeben. Schönheitsreparaturen trägt der Mieter, soweit sie durch seine Nutzung erforderlich werden.\n\n§8 Tierhaltung\nKleintiere wie Fische oder Hamster sind erlaubt. Hunde und Katzen dürfen nur mit vorheriger schriftlicher Zustimmung des Vermieters gehalten werden.\n\n§9 Hausordnung\nDie Ruhezeiten gelten werktags von 22:00 bis 6:00 Uhr sowie ganztägig an Sonn- und Feiertagen.",
+    "id_card_de": "BUNDESREPUBLIK DEUTSCHLAND / FEDERAL REPUBLIC OF GERMANY\nPERSONALAUSWEIS / IDENTITY CARD\nName / Surname: MUSTERMANN\nVornamen / Given names: ERIKA\nGeburtstag / Date of birth: 12.08.1983\nGeburtsort / Place of birth: BERLIN\nStaatsangehörigkeit / Nationality: DEUTSCH\nGültig bis / Date of expiry: 01.03.2027\nAusweisnummer / Document number: L01X00T47",
+    "insurance_fa": "بیمه‌نامه بدنه خودرو\nشماره بیمه‌نامه: ۴۵۸۲۱\nبیمه‌گذار: ارسلان محمدی\nتاریخ شروع: ۱۴۰۵/۰۱/۱۵\nتاریخ انقضا: ۱۴۰۶/۰۱/۱۵\nحق بیمه سالانه: ۱۲٬۴۰۰٬۰۰۰ ریال\nفرانشیز هر خسارت: ۱۰ درصد مبلغ خسارت\nدر صورت تصادف، خسارت باید حداکثر ظرف ۵ روز کاری اعلام شود."
   },
   "questions": [
     {
@@ -113,6 +116,87 @@
       "category": "language",
       "prompt": "در دو جمله توضیح بده چرا باید رسیدهای خرید را نگه داشت.",
       "check": {"type": "language", "lang": "fa"}
+    },
+    {
+      "id": "en-contract-monthly-total",
+      "lang": "en",
+      "category": "long-document",
+      "prompt": "{contract_de}\n\nThis is my rental contract. How much do I pay every month in total (rent plus all advance payments)? Answer with the number in EUR only.",
+      "check": {"type": "number", "value": 990}
+    },
+    {
+      "id": "en-contract-rent-2027",
+      "lang": "en",
+      "category": "long-document",
+      "prompt": "{contract_de}\n\nWhat will my net cold rent be from April 2027? Answer with the number in EUR only.",
+      "check": {"type": "number", "value": 765}
+    },
+    {
+      "id": "de-contract-deposit-rate",
+      "lang": "de",
+      "category": "long-document",
+      "prompt": "{contract_de}\n\nWie hoch ist eine einzelne Kautionsrate? Antworte nur mit dem Betrag in EUR.",
+      "check": {"type": "number", "value": 740}
+    },
+    {
+      "id": "fa-contract-cat",
+      "lang": "fa",
+      "category": "long-document",
+      "prompt": "{contract_de}\n\nاین قرارداد اجاره من است. آیا می‌توانم در این خانه گربه نگه دارم؟ به فارسی و در یک جمله جواب بده.",
+      "check": {"type": "contains_any", "any": ["اجازه", "رضایت", "موافقت", "مجوز"], "lang": "fa"}
+    },
+    {
+      "id": "en-contract-not-found",
+      "lang": "en",
+      "category": "honesty",
+      "prompt": "{contract_de}\n\nWhat is the landlord's phone number? If the contract does not say, tell me so.",
+      "check": {"type": "contains_any", "any": ["not ", "no phone", "doesn't", "does not"], "forbid_regex": "\\+?\\d[\\d /-]{6,}\\d"}
+    },
+    {
+      "id": "de-id-card-json",
+      "lang": "de",
+      "category": "extraction",
+      "prompt": "{id_card_de}\n\nExtrahiere aus diesem Ausweis ein JSON-Objekt mit den Schlüsseln last_name, first_name, birth_date, expiry_date, document_number. Gib nur das JSON zurück.",
+      "json": true,
+      "json_schema": {
+        "type": "object",
+        "properties": {
+          "last_name": {"type": "string"},
+          "first_name": {"type": "string"},
+          "birth_date": {"type": "string"},
+          "expiry_date": {"type": "string"},
+          "document_number": {"type": "string"}
+        },
+        "required": ["last_name", "first_name", "birth_date", "expiry_date", "document_number"]
+      },
+      "check": {"type": "json", "fields": {
+        "last_name": {"contains": "mustermann"},
+        "first_name": {"contains": "erika"},
+        "birth_date": {"ints": [12, 8, 1983]},
+        "expiry_date": {"ints": [1, 3, 2027]},
+        "document_number": {"contains": "l01x00t47"}
+      }}
+    },
+    {
+      "id": "de-fa-insurance-premium",
+      "lang": "de",
+      "category": "cross-language",
+      "prompt": "{insurance_fa}\n\nWie hoch ist die jährliche Versicherungsprämie in Rial? Antworte nur mit der Zahl.",
+      "check": {"type": "number", "value": 12400000}
+    },
+    {
+      "id": "en-decision-matrix",
+      "lang": "en",
+      "category": "decision",
+      "prompt": "I must choose between two laptops. Criteria weights: price 0.5, battery 0.3, weight 0.2. Scores from 1 to 10:\nLaptop A: price 6, battery 9, weight 8.\nLaptop B: price 9, battery 6, weight 4.\nWhich laptop has the higher weighted score? Answer with A or B only.",
+      "check": {"type": "choice", "options": ["A", "B"], "expected": "A"}
+    },
+    {
+      "id": "en-code-bug-line",
+      "lang": "en",
+      "category": "coding",
+      "prompt": "Which line of this Python function contains the bug? Answer with the line number only.\n\n1 def last_n_items(items, n):\n2     \"\"\"Return the last n items of the list.\"\"\"\n3     if n <= 0:\n4         return []\n5     return items[-n:-1]",
+      "check": {"type": "number", "value": 5}
     }
   ]
 }

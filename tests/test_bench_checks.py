@@ -63,6 +63,23 @@ def test_json_check():
     assert not ok and "merchant" in reason
 
 
+def test_choice_check():
+    check = {"type": "choice", "options": ["A", "B"], "expected": "A"}
+    assert check_answer("A", check)[0]
+    assert check_answer("Laptop A.", check)[0]
+    assert not check_answer("B", check)[0]
+    assert not check_answer("A or B", check)[0]
+
+
+def test_contains_any_check():
+    check = {"type": "contains_any", "any": ["not "], "forbid_regex": r"\+?\d[\d /-]{6,}\d"}
+    assert check_answer("The contract does not list a phone number.", check)[0]
+    assert not check_answer("It is not listed, but try +49 221 123456.", check)[0]
+    fa = {"type": "contains_any", "any": ["اجازه"], "lang": "fa"}
+    assert check_answer("فقط با اجازه کتبی صاحبخانه می‌توانید گربه نگه دارید.", fa)[0]
+    assert not check_answer("Only with written permission (اجازه).", fa)[0]
+
+
 def test_question_file_is_consistent():
     data = json.loads((Path(__file__).parent.parent / "benchmarks" / "questions.json").read_text())
     ids = [q["id"] for q in data["questions"]]
@@ -70,3 +87,4 @@ def test_question_file_is_consistent():
     for q in data["questions"]:
         q["prompt"].format(**data["documents"])
         assert q["lang"] in {"de", "en", "fa"}
+        check_answer("", q["check"])  # raises on unknown check types

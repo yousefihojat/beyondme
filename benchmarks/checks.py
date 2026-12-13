@@ -107,6 +107,19 @@ def check_answer(answer: str, check: dict[str, Any]) -> tuple[bool, str]:
         lang = detect_language(answer)
         ok = lang == check["lang"] and len(answer.strip()) >= check.get("min_chars", 20)
         return ok, "" if ok else f"detected {lang}"
+    if kind == "choice":
+        found = {o for o in check["options"] if re.search(rf"(?<!\w){re.escape(o)}(?!\w)", answer)}
+        ok = found == {check["expected"]}
+        return ok, "" if ok else f"expected only {check['expected']}, found {sorted(found) or 'none'}"
+    if kind == "contains_any":
+        text = normalize_digits(answer).lower()
+        if not any(word.lower() in text for word in check["any"]):
+            return False, "missing expected wording"
+        if "forbid_regex" in check and re.search(check["forbid_regex"], text):
+            return False, "contains invented data"
+        if "lang" in check and detect_language(answer) != check["lang"]:
+            return False, f"wrong language ({detect_language(answer)})"
+        return True, ""
     if kind == "json":
         data = _parse_json(answer)
         if data is None:

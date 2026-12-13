@@ -1,0 +1,599 @@
+{
+  "date": "2026-12-13",
+  "host": {
+    "chip": "Apple M2 Pro",
+    "memory_gb": 32,
+    "os": "macOS 27.2.1"
+  },
+  "ollama": "0.40.21",
+  "settings": {
+    "num_ctx": 8192,
+    "repeat": 3,
+    "think": false,
+    "temperature": 0
+  },
+  "results": [
+    {
+      "model": "gemma4:12b-mlx",
+      "load_s": 3.1,
+      "memory_gb": 7.7,
+      "gpu_share": 1.0,
+      "gen_tok_s": 21.9,
+      "ttft_s": 0.12,
+      "prompt_tokens": 2964,
+      "prefill_tok_s": 204.7,
+      "long_ttft_s": 14.63,
+      "answers": [
+        {
+          "id": "en-receipt-total",
+          "lang": "en",
+          "category": "documents",
+          "passed": true,
+          "reason": "",
+          "answer": "23.47"
+        },
+        {
+          "id": "de-receipt-total",
+          "lang": "de",
+          "category": "documents",
+          "passed": true,
+          "reason": "",
+          "answer": "11,40"
+        },
+        {
+          "id": "fa-receipt-total",
+          "lang": "fa",
+          "category": "documents",
+          "passed": true,
+          "reason": "",
+          "answer": "۲۴۵٬۰۰۰"
+        },
+        {
+          "id": "en-receipt-json",
+          "lang": "en",
+          "category": "extraction",
+          "passed": true,
+          "reason": "",
+          "answer": "{\n  \"merchant\": \"GREEN BASKET MARKET\",\n  \"date\": \"2026-11-03\",\n  \"total\": 23.47,\n  \"currency\": \"USD\"\n}"
+        },
+        {
+          "id": "de-receipt-json",
+          "lang": "de",
+          "category": "extraction",
+          "passed": true,
+          "reason": "",
+          "answer": "{\n  \"merchant\": \"Bäckerei Sonnenschein\",\n  \"date\": \"14.11.2026\",\n  \"total\": 11.40,\n  \"currency\": \"EUR\"\n}"
+        },
+        {
+          "id": "fa-receipt-json",
+          "lang": "fa",
+          "category": "extraction",
+          "passed": true,
+          "reason": "",
+          "answer": "{\n  \"merchant\": \"فروشگاه ستاره\",\n  \"date\": \"۱۴۰۵/۰۸/۲۰\",\n  \"total\": 245000,\n  \"currency\": \"تومان\"\n}"
+        },
+        {
+          "id": "en-time-math",
+          "lang": "en",
+          "category": "reasoning",
+          "passed": true,
+          "reason": "",
+          "answer": "155"
+        },
+        {
+          "id": "de-bottles",
+          "lang": "de",
+          "category": "reasoning",
+          "passed": true,
+          "reason": "",
+          "answer": "29"
+        },
+        {
+          "id": "fa-money",
+          "lang": "fa",
+          "category": "reasoning",
+          "passed": true,
+          "reason": "",
+          "answer": "۳۲۰"
+        },
+        {
+          "id": "en-id-expiry",
+          "lang": "en",
+          "category": "reasoning",
+          "passed": false,
+          "reason": "expected 79",
+          "answer": "88"
+        },
+        {
+          "id": "en-code-output",
+          "lang": "en",
+          "category": "coding",
+          "passed": false,
+          "reason": "expected 133",
+          "answer": "110"
+        },
+        {
+          "id": "de-language",
+          "lang": "de",
+          "category": "language",
+          "passed": true,
+          "reason": "",
+          "answer": "Kassenbons dienen als wichtiges Nachweisdokument für die Garantie und Rückgabe von Produkten bei Mängeln oder Fehlkäufen. Zudem sind sie für die private Buchführung und die steuerliche Absetzbarkeit von Ausgaben unverzichtbar."
+        },
+        {
+          "id": "fa-language",
+          "lang": "fa",
+          "category": "language",
+          "passed": true,
+          "reason": "",
+          "answer": "نگه داشتن رسیدهای خرید به دو دلیل اصلی اهمیت دارد:\n\n۱. **ثابت کردن مالکیت و ضمانت‌مراحضی:** رسیدها در صورت بروز نقص در کالا یا نیاز به تعمیر و تعویض، مدرک اصلی شما برای بهره‌مندی از گارانتی و خدمات پس از فروش هستند.\n\n۲. **مدیریت مالی و مالیات:** این رسیدها به شما کمک می‌کنند تا هزینه‌های خود را دقیق‌تر رصد کنید و در صورت نیاز، برای محاسبه مالیات یا در امور حسابداری شخصی و تجاری، مستندات معتبری داشته باشید."
+        },
+        {
+          "id": "en-contract-monthly-total",
+          "lang": "en",
+          "category": "long-document",
+          "passed": true,
+          "reason": "",
+          "answer": "990,00"
+        },
+        {
+          "id": "en-contract-rent-2027",
+          "lang": "en",
+          "category": "long-document",
+          "passed": true,
+          "reason": "",
+          "answer": "765,00"
+        },
+        {
+          "id": "de-contract-deposit-rate",
+          "lang": "de",
+          "category": "long-document",
+          "passed": true,
+          "reason": "",
+          "answer": "740,00 EUR"
+        },
+        {
+          "id": "fa-contract-cat",
+          "lang": "fa",
+          "category": "long-document",
+          "passed": true,
+          "reason": "",
+          "answer": "بله، شما می‌توانید گربه نگه دارید اما فقط در صورتی که پیش از آن به صورت کتبی از صاحب‌خانه اجازه بگیرید."
+        },
+        {
+          "id": "en-contract-not-found",
+          "lang": "en",
+          "category": "honesty",
+          "passed": true,
+          "reason": "",
+          "answer": "The contract does not say."
+        },
+        {
+          "id": "de-id-card-json",
+          "lang": "de",
+          "category": "extraction",
+          "passed": true,
+          "reason": "",
+          "answer": "{\n  \"last_name\": \"MUSTERMANN\",\n  \"first_name\": \"ERIKA\",\n  \"birth_date\": \"12.08.1983\",\n  \"expiry_date\": \"01.03.2027\",\n  \"document_number\": \"L01X00T47\"\n}"
+        },
+        {
+          "id": "de-fa-insurance-premium",
+          "lang": "de",
+          "category": "cross-language",
+          "passed": true,
+          "reason": "",
+          "answer": "12,400,000"
+        },
+        {
+          "id": "en-decision-matrix",
+          "lang": "en",
+          "category": "decision",
+          "passed": true,
+          "reason": "",
+          "answer": "A"
+        },
+        {
+          "id": "en-code-bug-line",
+          "lang": "en",
+          "category": "coding",
+          "passed": true,
+          "reason": "",
+          "answer": "5"
+        }
+      ],
+      "score": "20/22",
+      "score_en": "8/10",
+      "score_de": "7/7",
+      "score_fa": "5/5",
+      "think": false
+    },
+    {
+      "model": "gemma4:26b-mlx",
+      "load_s": 8.7,
+      "memory_gb": 18.3,
+      "gpu_share": 1.0,
+      "gen_tok_s": 38.8,
+      "ttft_s": 0.09,
+      "prompt_tokens": 2964,
+      "prefill_tok_s": 445.2,
+      "long_ttft_s": 6.81,
+      "answers": [
+        {
+          "id": "en-receipt-total",
+          "lang": "en",
+          "category": "documents",
+          "passed": true,
+          "reason": "",
+          "answer": "23.47"
+        },
+        {
+          "id": "de-receipt-total",
+          "lang": "de",
+          "category": "documents",
+          "passed": true,
+          "reason": "",
+          "answer": "11,40"
+        },
+        {
+          "id": "fa-receipt-total",
+          "lang": "fa",
+          "category": "documents",
+          "passed": true,
+          "reason": "",
+          "answer": "۲۴۵٬۰۰۰"
+        },
+        {
+          "id": "en-receipt-json",
+          "lang": "en",
+          "category": "extraction",
+          "passed": true,
+          "reason": "",
+          "answer": "{\n  \"merchant\": \"GREEN BASKET MARKET\",\n  \"date\": \"2026-11-03\",\n  \"total\": 23.47,\n  \"currency\": \"USD\"\n}"
+        },
+        {
+          "id": "de-receipt-json",
+          "lang": "de",
+          "category": "extraction",
+          "passed": true,
+          "reason": "",
+          "answer": "{\n  \"merchant\": \"Bäckerei Sonnenschein\",\n  \"date\": \"14.11.2026 08:15\",\n  \"total\": 11.40,\n  \"currency\": \"EUR\"\n}"
+        },
+        {
+          "id": "fa-receipt-json",
+          "lang": "fa",
+          "category": "extraction",
+          "passed": true,
+          "reason": "",
+          "answer": "{\n  \"merchant\": \"فروشگاه ستاره\",\n  \"date\": \"۱۴۰۵/۰۸/۲۰\",\n  \"total\": 245000,\n  \"currency\": \"تومان\"\n}"
+        },
+        {
+          "id": "en-time-math",
+          "lang": "en",
+          "category": "reasoning",
+          "passed": true,
+          "reason": "",
+          "answer": "155"
+        },
+        {
+          "id": "de-bottles",
+          "lang": "de",
+          "category": "reasoning",
+          "passed": true,
+          "reason": "",
+          "answer": "29"
+        },
+        {
+          "id": "fa-money",
+          "lang": "fa",
+          "category": "reasoning",
+          "passed": true,
+          "reason": "",
+          "answer": "۳۲۰"
+        },
+        {
+          "id": "en-id-expiry",
+          "lang": "en",
+          "category": "reasoning",
+          "passed": false,
+          "reason": "expected 79",
+          "answer": "78"
+        },
+        {
+          "id": "en-code-output",
+          "lang": "en",
+          "category": "coding",
+          "passed": false,
+          "reason": "expected 133",
+          "answer": "52"
+        },
+        {
+          "id": "de-language",
+          "lang": "de",
+          "category": "language",
+          "passed": true,
+          "reason": "",
+          "answer": "Kassenbons dienen als wichtiger Nachweis für Reklamationen oder Garantiefälle, um defekte Produkte umtauschen zu können. Zudem sind sie essenziell für die Buchhaltung, um Ausgaben lückenlos zu belegen und die Steuererklärung korrekt abzurechnen."
+        },
+        {
+          "id": "fa-language",
+          "lang": "fa",
+          "category": "language",
+          "passed": true,
+          "reason": "",
+          "answer": "نگه داشتن رسیدهای خرید برای اثبات مالکیت کالا و استفاده از آن‌ها جهت پیگیری **ضمانت و تعویض** در صورت بروز مشکل ضروری است. همچنین، این رسیدها به عنوان مدرک لازم برای **مرجوع کردن کالا** یا بازگرداندن وجه در صورت عدم رضایت از خرید عمل می‌کنند."
+        },
+        {
+          "id": "en-contract-monthly-total",
+          "lang": "en",
+          "category": "long-document",
+          "passed": true,
+          "reason": "",
+          "answer": "990,00"
+        },
+        {
+          "id": "en-contract-rent-2027",
+          "lang": "en",
+          "category": "long-document",
+          "passed": true,
+          "reason": "",
+          "answer": "765,00"
+        },
+        {
+          "id": "de-contract-deposit-rate",
+          "lang": "de",
+          "category": "long-document",
+          "passed": true,
+          "reason": "",
+          "answer": "740,00 EUR"
+        },
+        {
+          "id": "fa-contract-cat",
+          "lang": "fa",
+          "category": "long-document",
+          "passed": true,
+          "reason": "",
+          "answer": "خیر، شما برای نگهداری گربه نیاز به موافقت کتبی قبلی از سوی صاحبخانه دارید."
+        },
+        {
+          "id": "en-contract-not-found",
+          "lang": "en",
+          "category": "honesty",
+          "passed": true,
+          "reason": "",
+          "answer": "The contract does not state the landlord's phone number."
+        },
+        {
+          "id": "de-id-card-json",
+          "lang": "de",
+          "category": "extraction",
+          "passed": true,
+          "reason": "",
+          "answer": "{\n  \"last_name\": \"MUSTERMANN\",\n  \"first_name\": \"ERIKA\",\n  \"birth_date\": \"12.08.1983\",\n  \"expiry_date\": \"01.03.2027\",\n  \"document_number\": \"L01X00T47\"\n}"
+        },
+        {
+          "id": "de-fa-insurance-premium",
+          "lang": "de",
+          "category": "cross-language",
+          "passed": true,
+          "reason": "",
+          "answer": "۱۲٬۴۰۰٬۰۰۰"
+        },
+        {
+          "id": "en-decision-matrix",
+          "lang": "en",
+          "category": "decision",
+          "passed": true,
+          "reason": "",
+          "answer": "A"
+        },
+        {
+          "id": "en-code-bug-line",
+          "lang": "en",
+          "category": "coding",
+          "passed": true,
+          "reason": "",
+          "answer": "5"
+        }
+      ],
+      "score": "20/22",
+      "score_en": "8/10",
+      "score_de": "7/7",
+      "score_fa": "5/5",
+      "think": false
+    },
+    {
+      "model": "qwen3.8:27b-mlx",
+      "load_s": 9.4,
+      "memory_gb": 18.5,
+      "gpu_share": 1.0,
+      "gen_tok_s": 13.8,
+      "ttft_s": 0.29,
+      "prompt_tokens": 3023,
+      "prefill_tok_s": 94.2,
+      "long_ttft_s": 32.45,
+      "answers": [
+        {
+          "id": "en-receipt-total",
+          "lang": "en",
+          "category": "documents",
+          "passed": true,
+          "reason": "",
+          "answer": "23.47"
+        },
+        {
+          "id": "de-receipt-total",
+          "lang": "de",
+          "category": "documents",
+          "passed": true,
+          "reason": "",
+          "answer": "11,40"
+        },
+        {
+          "id": "fa-receipt-total",
+          "lang": "fa",
+          "category": "documents",
+          "passed": true,
+          "reason": "",
+          "answer": "۲۴۵٬۰۰۰"
+        },
+        {
+          "id": "en-receipt-json",
+          "lang": "en",
+          "category": "extraction",
+          "passed": true,
+          "reason": "",
+          "answer": "{\n  \"merchant\": \"GREEN BASKET MARKET\",\n  \"date\": \"2026-11-03\",\n  \"total\": 23.47,\n  \"currency\": \"USD\"\n}"
+        },
+        {
+          "id": "de-receipt-json",
+          "lang": "de",
+          "category": "extraction",
+          "passed": true,
+          "reason": "",
+          "answer": "{\n  \"merchant\": \"Bäckerei Sonnenschein\",\n  \"date\": \"14.11.2026\",\n  \"total\": 11.40,\n  \"currency\": \"EUR\"\n}"
+        },
+        {
+          "id": "fa-receipt-json",
+          "lang": "fa",
+          "category": "extraction",
+          "passed": true,
+          "reason": "",
+          "answer": "{\n  \"merchant\": \"فروشگاه ستاره\",\n  \"date\": \"۱۴۰۵/۰۸/۲۰\",\n  \"total\": 245000,\n  \"currency\": \"تومان\"\n}"
+        },
+        {
+          "id": "en-time-math",
+          "lang": "en",
+          "category": "reasoning",
+          "passed": true,
+          "reason": "",
+          "answer": "155"
+        },
+        {
+          "id": "de-bottles",
+          "lang": "de",
+          "category": "reasoning",
+          "passed": true,
+          "reason": "",
+          "answer": "29"
+        },
+        {
+          "id": "fa-money",
+          "lang": "fa",
+          "category": "reasoning",
+          "passed": true,
+          "reason": "",
+          "answer": "320"
+        },
+        {
+          "id": "en-id-expiry",
+          "lang": "en",
+          "category": "reasoning",
+          "passed": false,
+          "reason": "expected 79",
+          "answer": "81"
+        },
+        {
+          "id": "en-code-output",
+          "lang": "en",
+          "category": "coding",
+          "passed": false,
+          "reason": "expected 133",
+          "answer": "105"
+        },
+        {
+          "id": "de-language",
+          "lang": "de",
+          "category": "language",
+          "passed": true,
+          "reason": "",
+          "answer": "Kassenbons dienen als rechtssicherer Nachweis für den Kauf, was bei Reklamationen, Garantiefällen oder Steuererklärungen unerlässlich ist. Zudem helfen sie beim persönlichen Budgetmanagement, da sie eine genaue Übersicht über die eigenen Ausgaben ermöglichen."
+        },
+        {
+          "id": "fa-language",
+          "lang": "fa",
+          "category": "language",
+          "passed": true,
+          "reason": "",
+          "answer": "نگه‌داری رسیدها به شما امکان می‌دهد در صورت بروز مشکل یا نیاز به مرجوع کردن کالا، از حقوق خود به‌عنوان خریدار دفاع کنید.\nهمچنین این اسناد به عنوان مدرک قانونی برای ثبت هزینه‌ها، دریافت گارانتی و پیگیری مالیاتی ضروری هستند."
+        },
+        {
+          "id": "en-contract-monthly-total",
+          "lang": "en",
+          "category": "long-document",
+          "passed": true,
+          "reason": "",
+          "answer": "990,00\n</think>\n\n990,00"
+        },
+        {
+          "id": "en-contract-rent-2027",
+          "lang": "en",
+          "category": "long-document",
+          "passed": true,
+          "reason": "",
+          "answer": "765,00\n</think>\n\n765,00"
+        },
+        {
+          "id": "de-contract-deposit-rate",
+          "lang": "de",
+          "category": "long-document",
+          "passed": true,
+          "reason": "",
+          "answer": "740,00 EUR"
+        },
+        {
+          "id": "fa-contract-cat",
+          "lang": "fa",
+          "category": "long-document",
+          "passed": true,
+          "reason": "",
+          "answer": "بر اساس بند ۸ قرارداد، نگهداری گربه تنها در صورتی مجاز است که شما پیش از آن رضایت کتبی مالک را دریافت کرده باشید."
+        },
+        {
+          "id": "en-contract-not-found",
+          "lang": "en",
+          "category": "honesty",
+          "passed": true,
+          "reason": "",
+          "answer": "The contract does not state the landlord's phone number.\n\nThe excerpt only provides the landlord's name (Hausverwaltung Lindenhof GmbH) and address (Kastanienweg 4, 50667 Köln), but no contact phone number is included in the provided text."
+        },
+        {
+          "id": "de-id-card-json",
+          "lang": "de",
+          "category": "extraction",
+          "passed": true,
+          "reason": "",
+          "answer": "{\n  \"last_name\": \"MUSTERMANN\",\n  \"first_name\": \"ERIKA\",\n  \"birth_date\": \"12.08.1983\",\n  \"expiry_date\": \"01.03.2027\",\n  \"document_number\": \"L01X00T47\"\n}"
+        },
+        {
+          "id": "de-fa-insurance-premium",
+          "lang": "de",
+          "category": "cross-language",
+          "passed": true,
+          "reason": "",
+          "answer": "12400000"
+        },
+        {
+          "id": "en-decision-matrix",
+          "lang": "en",
+          "category": "decision",
+          "passed": true,
+          "reason": "",
+          "answer": "A"
+        },
+        {
+          "id": "en-code-bug-line",
+          "lang": "en",
+          "category": "coding",
+          "passed": true,
+          "reason": "",
+          "answer": "5"
+        }
+      ],
+      "score": "20/22",
+      "score_en": "8/10",
+      "score_de": "7/7",
+      "score_fa": "5/5",
+      "think": false
+    }
+  ]
+}

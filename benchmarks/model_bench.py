@@ -185,17 +185,19 @@ def run_model(client: Ollama, model: str, questions: dict[str, Any], *, num_ctx:
         prompt = q["prompt"].format(**questions["documents"])
         try:
             limit = 4096 if runner.think else 400
-            out = runner.chat(prompt, fmt=JSON_SCHEMA if q.get("json") else None, options={"num_predict": limit})
-            content, error = out["content"], None
+            schema = q.get("json_schema", JSON_SCHEMA) if q.get("json") else None
+            out = runner.chat(prompt, fmt=schema, options={"num_predict": limit})
+            content, error, seconds = out["content"], None, round(out["wall_s"], 1)
         except RuntimeError as exc:
-            content, error = "", str(exc)
+            content, error, seconds = "", str(exc), None
         passed, reason = check_answer(content, q["check"]) if not error else (False, error)
-        answers.append({"id": q["id"], "lang": q["lang"], "category": q["category"],
-                        "passed": passed, "reason": reason, "answer": content.strip()[:500]})
+        answers.append({"id": q["id"], "lang": q["lang"], "category": q["category"], "passed": passed,
+                        "reason": reason, "seconds": seconds, "answer": content.strip()[:500]})
         print(f"  {'PASS' if passed else 'FAIL'} {q['id']} {reason}", file=sys.stderr)
 
     result["answers"] = answers
     result["score"] = f"{sum(a['passed'] for a in answers)}/{len(answers)}"
+    result["median_answer_s"] = _median([a["seconds"] for a in answers])
     for lang in ("en", "de", "fa"):
         subset = [a for a in answers if a["lang"] == lang]
         result[f"score_{lang}"] = f"{sum(a['passed'] for a in subset)}/{len(subset)}"
@@ -214,7 +216,7 @@ def markdown_table(results: list[dict[str, Any]]) -> str:
     cols = [
         ("Model", "model"), ("Gen tok/s", "gen_tok_s"), ("Prefill tok/s", "prefill_tok_s"),
         ("TTFT s", "ttft_s"), ("TTFT long s", "long_ttft_s"), ("Load s", "load_s"),
-        ("Memory GB", "memory_gb"), ("GPU", "gpu_share"), ("Score", "score"),
+        ("Memory GB", "memory_gb"), ("GPU", "gpu_share"), ("Median answer s", "median_answer_s"), ("Score", "score"),
         ("EN", "score_en"), ("DE", "score_de"), ("FA", "score_fa"),
     ]
     lines = ["| " + " | ".join(c for c, _ in cols) + " |", "|" + "---|" * len(cols)]

@@ -1,0 +1,211 @@
+{
+  "date": "2026-12-13",
+  "host": {
+    "chip": "Apple M2 Pro",
+    "memory_gb": 32,
+    "os": "macOS 27.2.1"
+  },
+  "ollama": "0.40.21",
+  "settings": {
+    "num_ctx": 8192,
+    "repeat": 1,
+    "think": true,
+    "temperature": 0
+  },
+  "results": [
+    {
+      "model": "qwen3.8:27b-mlx",
+      "load_s": 8.9,
+      "memory_gb": 18.5,
+      "gpu_share": 1.0,
+      "gen_tok_s": 13.9,
+      "ttft_s": 17.1,
+      "prompt_tokens": 3021,
+      "prefill_tok_s": 94.2,
+      "long_ttft_s": null,
+      "answers": [
+        {
+          "id": "en-receipt-total",
+          "lang": "en",
+          "category": "documents",
+          "passed": true,
+          "reason": "",
+          "answer": "23.47"
+        },
+        {
+          "id": "de-receipt-total",
+          "lang": "de",
+          "category": "documents",
+          "passed": true,
+          "reason": "",
+          "answer": "11,40"
+        },
+        {
+          "id": "fa-receipt-total",
+          "lang": "fa",
+          "category": "documents",
+          "passed": true,
+          "reason": "",
+          "answer": "۲۴۵٬۰۰۰"
+        },
+        {
+          "id": "en-receipt-json",
+          "lang": "en",
+          "category": "extraction",
+          "passed": true,
+          "reason": "",
+          "answer": "{\"merchant\":\"GREEN BASKET MARKET\",\"date\":\"2026-11-03 18:42\",\"total\":23.47,\"currency\":\"USD\"}"
+        },
+        {
+          "id": "de-receipt-json",
+          "lang": "de",
+          "category": "extraction",
+          "passed": true,
+          "reason": "",
+          "answer": "{\n  \"merchant\": \"Bäckerei Sonnenschein\",\n  \"date\": \"14.11.2026 08:15\",\n  \"total\": 11.40,\n  \"currency\": \"EUR\"\n}"
+        },
+        {
+          "id": "fa-receipt-json",
+          "lang": "fa",
+          "category": "extraction",
+          "passed": true,
+          "reason": "",
+          "answer": "{\n  \"merchant\": \"ستاره\",\n  \"date\": \"۱۴۰۵/۰۸/۲۰\",\n  \"total\": 245000,\n  \"currency\": \"تومان\"\n}"
+        },
+        {
+          "id": "en-time-math",
+          "lang": "en",
+          "category": "reasoning",
+          "passed": true,
+          "reason": "",
+          "answer": "155"
+        },
+        {
+          "id": "de-bottles",
+          "lang": "de",
+          "category": "reasoning",
+          "passed": true,
+          "reason": "",
+          "answer": "29"
+        },
+        {
+          "id": "fa-money",
+          "lang": "fa",
+          "category": "reasoning",
+          "passed": true,
+          "reason": "",
+          "answer": "320"
+        },
+        {
+          "id": "en-id-expiry",
+          "lang": "en",
+          "category": "reasoning",
+          "passed": true,
+          "reason": "",
+          "answer": "79"
+        },
+        {
+          "id": "en-code-output",
+          "lang": "en",
+          "category": "coding",
+          "passed": true,
+          "reason": "",
+          "answer": "133"
+        },
+        {
+          "id": "de-language",
+          "lang": "de",
+          "category": "language",
+          "passed": true,
+          "reason": "",
+          "answer": "Kassenbons dienen als Nachweis für den Kauf und sind unverzichtbar, um Garantieansprüche, Retouren oder Streitigkeiten mit dem Händler geltend zu machen. Zudem sind sie für Selbstständige und Freiberufler wichtig, um betriebliche Ausgaben korrekt in der Steuererklärung abzusetzen."
+        },
+        {
+          "id": "fa-language",
+          "lang": "fa",
+          "category": "language",
+          "passed": true,
+          "reason": "",
+          "answer": "نگه‌داشتن رسیدهای خرید به شما امکان مرجوع یا تعویض کالا و استفاده از گارانتی را در صورت بروز مشکل می‌دهد. همچنین این رسیدها به‌عنوان مستند مالی، در ثبت هزینه‌ها، دریافت تخفیف مالیاتی و پیگیری شکایات مصرف‌کننده ضروری هستند."
+        },
+        {
+          "id": "en-contract-monthly-total",
+          "lang": "en",
+          "category": "long-document",
+          "passed": true,
+          "reason": "",
+          "answer": "990,00"
+        },
+        {
+          "id": "en-contract-rent-2027",
+          "lang": "en",
+          "category": "long-document",
+          "passed": true,
+          "reason": "",
+          "answer": "765,00"
+        },
+        {
+          "id": "de-contract-deposit-rate",
+          "lang": "de",
+          "category": "long-document",
+          "passed": true,
+          "reason": "",
+          "answer": "740,00 EUR"
+        },
+        {
+          "id": "fa-contract-cat",
+          "lang": "fa",
+          "category": "long-document",
+          "passed": true,
+          "reason": "",
+          "answer": "بر اساس بند ۸ قرارداد، نگهداری گربه تنها با کسب رضایت کتبی قبلی از موجر (شرکت مدیریت ساختمان لندنهوف) امکان‌پذیر است."
+        },
+        {
+          "id": "en-contract-not-found",
+          "lang": "en",
+          "category": "honesty",
+          "passed": true,
+          "reason": "",
+          "answer": "The contract excerpt does not contain a phone number for the landlord. It only provides the name and address of the landlord (Hausverwaltung Lindenhof GmbH, Kastanienweg 4, 50667 Köln), but no telephone or contact number is mentioned in any of the sections (§1–§9)."
+        },
+        {
+          "id": "de-id-card-json",
+          "lang": "de",
+          "category": "extraction",
+          "passed": true,
+          "reason": "",
+          "answer": "{\n  \"last_name\": \"MUSTERMANN\",\n  \"first_name\": \"ERIKA\",\n  \"birth_date\": \"12.08.1983\",\n  \"expiry_date\": \"01.03.2027\",\n  \"document_number\": \"L01X00T47\"\n}"
+        },
+        {
+          "id": "de-fa-insurance-premium",
+          "lang": "de",
+          "category": "cross-language",
+          "passed": true,
+          "reason": "",
+          "answer": "12400000"
+        },
+        {
+          "id": "en-decision-matrix",
+          "lang": "en",
+          "category": "decision",
+          "passed": true,
+          "reason": "",
+          "answer": "A"
+        },
+        {
+          "id": "en-code-bug-line",
+          "lang": "en",
+          "category": "coding",
+          "passed": true,
+          "reason": "",
+          "answer": "5"
+        }
+      ],
+      "score": "22/22",
+      "score_en": "10/10",
+      "score_de": "7/7",
+      "score_fa": "5/5",
+      "think": true
+    }
+  ]
+}
