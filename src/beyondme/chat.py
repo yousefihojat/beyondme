@@ -1,0 +1,120 @@
+"""One chat conversation: builds the model context and keeps the history."""
+
+from __future__ import annotations
+
+import datetime as dt
+from collections.abc import Callable, Iterator, Sequence
+from typing import Any
+
+from beyondme.config import Settings
+from beyondme.history import HistoryStore
+from beyondme.llm import ChatModel, Chunk, Message
+
+SYSTEM_PROMPT = """You are BeyondMe, a private assistant that runs entirely on the user's own computer. \
+Nothing the user tells you leaves this machine.
+- Answer in the language the user writes in (German, English or Persian).
+- Be concise and concrete. Say so when you are unsure or do not know something.
+- Never invent personal facts about the user.
+Today is {today}."""
+
+# Tokens kept free for the answer itself.
+ANSWER_RESERVE = 2048
+# Rough size estimate for mixed German, English and Persian text.
+CHARS_PER_TOKEN = 3
+
+# Thinking models loop endlessly with greedy decoding (see docs/adr/0001-models.md).
+THINK_OPTIONS = {"temperature": 0.6, "top_p": 0.95, "num_predict": 8192}
+
+INTERRUPTED_NOTE = "\n\n[answer stopped by the user]"
+ERROR_NOTE = "\n\n[answer cut off by an error]"
+
+
+def estimate_tokens(text: str) -> int:
+    return len(text) // CHARS_PER_TOKEN + 4
+
+
+def trim_history(messages: Sequence[Message], max_tokens: int) -> list[Message]:
+    """Keep the newest messages that fit into max_tokens. The newest one is always kept."""
+    kept: list[Message] = []
+    used = 0
+    for message in reversed(messages):
+        cost = estimate_tokens(message.content)
+        if kept and used + cost > max_tokens:
+            break
+        kept.append(message)
+        used += cost
+    kept.reverse()
+    # A context should not start with an orphaned assistant reply.
+    while len(kept) > 1 and kept[0].role == "assistant":
+        kept.pop(0)
+    return kept
+
+
+class ChatSession:
+    def __init__(self, client: ChatModel, store: HistoryStore, settings: Settings, *,
+                 conversation_id: int | None = None, today: Callable[[], dt.date] = dt.date.today) -> None:
+        self.client = client
+        self.store = store
+        self.settings = settings
+        self.conversation_id = conversation_id
+        self.think = False
+        self.model_override: str | None = None
+        self._today = today
+
+    @property
+    def model(self) -> str:
+        if self.model_override:
+            return self.model_override
+        return self.settings.think_model if self.think else self.settings.model
+
+    def new_conversation(self) -> None:
+        self.conversation_id = None
+
+    def system_prompt(self) -> str:
+        return SYSTEM_PROMPT.format(today=self._today().strftime("%A, %Y-%m-%d"))
+
+    def build_context(self, history: Sequence[Message]) -> list[Message]:
+        system = Message("system", self.system_prompt())
+        budget = self.settings.num_ctx - ANSWER_RESERVE - estimate_tokens(system.content)
+        return [system, *trim_history(history, budget)]
+
+    def options(self) -> dict[str, Any]:
+        options: dict[str, Any] = {"temperature": self.settings.temperature, "num_ctx": self.settings.num_ctx}
+        if self.think:
+            options.update(THINK_OPTIONS)
+        return options
+
+    def ask(self, text: str) -> Iterator[Chunk]:
+        """Send one user message and stream the answer. The answer is saved when the stream ends,
+        also when the caller stops early (then with a note that it was stopped)."""
+        if self.conversation_id is None:
+            self.conversation_id = self.store.new_conversation()
+        conversation_id = self.conversation_id
+        self.store.add_message(conversation_id, "user", text)
+        history = [Message(m.role, m.content) for m in self.store.messages(conversation_id)]
+
+        model = self.model
+        parts: list[str] = []
+        stats: dict[str, Any] = {}
+        note = ""
+        try:
+            for chunk in self.client.stream_chat(self.build_context(history), model=model,
+                                                 think=self.think, options=self.options()):
+                parts.append(chunk.content)
+                if chunk.done:
+                    stats = chunk.stats
+                yield chunk
+        except GeneratorExit:
+            note = INTERRUPTED_NOTE
+            raise
+        except Exception:
+            note = ERROR_NOTE
+            raise
+        finally:
+            answer = "".join(parts)
+            if answer.strip():
+                answer += note
+                duration = stats.get("total_duration")
+                self.store.add_message(conversation_id, "assistant", answer, model=model,
+                                       eval_count=stats.get("eval_count"),
+                                       duration_ms=int(duration / 1e6) if duration else None)

@@ -1,0 +1,119 @@
+"""Talking to the local model server (Ollama)."""
+
+from __future__ import annotations
+
+import json
+from collections.abc import Iterator, Sequence
+from dataclasses import dataclass, field
+from typing import Any, Protocol
+
+import httpx
+
+
+@dataclass(frozen=True)
+class Message:
+    role: str  # "system", "user" or "assistant"
+    content: str
+
+
+@dataclass
+class Chunk:
+    """One piece of a streamed answer. The last chunk has done=True and the stats."""
+
+    content: str = ""
+    thinking: str = ""
+    done: bool = False
+    stats: dict[str, Any] = field(default_factory=dict)
+
+
+class LLMError(RuntimeError):
+    """The model server could not be reached or returned an error."""
+
+
+class ChatModel(Protocol):
+    def stream_chat(self, messages: Sequence[Message], *, model: str, think: bool,
+                    options: dict[str, Any]) -> Iterator[Chunk]: ...
+
+    def list_models(self) -> list[str]: ...
+
+    def version(self) -> str: ...
+
+
+class OllamaClient:
+    def __init__(self, base_url: str, timeout: float = 600) -> None:
+        self.base_url = base_url.rstrip("/")
+        # trust_env=False: never route local traffic through a system proxy.
+        self._http = httpx.Client(base_url=self.base_url, timeout=timeout, trust_env=False)
+
+    def close(self) -> None:
+        self._http.close()
+
+    def _get(self, path: str) -> dict[str, Any]:
+        try:
+            resp = self._http.get(path)
+            resp.raise_for_status()
+            return resp.json()
+        except httpx.ConnectError as exc:
+            raise LLMError(self._unreachable()) from exc
+        except httpx.HTTPError as exc:
+            raise LLMError(f"model server error: {exc}") from exc
+
+    def _unreachable(self) -> str:
+        return f"Cannot reach the model server at {self.base_url}. Is Ollama running? (brew services start ollama)"
+
+    def version(self) -> str:
+        return str(self._get("/api/version").get("version", "unknown"))
+
+    def list_models(self) -> list[str]:
+        return sorted(m["name"] for m in self._get("/api/tags").get("models", []))
+
+    def stream_chat(self, messages: Sequence[Message], *, model: str, think: bool,
+                    options: dict[str, Any]) -> Iterator[Chunk]:
+        payload: dict[str, Any] = {
+            "model": model,
+            "messages": [{"role": m.role, "content": m.content} for m in messages],
+            "stream": True,
+            "think": think,
+            "options": options,
+            "keep_alive": "30m",
+        }
+        try:
+            yield from self._stream(payload)
+        except _ThinkNotSupported:
+            # Some models have no thinking switch at all; ask again without it.
+            payload.pop("think")
+            yield from self._stream(payload)
+
+    def _stream(self, payload: dict[str, Any]) -> Iterator[Chunk]:
+        try:
+            with self._http.stream("POST", "/api/chat", json=payload) as resp:
+                if resp.status_code >= 400:
+                    body = resp.read().decode(errors="replace")
+                    if "think" in body.lower() and "think" in payload:
+                        raise _ThinkNotSupported(body)
+                    raise LLMError(f"model server error {resp.status_code}: {_error_text(body)}")
+                for line in resp.iter_lines():
+                    if not line.strip():
+                        continue
+                    data = json.loads(line)
+                    if "error" in data:
+                        raise LLMError(str(data["error"]))
+                    message = data.get("message") or {}
+                    stats = {k: v for k, v in data.items() if k.endswith(("_count", "_duration"))}
+                    yield Chunk(content=message.get("content", ""), thinking=message.get("thinking", ""),
+                                done=bool(data.get("done")), stats=stats if data.get("done") else {})
+        except httpx.ConnectError as exc:
+            raise LLMError(self._unreachable()) from exc
+        except httpx.TimeoutException as exc:
+            raise LLMError("the model server did not answer in time") from exc
+
+
+class _ThinkNotSupported(Exception):
+    pass
+
+
+def _error_text(body: str) -> str:
+    try:
+        return str(json.loads(body).get("error", body))
+    except (json.JSONDecodeError, AttributeError):
+        return body[:300]

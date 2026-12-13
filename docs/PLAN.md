@@ -139,16 +139,29 @@ beyondme/
 | 7 | SwiftUI menu-bar app | Native macOS skills |
 | 8 (optional) | LoRA personalisation with MLX, voice (whisper.cpp) | Extras |
 
-## 9. Phase 0 tasks
+### Future side projects
 
-1. Free about 40 GB of disk space. (Done 2026-12-12: 67 GB free.)
-2. Install both runtimes: `mlx-lm` (Python) and Ollama (Homebrew). Download each candidate model in MLX format and in GGUF format.
-3. Write `benchmarks/model_bench.py`: per runtime and model, measure tokens per second, time to first token, memory use, and answer quality on a small fixed question set in German, English and Persian.
-4. Create a handful of made-up test documents (receipt, ID card, letter) in each language and compare OCR options: vision model vs. classic OCR.
-5. Record the chosen models in `docs/adr/0001-models.md`.
+- **Train a tiny language model from scratch** (GPT-2 size, about 100M parameters), following nanoGPT / nanochat, on the Mac or on rented GPUs (about $100). Goal: understand pre-training end to end; portfolio piece. Not meant to replace the assistant model.
+
+## 9. Phase 0 tasks (done 2026-12-13)
+
+1. Free about 40 GB of disk space. Done: 67 GB free.
+2. Install Ollama and compare engines. Done: MLX via Ollama beat llama.cpp; `mlx-lm` was not needed separately.
+3. Write `benchmarks/model_bench.py`. Done: 36 questions (DE/EN/FA), coding tasks with hidden tests, speed and memory.
+4. OCR on photos and scans. Moved to Phase 2 (Gemma 4 accepts images).
+5. Record the chosen models. Done: `docs/adr/0001-models.md` (gemma4:26b-mlx default).
+
+## 9b. Phase 1 tasks
+
+1. Package layout under `src/beyondme/` with a `beyondme` command.
+2. Config file (`~/.config/beyondme/config.toml`) with model names, data folder and server URL; only local or home-network servers are accepted.
+3. Ollama client with streaming answers and optional thinking.
+4. Conversation history in SQLite inside the private data folder (`~/BeyondMeData`, not in the repo).
+5. CLI: interactive chat, `/new`, `/think`, `/model`, history list/show/delete, `models`, `doctor`.
+6. Unit tests with a fake model client (no network needed).
 
 ## 10. Open questions
 
 - Vector store: sqlite-vec or Chroma (Phase 2 spike).
 - Does SQLCipher work together with the sqlite-vec extension in Python? (Phase 2 spike)
-- Which OCR route reads Persian receipts well enough? (Phase 0 test)
+- Which OCR route reads Persian receipts well enough? (Phase 2 test)
