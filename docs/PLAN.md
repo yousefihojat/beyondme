@@ -187,6 +187,14 @@ Done 2026-12-13.
 4. Answer language named next to the question.
 5. Evaluation extended to 22 questions (5 need tools): 22/22. ADR 0003.
 
+## 9f. Phase 5 tasks (done 2026-12-13)
+
+1. Option to keep or forget a deleted conversation's knowledge; hide/include conversations for the super session.
+2. `beyondme serve`: FastAPI API (chat streaming, conversations, documents with upload, search, memories).
+3. Single-page web app (plain HTML/CSS/JS, RTL-aware, phone-first, PWA manifest, camera upload).
+4. Security: local by default, LAN only with HTTPS, pairing token cookie, host allow-list, CSP, escaped output. ADR 0004.
+5. 168 tests; real run against Ollama through the HTTP API.
+
 ## 10. Open questions
 
 - Does SQLCipher work together with the sqlite-vec extension in Python? (open)

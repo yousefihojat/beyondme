@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#db2777">
+  <title>BeyondMe</title>
+  <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/static/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/static/icon.svg">
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <div id="pair" class="pair" hidden>
+    <img src="/static/icon.svg" alt="" width="56" height="56">
+    <h1>BeyondMe</h1>
+    <p>Open the link (or scan the QR code) that <code>beyondme serve</code> printed, or paste the pairing code:</p>
+    <form id="pair-form">
+      <input id="pair-token" autocomplete="off" placeholder="pairing code" required>
+      <button type="submit">Pair</button>
+    </form>
+    <p id="pair-error" class="error" hidden></p>
+  </div>
+
+  <div id="app" class="app" hidden>
+    <aside id="drawer" class="drawer">
+      <nav class="tabs" role="tablist">
+        <button class="tab active" data-tab="chats" role="tab">Chats</button>
+        <button class="tab" data-tab="docs" role="tab">Documents</button>
+        <button class="tab" data-tab="memories" role="tab">Memory</button>
+      </nav>
+      <section id="tab-chats" class="panel">
+        <button id="new-chat" class="primary wide">+ New chat</button>
+        <ul id="chat-list" class="list"></ul>
+      </section>
+      <section id="tab-docs" class="panel" hidden>
+        <label class="primary wide upload">+ Add documents
+          <input id="upload" type="file" multiple accept="image/*,application/pdf,.txt,.md" hidden>
+        </label>
+        <p id="upload-status" class="muted small"></p>
+        <ul id="doc-list" class="list"></ul>
+      </section>
+      <section id="tab-memories" class="panel" hidden>
+        <form id="memory-form" class="row">
+          <input id="memory-text" dir="auto" placeholder="Something to remember" required>
+          <button type="submit">Save</button>
+        </form>
+        <ul id="memory-list" class="list"></ul>
+      </section>
+    </aside>
+
+    <main class="main">
+      <header class="bar">
+        <button id="menu" class="icon" aria-label="Menu">&#9776;</button>
+        <div class="title"><strong>BeyondMe</strong> <span id="status" class="muted small"></span></div>
+        <div class="toggles">
+          <label title="Use your documents"><input type="checkbox" id="opt-docs" checked> Docs</label>
+          <label title="Also search earlier conversations"><input type="checkbox" id="opt-super"> Super</label>
+          <label title="Think longer (slower)"><input type="checkbox" id="opt-think"> Think</label>
+        </div>
+      </header>
+      <div id="messages" class="messages" aria-live="polite">
+        <div class="empty muted">Ask about your documents, your spending, deadlines - or anything else.
+          Everything stays on your computer.</div>
+      </div>
+      <form id="composer" class="composer">
+        <label class="icon attach" title="Add a photo or document">&#128206;
+          <input id="attach" type="file" accept="image/*,application/pdf" capture="environment" hidden>
+        </label>
+        <textarea id="input" dir="auto" rows="1" placeholder="Message BeyondMe" required></textarea>
+        <button id="send" type="submit" class="primary">Send</button>
+      </form>
+    </main>
+  </div>
+
+  <dialog id="doc-dialog">
+    <form method="dialog"><button class="icon close" aria-label="Close">&times;</button></form>
+    <h2 id="doc-title" dir="auto"></h2>
+    <p id="doc-meta" class="muted small" dir="auto"></p>
+    <p><a id="doc-open" target="_blank" rel="noopener">Open original</a></p>
+    <pre id="doc-text" dir="auto"></pre>
+  </dialog>
+</body>
+</html>

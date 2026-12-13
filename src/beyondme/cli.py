@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import TextIO
 
 from beyondme import __version__
+from beyondme.assistant import make_session, tool_summary
 from beyondme.chat import ChatSession, index_past_turns
 from beyondme.config import ConfigError, Settings, load_settings
 from beyondme.documents import Document, DocumentStore
@@ -20,8 +21,7 @@ from beyondme.history import HistoryStore
 from beyondme.ingest import IngestResult, Ingestor
 from beyondme.llm import ChatModel, LLMError, OllamaClient
 from beyondme.memory import MemoryStore
-from beyondme.rag import Retriever, cited_chats, cited_ids
-from beyondme.tools import add_personal_tools, basic_tools
+from beyondme.rag import cited_chats, cited_ids
 from beyondme.search import search
 
 ClientFactory = Callable[[Settings], ChatModel]
@@ -119,6 +119,14 @@ def build_parser() -> argparse.ArgumentParser:
     find.add_argument("query", nargs="+")
     find.add_argument("-k", type=int, default=5, help="number of results")
 
+    serve = sub.add_parser("serve", help="start the web app (this Mac only, or --lan for your phone)")
+    serve.add_argument("--port", type=int, default=8765)
+    serve.add_argument("--lan", action="store_true", help="also reachable from your home network (needs HTTPS)")
+    serve.add_argument("--cert", type=Path, help="TLS certificate (e.g. made with mkcert)")
+    serve.add_argument("--key", type=Path, help="TLS private key")
+    serve.add_argument("--allow-http", action="store_true", help="allow --lan without HTTPS (not recommended)")
+    serve.add_argument("--new-token", action="store_true", help="make a new pairing code (unpairs all devices)")
+
     sub.add_parser("models", help="list the installed models")
     sub.add_parser("doctor", help="check that everything is set up")
     return parser
@@ -140,6 +148,8 @@ def main(argv: list[str] | None = None, *, client_factory: ClientFactory = _defa
         return doctor(settings, client_factory, console)
     if command == "models":
         return list_models(settings, client_factory, console)
+    if command == "serve":
+        return serve_command(args, settings, client_factory, console)
     if command in ("ingest", "docs", "search"):
         with DocumentStore(settings.db_path) as documents:
             if command == "docs":
@@ -168,13 +178,10 @@ def chat_loop(args: argparse.Namespace, settings: Settings, store: HistoryStore,
     except ImportError:
         pass
 
-    session = ChatSession(client, store, settings, memory=memory, super_mode=bool(getattr(args, "super", False)),
-                          retriever=Retriever(documents, client, settings, memory) if documents is not None else None)
-    session.use_documents = session.retriever is not None and not getattr(args, "no_docs", False)
-    if not getattr(args, "no_tools", False):
-        session.tools = add_personal_tools(basic_tools(), documents, memory,
-                                           lambda text: client.embed([text], model=settings.embed_model)[0],
-                                           lambda: session.conversation_id)
+    session = make_session(settings, client, store, documents, memory,
+                           use_documents=not getattr(args, "no_docs", False),
+                           super_mode=bool(getattr(args, "super", False)),
+                           use_tools=not getattr(args, "no_tools", False))
     if session.super_mode and memory is not None:
         _index_history(store, memory, client, settings, console)
     session.think = bool(getattr(args, "think", False))
@@ -264,7 +271,7 @@ def _answer(session: ChatSession, text: str, console: Console, show_thoughts: bo
     try:
         for chunk in stream:
             if chunk.tool_name:
-                console.dim(f"({_tool_summary(chunk.tool_name, chunk.tool_result)})", end=" " if not started else "\n")
+                console.dim(f"({tool_summary(chunk.tool_name, chunk.tool_result)})", end=" " if not started else "\n")
                 continue
             if chunk.thinking and not started:
                 if show_thoughts:
@@ -471,24 +478,6 @@ def search_command(args: argparse.Namespace, settings: Settings, documents: Docu
     return 0
 
 
-def _tool_summary(name: str, result: object) -> str:
-    if isinstance(result, dict):
-        if "error" in result:
-            return f"{name}: error - {result['error']}"
-        if name == "calculate":
-            return f"calculated {result.get('expression')} = {result.get('result')}"
-        if name == "days_between":
-            return f"counted {result.get('days')} days"
-        if name == "remember":
-            return f"remembered: {result.get('saved')}"
-        if name == "spending":
-            totals = ", ".join(f"{v} {k}" for k, v in (result.get("totals") or {}).items())
-            return f"spending: {result.get('count')} receipts, {totals or 'nothing'}"
-        if name == "deadlines":
-            return f"deadlines: {len(result.get('items', []))} found"
-    return f"used {name}"
-
-
 def _index_history(store: HistoryStore, memory: MemoryStore, client: ChatModel, settings: Settings,
                    console: Console) -> None:
     try:
@@ -533,6 +522,64 @@ def memory_command(args: argparse.Namespace, settings: Settings, memory: MemoryS
         return 0
     console.write(f"No memory {args.id}.")
     return 1
+
+
+def _lan_addresses() -> list[str]:
+    import socket
+
+    addresses = set()
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as probe:
+            probe.connect(("192.168.0.1", 9))  # no packet is sent; this only picks the LAN interface
+            addresses.add(probe.getsockname()[0])
+    except OSError:
+        pass
+    return sorted(a for a in addresses if not a.startswith("127."))
+
+
+def serve_command(args: argparse.Namespace, settings: Settings, client_factory: ClientFactory,
+                  console: Console) -> int:
+    from beyondme.server import create_app, load_or_create_token
+
+    https = bool(args.cert and args.key)
+    if args.lan and not https and not args.allow_http:
+        console.write("LAN mode needs HTTPS so nobody on your Wi-Fi can read your documents:\n"
+                      "  brew install mkcert && mkcert -install\n"
+                      f"  mkcert -cert-file ~/BeyondMeData/certs/cert.pem -key-file ~/BeyondMeData/certs/key.pem "
+                      f"$(hostname -s).local {' '.join(_lan_addresses())} localhost\n"
+                      "  beyondme serve --lan --cert ~/BeyondMeData/certs/cert.pem --key ~/BeyondMeData/certs/key.pem\n"
+                      "(The phone must trust mkcert's root certificate: see the README.)")
+        return 2
+    token = load_or_create_token(settings, renew=args.new_token)
+    hosts = set()
+    if args.lan:
+        import socket
+
+        hosts = set(_lan_addresses()) | {f"{socket.gethostname().split('.')[0]}.local".lower()}
+    app = create_app(settings, client_factory, token, allowed_hosts=hosts, secure_cookie=https)
+    scheme = "https" if https else "http"
+    urls = [f"{scheme}://127.0.0.1:{args.port}/#token={token}"]
+    urls += [f"{scheme}://{h}:{args.port}/#token={token}" for h in sorted(hosts)]
+    console.write("BeyondMe web app - open this link (it pairs your browser):")
+    for url in urls:
+        console.write(f"  {url}")
+    if args.lan:
+        try:
+            import qrcode
+
+            code = qrcode.QRCode(border=1)
+            code.add_data(urls[-1])
+            console.write("Scan with your phone:")
+            code.print_ascii(out=console.out, invert=True)
+        except ImportError:
+            pass
+    console.dim("Keep the link private: it gives access to your documents. Ctrl-C stops the server.")
+
+    import uvicorn
+
+    uvicorn.run(app, host="0.0.0.0" if args.lan else "127.0.0.1", port=args.port, log_level="warning",
+                ssl_certfile=str(args.cert) if https else None, ssl_keyfile=str(args.key) if https else None)
+    return 0
 
 
 def list_models(settings: Settings, client_factory: ClientFactory, console: Console) -> int:

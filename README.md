@@ -7,7 +7,7 @@ subscription, no data leaving the machine. It speaks German, English and
 Persian, and it is being built to learn from your own documents (receipts, ID
 cards, contracts) through local search instead of retraining.
 
-> Status: Phase 4 of 8 - answers from your documents, exact tools, long-term memory and a super session. See [docs/PLAN.md](docs/PLAN.md).
+> Status: Phase 5 of 8 - CLI and web app (Mac and phone), answers from your documents, exact tools, memory and a super session. See [docs/PLAN.md](docs/PLAN.md).
 
 ## Why
 
@@ -37,11 +37,12 @@ uv run beyondme                     # start chatting
 | Command | What it does |
 |---|---|
 | `beyondme` | interactive chat |
+| `beyondme serve [--lan]` | web app for this Mac, or `--lan` for your phone on the home Wi-Fi |
 | `beyondme super` | chat that also searches all your earlier conversations |
 | `beyondme memory [list\|add TEXT\|delete ID]` | what BeyondMe remembers about you |
 | `beyondme chat --continue [ID]` | continue the latest (or a given) conversation |
 | `beyondme chat --think` | start in thinking mode (slower, more careful) |
-| `beyondme history [list\|show ID\|delete ID]` | manage saved conversations |
+| `beyondme history [list\|show ID\|delete ID [--keep-knowledge]\|forget ID\|include ID]` | manage conversations and what the super session may use |
 | `beyondme ingest [FILES] [--watch]` | read new documents from the inbox (or the given files) |
 | `beyondme docs [list\|show ID\|open ID\|delete ID]` | stored documents with type, date, total, expiry |
 | `beyondme search QUERY` | find documents by meaning and keywords, in any of the three languages |
@@ -95,7 +96,10 @@ beyondme> Dein Fahrradschloss-Code ist 4711 [chat 6].
   or delete them with `beyondme memory`. If the model claims it saved something
   without saving it, the chat tells you.
 - **Super session:** `beyondme super` also searches your earlier conversations
-  and cites them as `[chat N]`. Deleting a conversation removes it from there too.
+  and cites them as `[chat N]`. When you delete a conversation you choose whether
+  the super session forgets it (default) or keeps what was said
+  (`--keep-knowledge`, or `delete_keeps_knowledge = true`); `history forget ID`
+  hides a conversation without deleting it.
 
 Why: [ADR 0003](docs/adr/0003-tools-and-memory.md).
 
@@ -122,6 +126,36 @@ into `~/BeyondMeData/inbox` and run `beyondme ingest` (or `--watch`).
   same paper in another file is flagged as a possible duplicate.
 
 Why these choices: [ADR 0002](docs/adr/0002-documents-and-search.md).
+
+## Web app and phone
+
+```bash
+uv run beyondme serve        # prints a private link for this Mac
+```
+
+The page has chats, documents (upload photos and PDFs, also straight from the
+phone camera), memories, and switches for documents, super session and thinking.
+Persian is shown right to left automatically.
+
+**On your phone (home Wi-Fi):** the phone needs HTTPS, so make a local
+certificate once with [mkcert](https://github.com/FiloSottile/mkcert):
+
+```bash
+brew install mkcert && mkcert -install
+mkdir -p ~/BeyondMeData/certs
+mkcert -cert-file ~/BeyondMeData/certs/cert.pem -key-file ~/BeyondMeData/certs/key.pem \
+       "$(hostname -s).local" localhost
+uv run beyondme serve --lan --cert ~/BeyondMeData/certs/cert.pem --key ~/BeyondMeData/certs/key.pem
+```
+
+Then send `$(mkcert -CAROOT)/rootCA.pem` to the iPhone (AirDrop), install the
+profile, and turn it on under Settings > General > About > Certificate Trust
+Settings. Scan the QR code the server prints. "Add to Home Screen" makes it look
+like an app.
+
+Security: every request needs the pairing code (kept in a protected cookie),
+unknown host names are refused, the page loads nothing from the internet, and
+model output is escaped. Details: [ADR 0004](docs/adr/0004-web-app-security.md).
 
 ## Privacy by design
 
@@ -176,6 +210,6 @@ uv run python -m evals.rag_eval     # answers from the demo documents (needs Oll
 3. ~~Document inbox: reading photos and PDFs, extraction, local search index~~ - done
 4. ~~Questions over your documents, with sources~~ - done
 5. ~~Tools (calculator, dates, spending, deadlines, decisions), memory, super session~~ - done
-6. Web app and phone access on the home network
+6. ~~Web app and phone access on the home network~~ - done
 7. Evaluation suite in CI, demo
 8. macOS menu-bar app

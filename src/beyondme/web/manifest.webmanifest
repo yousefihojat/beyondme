@@ -1,0 +1,10 @@
+{
+  "name": "BeyondMe",
+  "short_name": "BeyondMe",
+  "description": "Your private assistant, running on your own computer.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f7f5f2",
+  "theme_color": "#db2777",
+  "icons": [{"src": "/static/icon.svg", "sizes": "any", "type": "image/svg+xml"}]
+}
