@@ -92,3 +92,41 @@ def test_bad_config_is_reported(tmp_path):
     bad.write_text('server_url = "http://8.8.8.8:11434"\n')
     code, output, _ = run(bad, [])
     assert code == 2 and "Config error" in output
+
+
+def test_ingest_docs_and_search_commands(config, tmp_path):
+    from pathlib import Path
+
+    demo = Path(__file__).resolve().parent.parent / "demo_data"
+    inbox = tmp_path / "data" / "inbox"
+    code, output, _ = run(config, ["ingest"])
+    assert code == 0 and "The inbox is empty" in output
+
+    inbox.mkdir(parents=True, exist_ok=True)
+    (inbox / "receipt.png").write_bytes((demo / "images" / "receipt_de.png").read_bytes())
+    code, output, _ = run(config, ["ingest"])
+    assert code == 0 and "added    #1 receipt.png -> [receipt] Bäckerei Sonnenschein" in output
+    assert "11.40 EUR" in output
+
+    code, output, _ = run(config, ["ingest", str(demo / "pdfs" / "contract_de.pdf"), str(tmp_path / "nope.pdf")])
+    assert code == 1 and "added    #2 contract_de.pdf" in output and "nope.pdf: not a file" in output
+
+    code, output, _ = run(config, ["docs"])
+    assert "1  [receipt] Bäckerei Sonnenschein  14.11.2026 (2026-11-14)  11.40 EUR" in output
+    code, output, _ = run(config, ["docs", "list", "--type", "contract"])
+    assert "Mietvertrag" in output and "Bäckerei" not in output
+    code, output, _ = run(config, ["docs", "show", "2"])
+    assert "issuer: Hausverwaltung Lindenhof GmbH" in output and "Kaution" in output
+
+    code, output, _ = run(config, ["search", "Kaution", "Wohnung"])
+    assert code == 0 and output.splitlines()[0].startswith("#2")
+
+    code, output, _ = run(config, ["docs", "delete", "1"])
+    assert "Deleted document 1" in output
+    code, output, _ = run(config, ["docs", "show", "1"])
+    assert code == 1
+
+
+def test_search_without_documents(config):
+    code, output, _ = run(config, ["search", "anything"])
+    assert code == 0 and "No documents yet" in output

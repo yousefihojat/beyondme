@@ -20,7 +20,7 @@ from new documents (receipts, ID cards, contracts, notes).
 | D3 | Build vs. assemble | Own core in Python (FastAPI) | Better for the portfolio, full control over privacy. |
 | D4 | Interfaces | CLI, local web app, phone over home Wi-Fi, macOS menu-bar app | All are clients of one local API (see section 3). |
 | D5 | Structured data | SQLite | Embedded, no server, one file, easy backup, exact queries (sums, dates, expiry). |
-| D6 | Vector search | sqlite-vec (default) or Chroma, behind one `VectorStore` interface | See section 5. Decided by a short spike in Phase 2. |
+| D6 | Vector search | **Decided: sqlite-vec** in the same SQLite file (see `docs/adr/0002-documents-and-search.md`) | Chroma: 342 MB of packages, failed on Python 3.15; speed difference irrelevant at personal scale. |
 | D7 | Model runtime | **Decided: MLX via Ollama** (see `docs/adr/0001-models.md`). Default model gemma4:26b-mlx; optional deep-thinking model qwen3.8:27b-mlx. | MLX is Apple's own framework, built for Apple Silicon, often faster and supports LoRA. llama.cpp/Ollama has the widest model choice and easiest setup. Both serve an OpenAI-compatible API, so the core does not depend on the choice. |
 | D10 | Core language | Python for the core, Swift for the menu-bar app | The heavy work runs inside the model runtime on the GPU (Metal); Python only orchestrates. MLX, OCR, embeddings and vector stores are all Python-first. |
 | D8 | Repo visibility | Public | Personal data never enters the repo. The repo ships with made-up demo data only. |
@@ -160,8 +160,18 @@ beyondme/
 5. CLI: interactive chat, `/new`, `/think`, `/model`, history list/show/delete, `models`, `doctor`.
 6. Unit tests with a fake model client (no network needed).
 
+Done 2026-12-13.
+
+## 9c. Phase 2 tasks (done 2026-12-13)
+
+1. Spikes: images read by gemma4 (5/5 demo documents), sqlite-vec vs. Chroma, bge-m3 across languages (7/7). ADR 0002.
+2. Inbox pipeline: images (HEIC too), PDFs with text layer, scanned PDFs, text notes.
+3. Field extraction with dates converted in code (Jalali to Gregorian).
+4. Hybrid index: sqlite-vec plus FTS5 trigram, one SQLite file.
+5. CLI: `ingest [--watch]`, `docs`, `search`; doctor checks the search model and index.
+6. Real run on the 8 demo files: all read correctly, 10/10 searches found the right document first.
+
 ## 10. Open questions
 
-- Vector store: sqlite-vec or Chroma (Phase 2 spike).
-- Does SQLCipher work together with the sqlite-vec extension in Python? (Phase 2 spike)
-- Which OCR route reads Persian receipts well enough? (Phase 2 test)
+- Does SQLCipher work together with the sqlite-vec extension in Python? (open)
+- How well are real phone photos read (blur, glare, perspective)? (open; demo images are clean)

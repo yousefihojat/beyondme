@@ -11,6 +11,9 @@ BeyondMeData/
 chroma/
 *.lance/
 
+# Throwaway experiments
+scratch/
+
 # Model files
 models/
 *.gguf

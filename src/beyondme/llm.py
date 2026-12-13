@@ -14,6 +14,14 @@ import httpx
 class Message:
     role: str  # "system", "user" or "assistant"
     content: str
+    images: tuple[str, ...] = ()  # base64-encoded images, for models that can see
+
+
+def _wire(message: Message) -> dict[str, Any]:
+    data: dict[str, Any] = {"role": message.role, "content": message.content}
+    if message.images:
+        data["images"] = list(message.images)
+    return data
 
 
 @dataclass
@@ -33,6 +41,11 @@ class LLMError(RuntimeError):
 class ChatModel(Protocol):
     def stream_chat(self, messages: Sequence[Message], *, model: str, think: bool,
                     options: dict[str, Any]) -> Iterator[Chunk]: ...
+
+    def chat_json(self, messages: Sequence[Message], *, model: str, schema: dict[str, Any],
+                  options: dict[str, Any]) -> dict[str, Any]: ...
+
+    def embed(self, texts: Sequence[str], *, model: str) -> list[list[float]]: ...
 
     def list_models(self) -> list[str]: ...
 
@@ -67,11 +80,47 @@ class OllamaClient:
     def list_models(self) -> list[str]:
         return sorted(m["name"] for m in self._get("/api/tags").get("models", []))
 
+    def _post(self, path: str, payload: dict[str, Any]) -> dict[str, Any]:
+        try:
+            resp = self._http.post(path, json=payload)
+        except httpx.ConnectError as exc:
+            raise LLMError(self._unreachable()) from exc
+        except httpx.TimeoutException as exc:
+            raise LLMError("the model server did not answer in time") from exc
+        if resp.status_code >= 400:
+            raise LLMError(f"model server error {resp.status_code}: {_error_text(resp.text)}")
+        return resp.json()
+
+    def chat_json(self, messages: Sequence[Message], *, model: str, schema: dict[str, Any],
+                  options: dict[str, Any]) -> dict[str, Any]:
+        """One non-streamed answer, constrained to the JSON schema."""
+        data = self._post("/api/chat", {
+            "model": model, "messages": [_wire(m) for m in messages], "stream": False,
+            "think": False, "format": schema, "options": options, "keep_alive": "30m",
+        })
+        content = (data.get("message") or {}).get("content", "")
+        try:
+            result = json.loads(content)
+        except json.JSONDecodeError as exc:
+            raise LLMError(f"model did not return valid JSON: {content[:200]!r}") from exc
+        if not isinstance(result, dict):
+            raise LLMError("model returned JSON that is not an object")
+        return result
+
+    def embed(self, texts: Sequence[str], *, model: str) -> list[list[float]]:
+        if not texts:
+            return []
+        data = self._post("/api/embed", {"model": model, "input": list(texts), "keep_alive": "30m"})
+        vectors = data.get("embeddings") or []
+        if len(vectors) != len(texts):
+            raise LLMError(f"expected {len(texts)} embeddings, got {len(vectors)}")
+        return vectors
+
     def stream_chat(self, messages: Sequence[Message], *, model: str, think: bool,
                     options: dict[str, Any]) -> Iterator[Chunk]:
         payload: dict[str, Any] = {
             "model": model,
-            "messages": [{"role": m.role, "content": m.content} for m in messages],
+            "messages": [_wire(m) for m in messages],
             "stream": True,
             "think": think,
             "options": options,

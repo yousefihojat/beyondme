@@ -4,7 +4,12 @@ version = "0.1.0"
 description = "A personal AI assistant that runs fully on your own Mac."
 readme = "README.md"
 requires-python = ">=3.12"
-dependencies = ["httpx>=0.27"]
+dependencies = [
+    "httpx>=0.27",
+    "pillow>=13.0.0",
+    "pypdfium2>=5.15.2",
+    "sqlite-vec>=0.1.9",
+]
 
 [project.scripts]
 beyondme = "beyondme.cli:main"

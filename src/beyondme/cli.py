@@ -5,7 +5,9 @@ from __future__ import annotations
 import argparse
 import os
 import stat
+import subprocess
 import sys
+import time
 from collections.abc import Callable
 from pathlib import Path
 from typing import TextIO
@@ -13,8 +15,11 @@ from typing import TextIO
 from beyondme import __version__
 from beyondme.chat import ChatSession
 from beyondme.config import ConfigError, Settings, load_settings
+from beyondme.documents import Document, DocumentStore
 from beyondme.history import HistoryStore
+from beyondme.ingest import IngestResult, Ingestor
 from beyondme.llm import ChatModel, LLMError, OllamaClient
+from beyondme.search import search
 
 ClientFactory = Callable[[Settings], ChatModel]
 
@@ -68,6 +73,24 @@ def build_parser() -> argparse.ArgumentParser:
     delete = history_sub.add_parser("delete", help="delete one conversation for good")
     delete.add_argument("id", type=int)
 
+    ingest = sub.add_parser("ingest", help="read new documents from the inbox (or the given files)")
+    ingest.add_argument("files", nargs="*", type=Path, help="files to add (a copy is stored; default: the inbox)")
+    ingest.add_argument("--watch", nargs="?", const=10.0, type=float, metavar="SECONDS",
+                        help="keep watching the inbox (default every 10 seconds)")
+
+    docs = sub.add_parser("docs", help="list, show, open or delete stored documents")
+    docs_sub = docs.add_subparsers(dest="action")
+    docs_list = docs_sub.add_parser("list", help="stored documents (default)")
+    docs_list.add_argument("--type", dest="doc_type", help="only this type, e.g. receipt")
+    docs_list.add_argument("-n", type=int, default=50)
+    for name, text in (("show", "print one document"), ("open", "open the original file"),
+                       ("delete", "remove a document and its stored copy")):
+        docs_sub.add_parser(name, help=text).add_argument("id", type=int)
+
+    find = sub.add_parser("search", help="search your documents by meaning and keywords")
+    find.add_argument("query", nargs="+")
+    find.add_argument("-k", type=int, default=5, help="number of results")
+
     sub.add_parser("models", help="list the installed models")
     sub.add_parser("doctor", help="check that everything is set up")
     return parser
@@ -89,6 +112,14 @@ def main(argv: list[str] | None = None, *, client_factory: ClientFactory = _defa
         return doctor(settings, client_factory, console)
     if command == "models":
         return list_models(settings, client_factory, console)
+    if command in ("ingest", "docs", "search"):
+        with DocumentStore(settings.db_path) as documents:
+            if command == "docs":
+                return docs_command(args, settings, documents, client_factory, console)
+            client = client_factory(settings)
+            if command == "search":
+                return search_command(args, settings, documents, client, console)
+            return ingest_command(args, Ingestor(client, documents, settings), console)
     with HistoryStore(settings.db_path) as store:
         if command == "history":
             return history_command(args, store, console)
@@ -216,6 +247,109 @@ def _print_conversations(store: HistoryStore, console: Console, limit: int) -> N
         console.write(f"{c.id:>4}  {c.updated_at[:16].replace('T', ' ')}  {c.message_count:>3} msgs  {c.title or '-'}")
 
 
+def _describe(doc: Document) -> str:
+    parts = [f"[{doc.doc_type}] {doc.title}"]
+    if doc.doc_date:
+        parts.append(doc.doc_date + (f" ({doc.doc_date_iso})" if doc.doc_date_iso and doc.doc_date_iso != doc.doc_date else ""))
+    if doc.total is not None:
+        parts.append(f"{doc.total:,.2f} {doc.currency or ''}".strip())
+    if doc.expiry_date_iso:
+        parts.append(f"until {doc.expiry_date_iso}")
+    return "  ".join(parts)
+
+
+def _report(console: Console, result: IngestResult, documents: DocumentStore) -> None:
+    if result.status == "added" and result.document_id is not None:
+        doc = documents.get(result.document_id)
+        console.write(f"added    #{result.document_id} {result.name} -> {_describe(doc) if doc else ''}")
+        if result.message:
+            console.dim(f"         {result.message}")
+    elif result.status == "duplicate":
+        console.write(f"skipped  {result.name}: same file as document #{result.document_id}")
+    else:
+        console.write(f"{result.status:<8} {result.name}: {result.message}")
+
+
+def ingest_command(args: argparse.Namespace, ingestor: Ingestor, console: Console) -> int:
+    if args.files:
+        results = []
+        for path in args.files:
+            if not path.is_file():
+                console.write(f"failed   {path}: not a file")
+                results.append(IngestResult(path.name, "failed"))
+                continue
+            console.dim(f"reading {path.name} ...")
+            results.append(ingestor.ingest(path, move=False))
+            _report(console, results[-1], ingestor.store)
+        return 1 if any(r.status == "failed" for r in results) else 0
+
+    console.dim(f"Inbox: {ingestor.inbox}")
+    failed = False
+    try:
+        while True:
+            pending = ingestor.pending()
+            for path in pending:
+                console.dim(f"reading {path.name} ...")
+                result = ingestor.ingest(path, move=True)
+                failed |= result.status == "failed"
+                _report(console, result, ingestor.store)
+            if args.watch is None:
+                if not pending:
+                    console.write("The inbox is empty. Drop receipts, letters, PDFs or photos into it.")
+                return 1 if failed else 0
+            time.sleep(args.watch)
+    except KeyboardInterrupt:
+        console.write()
+        return 1 if failed else 0
+
+
+def docs_command(args: argparse.Namespace, settings: Settings, documents: DocumentStore,
+                 client_factory: ClientFactory, console: Console) -> int:
+    action = args.action or "list"
+    if action == "list":
+        found = documents.list(getattr(args, "n", 50), getattr(args, "doc_type", None))
+        if not found:
+            console.write("No documents yet. Add some with: beyondme ingest")
+        for doc in found:
+            console.write(f"{doc.id:>4}  {_describe(doc)}")
+        return 0
+    doc = documents.get(args.id)
+    if doc is None:
+        console.write(f"No document {args.id}.")
+        return 1
+    if action == "show":
+        console.write(_describe(doc))
+        for label, value in (("issuer", doc.issuer), ("holder", doc.holder), ("summary", doc.summary),
+                             ("file", str(settings.data_dir / doc.stored_path)), ("read by", doc.extractor),
+                             ("added", doc.added_at)):
+            if value:
+                console.dim(f"{label}: {value}")
+        console.write("\n" + doc.text)
+        return 0
+    if action == "open":
+        subprocess.run(["open", str(settings.data_dir / doc.stored_path)], check=False)
+        return 0
+    Ingestor(client_factory(settings), documents, settings).remove(doc.id)
+    console.write(f"Deleted document {doc.id} ({doc.title}).")
+    return 0
+
+
+def search_command(args: argparse.Namespace, settings: Settings, documents: DocumentStore, client: ChatModel,
+                   console: Console) -> int:
+    try:
+        hits = search(documents, client, settings, " ".join(args.query), k=args.k)
+    except LLMError as exc:
+        console.write(f"Error: {exc}")
+        return 1
+    if not hits:
+        console.write("Nothing found." if documents.count() else "No documents yet. Add some with: beyondme ingest")
+    for hit in hits:
+        how = "+".join(name for name, used in (("meaning", hit.by_meaning), ("keywords", hit.by_keyword)) if used)
+        console.write(f"#{hit.document_id:<4} [{hit.doc_type}] {hit.title}" + (f"  {hit.doc_date}" if hit.doc_date else ""))
+        console.dim(f"      {hit.snippet}  ({how})")
+    return 0
+
+
 def list_models(settings: Settings, client_factory: ClientFactory, console: Console) -> int:
     try:
         models = client_factory(settings).list_models()
@@ -246,6 +380,9 @@ def doctor(settings: Settings, client_factory: ClientFactory, console: Console) 
                f"ollama pull {settings.model}")
         report(settings.think_model in installed, f"thinking model {settings.think_model} installed",
                f"ollama pull {settings.think_model}")
+        embed = settings.embed_model if ":" in settings.embed_model else settings.embed_model + ":latest"
+        report(embed in installed or settings.embed_model in installed,
+               f"search model {settings.embed_model} installed", f"ollama pull {settings.embed_model}")
     except LLMError as exc:
         report(False, "model server answers", str(exc))
 
@@ -259,7 +396,12 @@ def doctor(settings: Settings, client_factory: ClientFactory, console: Console) 
         console.write(f"[info] data folder {data_dir} will be created on first chat")
     if settings.db_path.exists():
         mode = stat.S_IMODE(settings.db_path.stat().st_mode)
-        report(mode & 0o077 == 0, f"history database is private (mode {mode:o})", f"chmod 600 {settings.db_path}")
+        report(mode & 0o077 == 0, f"database is private (mode {mode:o})", f"chmod 600 {settings.db_path}")
+        try:
+            with DocumentStore(settings.db_path) as documents:
+                report(True, f"search index works (sqlite-vec), {documents.count()} documents")
+        except Exception as exc:  # noqa: BLE001
+            report(False, "search index works (sqlite-vec)", str(exc))
     return 1 if problems else 0
 
 

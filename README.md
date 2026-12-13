@@ -7,7 +7,7 @@ subscription, no data leaving the machine. It speaks German, English and
 Persian, and it is being built to learn from your own documents (receipts, ID
 cards, contracts) through local search instead of retraining.
 
-> Status: Phase 1 of 8 - local chat with saved history. See [docs/PLAN.md](docs/PLAN.md).
+> Status: Phase 2 of 8 - chat, plus a document inbox with local search. See [docs/PLAN.md](docs/PLAN.md).
 
 ## Why
 
@@ -25,6 +25,7 @@ Requirements: an Apple Silicon Mac with 32 GB or more, [Homebrew](https://brew.s
 brew install ollama && brew services start ollama
 ollama pull gemma4:26b-mlx          # default model, 18 GB
 ollama pull qwen3.8:27b-mlx         # optional, for /think mode, 18 GB
+ollama pull bge-m3                  # search model, 1.2 GB
 
 uv sync
 uv run beyondme doctor              # checks server, models and data folder
@@ -39,11 +40,31 @@ uv run beyondme                     # start chatting
 | `beyondme chat --continue [ID]` | continue the latest (or a given) conversation |
 | `beyondme chat --think` | start in thinking mode (slower, more careful) |
 | `beyondme history [list\|show ID\|delete ID]` | manage saved conversations |
+| `beyondme ingest [FILES] [--watch]` | read new documents from the inbox (or the given files) |
+| `beyondme docs [list\|show ID\|open ID\|delete ID]` | stored documents with type, date, total, expiry |
+| `beyondme search QUERY` | find documents by meaning and keywords, in any of the three languages |
 | `beyondme models` | list installed models |
 | `beyondme doctor` | check the setup |
 
 Inside the chat: `/new`, `/think`, `/model NAME`, `/thoughts`, `/history`,
 `/help`, `/exit`. Ctrl-C stops an answer.
+
+## Documents
+
+Drop receipts, letters, contracts, ID cards, PDFs or phone photos (also HEIC)
+into `~/BeyondMeData/inbox` and run `beyondme ingest` (or `--watch`).
+
+- Photos and scanned pages are read by the local model itself (Gemma 4 can see),
+  PDFs with a text layer are read directly.
+- The model fills in type, issuer, holder, date, expiry or deadline, total and
+  currency. Dates are converted in code, including Persian (Jalali) dates.
+- Text is split into pieces, embedded with bge-m3 and indexed for meaning
+  (sqlite-vec) and for keywords (SQLite FTS5, partial words), all in one file.
+- Originals are kept under `~/BeyondMeData/documents/`; failed files go to
+  `inbox/failed/` with a note, exact duplicates to `inbox/duplicates/`, and the
+  same paper in another file is flagged as a possible duplicate.
+
+Why these choices: [ADR 0002](docs/adr/0002-documents-and-search.md).
 
 ## Privacy by design
 
@@ -94,7 +115,7 @@ uv run --group dev pytest           # unit tests, no model server needed
 
 1. ~~Model benchmark~~ - done
 2. ~~Local chat with history~~ - done
-3. Document inbox: OCR, extraction, local search index
+3. ~~Document inbox: reading photos and PDFs, extraction, local search index~~ - done
 4. Questions over your documents, with sources
 5. Tools: calculator and dates, expenses in SQL, reminders, decision matrix
 6. Web app and phone access on the home network

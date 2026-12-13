@@ -34,6 +34,8 @@ class Settings:
     server_url: str = "http://127.0.0.1:11434"
     model: str = "gemma4:26b-mlx"
     think_model: str = "qwen3.8:27b-mlx"
+    vision_model: str = "gemma4:26b-mlx"
+    embed_model: str = "bge-m3"
     data_dir: Path = Path("~/BeyondMeData").expanduser()
     num_ctx: int = 8192
     temperature: float = 0.7
@@ -42,6 +44,14 @@ class Settings:
     @property
     def db_path(self) -> Path:
         return self.data_dir / "beyondme.db"
+
+    @property
+    def inbox_dir(self) -> Path:
+        return self.data_dir / "inbox"
+
+    @property
+    def documents_dir(self) -> Path:
+        return self.data_dir / "documents"
 
 
 _KEYS = {f.name for f in fields(Settings)}
@@ -78,7 +88,8 @@ def validate_server_url(url: str, allow_home_network: bool) -> None:
 
 
 def _coerce(name: str, value: Any) -> Any:
-    expected = {"server_url": str, "model": str, "think_model": str, "data_dir": str,
+    expected = {"server_url": str, "model": str, "think_model": str, "vision_model": str,
+                "embed_model": str, "data_dir": str,
                 "num_ctx": int, "temperature": (int, float), "allow_home_network": bool}[name]
     if isinstance(value, bool) and expected is not bool:
         raise ConfigError(f"{name} has the wrong type: {value!r}")
