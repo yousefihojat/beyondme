@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import datetime as dt
+import json
 import os
 import sqlite3
 from dataclasses import dataclass
@@ -23,7 +24,8 @@ CREATE TABLE IF NOT EXISTS messages (
     model           TEXT,
     created_at      TEXT    NOT NULL,
     eval_count      INTEGER,
-    duration_ms     INTEGER
+    duration_ms     INTEGER,
+    sources_json    TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_messages_conversation ON messages (conversation_id, id);
 """
@@ -38,6 +40,7 @@ class StoredMessage:
     content: str
     model: str | None
     created_at: str
+    sources: tuple[int, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -61,8 +64,14 @@ class HistoryStore:
         self._db.row_factory = sqlite3.Row
         self._db.execute("PRAGMA foreign_keys = ON")
         self._db.executescript(SCHEMA)
+        self._migrate()
         self._db.commit()
         os.chmod(db_path, 0o600)
+
+    def _migrate(self) -> None:
+        columns = {row[1] for row in self._db.execute("PRAGMA table_info(messages)")}
+        if "sources_json" not in columns:  # databases created before Phase 3
+            self._db.execute("ALTER TABLE messages ADD COLUMN sources_json TEXT")
 
     def close(self) -> None:
         self._db.close()
@@ -82,13 +91,15 @@ class HistoryStore:
         return int(cur.lastrowid)
 
     def add_message(self, conversation_id: int, role: str, content: str, *, model: str | None = None,
-                    eval_count: int | None = None, duration_ms: int | None = None) -> int:
+                    eval_count: int | None = None, duration_ms: int | None = None,
+                    sources: list[int] | None = None) -> int:
         now = _now()
         with self._db:
             cur = self._db.execute(
-                "INSERT INTO messages (conversation_id, role, content, model, created_at, eval_count, duration_ms)"
-                " VALUES (?, ?, ?, ?, ?, ?, ?)",
-                (conversation_id, role, content, model, now, eval_count, duration_ms),
+                "INSERT INTO messages (conversation_id, role, content, model, created_at, eval_count, duration_ms,"
+                " sources_json) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                (conversation_id, role, content, model, now, eval_count, duration_ms,
+                 json.dumps(sources) if sources else None),
             )
             self._db.execute("UPDATE conversations SET updated_at = ? WHERE id = ?", (now, conversation_id))
             if role == "user":
@@ -99,10 +110,12 @@ class HistoryStore:
 
     def messages(self, conversation_id: int) -> list[StoredMessage]:
         rows = self._db.execute(
-            "SELECT id, role, content, model, created_at FROM messages WHERE conversation_id = ? ORDER BY id",
+            "SELECT id, role, content, model, created_at, sources_json FROM messages"
+            " WHERE conversation_id = ? ORDER BY id",
             (conversation_id,),
         )
-        return [StoredMessage(**dict(r)) for r in rows]
+        return [StoredMessage(r["id"], r["role"], r["content"], r["model"], r["created_at"],
+                              tuple(json.loads(r["sources_json"])) if r["sources_json"] else ()) for r in rows]
 
     def conversations(self, limit: int = 20) -> list[ConversationInfo]:
         rows = self._db.execute(

@@ -130,3 +130,32 @@ def test_ingest_docs_and_search_commands(config, tmp_path):
 def test_search_without_documents(config):
     code, output, _ = run(config, ["search", "anything"])
     assert code == 0 and "No documents yet" in output
+
+
+def test_chat_answers_with_sources(config, monkeypatch):
+    from pathlib import Path
+
+    from beyondme import rag
+
+    monkeypatch.setattr(rag, "MAX_DISTANCE", 2.0)  # the fake word vectors are not as close as real ones
+    monkeypatch.setattr(rag, "MARGIN", 2.0)
+    demo = Path(__file__).resolve().parent.parent / "demo_data"
+    run(config, ["ingest", str(demo / "pdfs" / "contract_de.pdf")])
+
+    cited = FakeModel(answer="Die Kaution beträgt 2.220,00 EUR [#1].")
+    code, output, fake = run(config, [], ["Wie hoch ist meine Kaution?", "/docs off", "Hallo", "/exit"], model=cited)
+    assert code == 0
+    assert "1 documents" in output
+    assert "Sources: #1 Mietvertrag Ahornstraße 12" in output
+    assert "Using documents: off" in output
+    assert "<documents>" in fake.calls[0]["messages"][-1].content
+    assert "<documents>" not in fake.calls[1]["messages"][-1].content
+
+    uncited = FakeModel(answer="Das weiß ich nicht.")
+    _, output, _ = run(config, ["chat", "--no-docs"], ["Kaution?"], model=uncited)
+    assert "Sources" not in output and "checked documents" not in output
+    _, output, _ = run(config, [], ["Kaution?"], model=uncited)
+    assert "(checked documents: #1 - none cited)" in output
+
+    _, output, _ = run(config, ["history", "show", "1"])
+    assert "sources: #1" in output

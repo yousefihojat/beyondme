@@ -19,6 +19,7 @@ from beyondme.documents import Document, DocumentStore
 from beyondme.history import HistoryStore
 from beyondme.ingest import IngestResult, Ingestor
 from beyondme.llm import ChatModel, LLMError, OllamaClient
+from beyondme.rag import Retriever, cited_ids
 from beyondme.search import search
 
 ClientFactory = Callable[[Settings], ChatModel]
@@ -27,6 +28,7 @@ HELP = """Commands:
   /new            start a new conversation
   /think [on|off] think deeply (slower, uses the reasoning model)
   /model [name]   show or switch the model for this session (/model default to reset)
+  /docs [on|off]  use your documents to answer (on by default)
   /thoughts       show or hide the model's thinking while it answers
   /history        list recent conversations
   /help           show this help
@@ -61,6 +63,7 @@ def build_parser() -> argparse.ArgumentParser:
     chat = sub.add_parser("chat", help="interactive chat (default)")
     chat.add_argument("--model", help="model to use for this session")
     chat.add_argument("--think", action="store_true", help="start in thinking mode")
+    chat.add_argument("--no-docs", action="store_true", help="do not search your documents")
     chat.add_argument("--continue", dest="resume", nargs="?", const="latest", metavar="ID",
                       help="continue the latest conversation, or the one with this ID")
 
@@ -123,17 +126,20 @@ def main(argv: list[str] | None = None, *, client_factory: ClientFactory = _defa
     with HistoryStore(settings.db_path) as store:
         if command == "history":
             return history_command(args, store, console)
-        return chat_loop(args, settings, store, client_factory(settings), console, input_fn)
+        with DocumentStore(settings.db_path) as documents:
+            return chat_loop(args, settings, store, client_factory(settings), console, input_fn, documents)
 
 
 def chat_loop(args: argparse.Namespace, settings: Settings, store: HistoryStore, client: ChatModel,
-              console: Console, input_fn: Callable[[str], str]) -> int:
+              console: Console, input_fn: Callable[[str], str], documents: DocumentStore | None = None) -> int:
     try:
         import readline  # noqa: F401  (line editing and arrow-key history for input())
     except ImportError:
         pass
 
-    session = ChatSession(client, store, settings)
+    session = ChatSession(client, store, settings,
+                          retriever=Retriever(documents, client, settings) if documents is not None else None)
+    session.use_documents = session.retriever is not None and not getattr(args, "no_docs", False)
     session.think = bool(getattr(args, "think", False))
     session.model_override = getattr(args, "model", None)
     resume = getattr(args, "resume", None)
@@ -147,7 +153,10 @@ def chat_loop(args: argparse.Namespace, settings: Settings, store: HistoryStore,
             console.dim(f"{message.role}: {_shorten(message.content, 200)}")
 
     show_thoughts = False
-    console.write(f"BeyondMe - model {session.model} - everything stays on this computer. /help for commands.")
+    count = documents.count() if documents is not None else 0
+    docs_note = f", {count} documents" if session.use_documents and count else ""
+    console.write(f"BeyondMe - model {session.model}{docs_note} - everything stays on this computer. "
+                  "/help for commands.")
     while True:
         try:
             text = input_fn("\nyou> ").strip()
@@ -173,6 +182,12 @@ def chat_loop(args: argparse.Namespace, settings: Settings, store: HistoryStore,
                 if arg:
                     session.model_override = None if arg == "default" else arg
                 console.dim(f"Model: {session.model}")
+            elif command == "docs":
+                if session.retriever is None:
+                    console.dim("Document search is not available.")
+                else:
+                    session.use_documents = arg != "off" if arg in ("on", "off") else not session.use_documents
+                    console.dim(f"Using documents: {'on' if session.use_documents else 'off'}")
             elif command == "thoughts":
                 show_thoughts = not show_thoughts
                 console.dim(f"Showing thoughts: {'on' if show_thoughts else 'off'}")
@@ -189,6 +204,7 @@ def _answer(session: ChatSession, text: str, console: Console, show_thoughts: bo
     stream = session.ask(text)
     thinking_shown = started = False
     stats: dict = {}
+    answer: list[str] = []
     try:
         for chunk in stream:
             if chunk.thinking and not started:
@@ -201,10 +217,12 @@ def _answer(session: ChatSession, text: str, console: Console, show_thoughts: bo
                 if not started and thinking_shown and show_thoughts:
                     console.write("\n")
                 started = True
+                answer.append(chunk.content)
                 console.write(chunk.content, end="")
             if chunk.done:
                 stats = chunk.stats
         console.write()
+        _print_sources(console, session, "".join(answer))
         _print_stats(console, session.model, stats)
     except KeyboardInterrupt:
         stream.close()
@@ -213,6 +231,19 @@ def _answer(session: ChatSession, text: str, console: Console, show_thoughts: bo
     except LLMError as exc:
         console.write()
         console.write(f"Error: {exc}")
+
+
+def _print_sources(console: Console, session: ChatSession, answer: str) -> None:
+    if session.retrieval_error:
+        console.dim(f"(document search unavailable: {session.retrieval_error})")
+    provided = {s.document.id: s.document for s in session.last_sources}
+    if not provided:
+        return
+    cited = [provided[i] for i in cited_ids(answer) if i in provided]
+    if cited:
+        console.write("Sources: " + " | ".join(f"#{d.id} {d.title}" for d in cited))
+    else:
+        console.dim("(checked documents: " + ", ".join(f"#{i}" for i in provided) + " - none cited)")
 
 
 def _print_stats(console: Console, model: str, stats: dict) -> None:
@@ -231,7 +262,9 @@ def history_command(args: argparse.Namespace, store: HistoryStore, console: Cons
         return 1
     if action == "show":
         for message in store.messages(args.id):
-            console.dim(f"[{message.created_at}] {message.role}" + (f" ({message.model})" if message.model else ""))
+            sources = f" sources: {', '.join(f'#{i}' for i in message.sources)}" if message.sources else ""
+            console.dim(f"[{message.created_at}] {message.role}" + (f" ({message.model})" if message.model else "")
+                        + sources)
             console.write(message.content + "\n")
         return 0
     store.delete_conversation(args.id)

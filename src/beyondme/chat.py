@@ -8,7 +8,8 @@ from typing import Any
 
 from beyondme.config import Settings
 from beyondme.history import HistoryStore
-from beyondme.llm import ChatModel, Chunk, Message
+from beyondme.llm import ChatModel, Chunk, LLMError, Message
+from beyondme.rag import Retriever, Source, build_prompt
 
 SYSTEM_PROMPT = """You are BeyondMe, a private assistant that runs entirely on the user's own computer. \
 Nothing the user tells you leaves this machine.
@@ -52,11 +53,16 @@ def trim_history(messages: Sequence[Message], max_tokens: int) -> list[Message]:
 
 class ChatSession:
     def __init__(self, client: ChatModel, store: HistoryStore, settings: Settings, *,
-                 conversation_id: int | None = None, today: Callable[[], dt.date] = dt.date.today) -> None:
+                 conversation_id: int | None = None, today: Callable[[], dt.date] = dt.date.today,
+                 retriever: Retriever | None = None) -> None:
         self.client = client
         self.store = store
         self.settings = settings
         self.conversation_id = conversation_id
+        self.retriever = retriever
+        self.use_documents = retriever is not None
+        self.last_sources: list[Source] = []
+        self.retrieval_error: str | None = None
         self.think = False
         self.model_override: str | None = None
         self._today = today
@@ -90,8 +96,15 @@ class ChatSession:
         if self.conversation_id is None:
             self.conversation_id = self.store.new_conversation()
         conversation_id = self.conversation_id
+        stored = self.store.messages(conversation_id)
+        previous_question = next((m.content for m in reversed(stored) if m.role == "user"), None)
         self.store.add_message(conversation_id, "user", text)
-        history = [Message(m.role, m.content) for m in self.store.messages(conversation_id)]
+        history = [Message(m.role, m.content) for m in stored] + [Message("user", text)]
+
+        sources = self._retrieve(text, previous_question)
+        if sources:
+            history[-1] = Message("user", build_prompt(text, sources))
+        self.last_sources = sources
 
         model = self.model
         parts: list[str] = []
@@ -117,4 +130,16 @@ class ChatSession:
                 duration = stats.get("total_duration")
                 self.store.add_message(conversation_id, "assistant", answer, model=model,
                                        eval_count=stats.get("eval_count"),
-                                       duration_ms=int(duration / 1e6) if duration else None)
+                                       duration_ms=int(duration / 1e6) if duration else None,
+                                       sources=[s.document.id for s in sources])
+
+    def _retrieve(self, text: str, previous_question: str | None) -> list[Source]:
+        self.retrieval_error = None
+        if not (self.use_documents and self.retriever):
+            return []
+        try:
+            return self.retriever.retrieve(text, previous_question)
+        except LLMError as exc:
+            # Searching failed (e.g. the search model is missing): answer without documents.
+            self.retrieval_error = str(exc)
+            return []

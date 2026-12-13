@@ -26,6 +26,7 @@ class SearchHit:
     score: float
     by_meaning: bool
     by_keyword: bool
+    distance: float | None = None  # cosine distance of the piece to the query (lower = closer)
 
 
 def search(store: DocumentStore, client: ChatModel, settings: Settings, query: str, k: int = 5) -> list[SearchHit]:
@@ -33,7 +34,9 @@ def search(store: DocumentStore, client: ChatModel, settings: Settings, query: s
         return []
     pool = max(k * 4, 20)
     [vector] = client.embed([query], model=settings.embed_model)
-    by_meaning = [chunk_id for chunk_id, _ in store.vector_search(vector, pool)]
+    nearest = store.vector_search(vector, pool)
+    distances = dict(nearest)
+    by_meaning = [chunk_id for chunk_id, _ in nearest]
     by_keyword = store.keyword_search(query, pool)
 
     scores: dict[int, float] = {}
@@ -54,7 +57,7 @@ def search(store: DocumentStore, client: ChatModel, settings: Settings, query: s
         body = chunk.text.split("\n", 1)[-1]
         hits.append(SearchHit(doc.id, chunk_id, doc.title, doc.doc_type, doc.doc_date,
                               " ".join(body.split())[:200], score,
-                              chunk_id in by_meaning, chunk_id in by_keyword))
+                              chunk_id in by_meaning, chunk_id in by_keyword, distances.get(chunk_id)))
         if len(hits) == k:
             break
     return hits
