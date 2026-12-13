@@ -61,8 +61,9 @@ class FakeModel:
             raise LLMError("Cannot reach the model server")
 
     def stream_chat(self, messages: Sequence[Message], *, model: str, think: bool,
-                    options: dict[str, Any]) -> Iterator[Chunk]:
-        self.calls.append({"messages": list(messages), "model": model, "think": think, "options": options})
+                    options: dict[str, Any], tools: Sequence[dict[str, Any]] | None = None) -> Iterator[Chunk]:
+        self.calls.append({"messages": list(messages), "model": model, "think": think, "options": options,
+                           "tools": list(tools or [])})
         self._check()
         if think and self.thinking:
             yield Chunk(thinking=self.thinking)

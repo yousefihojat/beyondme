@@ -63,6 +63,18 @@ def jalali_to_gregorian(jy: int, jm: int, jd: int) -> dt.date:
     return dt.date(gy, 3, march) + dt.timedelta(days=days)
 
 
+def gregorian_to_jalali(date: dt.date) -> tuple[int, int, int]:
+    """(year, month, day) in the Jalali calendar."""
+    jy = date.year - 621
+    if date < jalali_to_gregorian(jy, 1, 1):
+        jy -= 1
+    offset = (date - jalali_to_gregorian(jy, 1, 1)).days
+    if offset < 186:  # first six months have 31 days
+        return jy, offset // 31 + 1, offset % 31 + 1
+    offset -= 186
+    return jy, 7 + offset // 30, offset % 30 + 1
+
+
 _YEAR_FIRST = re.compile(r"(?<!\d)(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})(?!\d)")
 _DAY_FIRST = re.compile(r"(?<!\d)(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})(?!\d)")
 

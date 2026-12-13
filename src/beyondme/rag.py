@@ -14,6 +14,7 @@ from dataclasses import dataclass
 from beyondme.config import Settings
 from beyondme.documents import Document, DocumentStore
 from beyondme.llm import ChatModel
+from beyondme.memory import Memory, MemoryStore, Turn
 from beyondme.search import search
 from beyondme.text import normalize_digits
 
@@ -27,6 +28,14 @@ MAX_SOURCES = 4
 SOURCE_CHARS = 2500
 # Short follow-ups ("and when does it expire?") are searched together with the previous question.
 FOLLOW_UP_WORDS = 6
+# Up to this many memories all go into every conversation; beyond it, the most relevant ones.
+ALL_MEMORIES_UP_TO = 30
+RELEVANT_MEMORIES = 12
+# Past conversations (super session): same idea as documents, a little more generous.
+CHAT_MAX_DISTANCE = 0.55
+CHAT_MARGIN = 0.08
+MAX_CHATS = 3
+CHAT_CHARS = 1200
 
 INSTRUCTIONS = """Documents from the user's private archive that may help with the question are below.
 - Use them for questions about the user's own life, papers, money and dates.
@@ -39,6 +48,10 @@ documents. Do not guess.
 - If the question has nothing to do with the documents, ignore them."""
 
 # [#7], and also [#7, #3] or [#7, 3] when the model cites several documents at once.
+CHAT_INSTRUCTIONS = """Excerpts from the user's earlier conversations with you are below. Use them when they \
+answer the question and cite them like [chat 12]. Prefer documents over earlier answers when both exist."""
+
+_CHAT_CITATION = re.compile(r"\[\s*chat\s+(\d+)\s*\]", re.IGNORECASE)
 _CITATION = re.compile(r"\[\s*#\s*\d+(?:\s*,\s*#?\s*\d+)*\s*\]")
 _EXACT_TERM = re.compile(r"\w*\d\w*")
 
@@ -56,8 +69,17 @@ def _has_exact_term(query: str) -> bool:
 
 
 class Retriever:
-    def __init__(self, store: DocumentStore, client: ChatModel, settings: Settings) -> None:
-        self.store, self.client, self.settings = store, client, settings
+    def __init__(self, store: DocumentStore, client: ChatModel, settings: Settings,
+                 memory: MemoryStore | None = None) -> None:
+        self.store, self.client, self.settings, self.memory = store, client, settings, memory
+        self._vectors: dict[str, list[float]] = {}
+
+    def _embed(self, text: str) -> list[float]:
+        if text not in self._vectors:
+            if len(self._vectors) > 64:
+                self._vectors.clear()
+            [self._vectors[text]] = self.client.embed([text], model=self.settings.embed_model)
+        return self._vectors[text]
 
     def retrieve(self, question: str, previous_question: str | None = None) -> list[Source]:
         """Documents for the question. A short question that finds nothing on its own is
@@ -67,8 +89,29 @@ class Retriever:
             sources = self._retrieve(previous_question + "\n" + question, exact=_has_exact_term(question))
         return sources
 
+    def memories(self, question: str) -> list[Memory]:
+        """Facts about the user for this conversation: all of them while there are few."""
+        if self.memory is None:
+            return []
+        everything = self.memory.memories()
+        if len(everything) <= ALL_MEMORIES_UP_TO:
+            return everything
+        return [m for m, _ in self.memory.search_memories(self._embed(question), question, RELEVANT_MEMORIES)]
+
+    def past_turns(self, question: str, exclude_conversation: int | None) -> list[tuple[Turn, float]]:
+        """Relevant answers from other conversations (super session)."""
+        if self.memory is None:
+            return []
+        found = self.memory.search_turns(self._embed(question), MAX_CHATS + 3, exclude_conversation)
+        if not found:
+            return []
+        best = found[0][1]
+        return [(t, d) for t, d in found if d <= CHAT_MAX_DISTANCE and d <= best + CHAT_MARGIN][:MAX_CHATS]
+
     def _retrieve(self, query: str, *, exact: bool) -> list[Source]:
-        hits = search(self.store, self.client, self.settings, query, k=MAX_SOURCES + 2)
+        if self.store.count() == 0:
+            return []
+        hits = search(self.store, self.client, self.settings, query, k=MAX_SOURCES + 2, vector=self._embed(query))
         distances = [h.distance for h in hits if h.distance is not None]
         best = min(distances) if distances else None
         sources: list[Source] = []
@@ -109,13 +152,45 @@ def describe(document: Document) -> str:
     return "; ".join(parts)
 
 
-def build_prompt(question: str, sources: list[Source]) -> str:
-    """The user's question with the documents in front of it (sent to the model, not stored)."""
-    if not sources:
+TOOL_HINT = """- These documents are only the best search results, not all of them. For totals over a period or \
+for a shop, call the spending tool; for day counts, call days_between; for deadlines, call deadlines.
+- If the user's message states a fact about themselves instead of asking something, call remember; the \
+documents are not needed then."""
+
+
+def build_prompt(question: str, sources: list[Source], chats: list[tuple[Turn, float]] | None = None,
+                 tools: bool = False) -> str:
+    """The user's question with documents (and past conversations) in front of it.
+    Sent to the model, not stored."""
+    if not sources and not chats:
         return question
-    blocks = [f"[#{s.document.id}] {describe(s.document)}\n{s.text.strip()}" for s in sources]
-    return (INSTRUCTIONS + "\n\n<documents>\n" + "\n\n".join(blocks) + "\n</documents>\n\n"
-            "Answer in the language of this question.\nQuestion: " + question)
+    parts = []
+    if sources:
+        blocks = [f"[#{s.document.id}] {describe(s.document)}\n{s.text.strip()}" for s in sources]
+        instructions = INSTRUCTIONS + ("\n" + TOOL_HINT if tools else "")
+        parts.append(instructions + "\n\n<documents>\n" + "\n\n".join(blocks) + "\n</documents>")
+    if chats:
+        blocks = [f"[chat {t.conversation_id}] ({t.created_at[:10]})\n{t.text.strip()[:CHAT_CHARS]}" for t, _ in chats]
+        parts.append(CHAT_INSTRUCTIONS + "\n\n<past_conversations>\n" + "\n\n".join(blocks)
+                     + "\n</past_conversations>")
+    return "\n\n".join(parts) + "\n\nAnswer in the language of this question.\nQuestion: " + question
+
+
+def memory_prompt(memories: list[Memory]) -> str:
+    """For the system prompt: what BeyondMe knows about the user."""
+    if not memories:
+        return ""
+    lines = "\n".join(f"- [memory {m.id}] {m.text}" for m in memories)
+    return ("Things the user asked you to remember (use them when relevant; if the user says one is wrong, "
+            "use the forget tool):\n" + lines)
+
+
+def cited_chats(answer: str) -> list[int]:
+    seen: list[int] = []
+    for match in _CHAT_CITATION.finditer(answer):
+        if int(match[1]) not in seen:
+            seen.append(int(match[1]))
+    return seen
 
 
 def cited_ids(answer: str) -> list[int]:

@@ -7,7 +7,7 @@ subscription, no data leaving the machine. It speaks German, English and
 Persian, and it is being built to learn from your own documents (receipts, ID
 cards, contracts) through local search instead of retraining.
 
-> Status: Phase 3 of 8 - chat that answers from your own documents, with sources. See [docs/PLAN.md](docs/PLAN.md).
+> Status: Phase 4 of 8 - answers from your documents, exact tools, long-term memory and a super session. See [docs/PLAN.md](docs/PLAN.md).
 
 ## Why
 
@@ -37,6 +37,8 @@ uv run beyondme                     # start chatting
 | Command | What it does |
 |---|---|
 | `beyondme` | interactive chat |
+| `beyondme super` | chat that also searches all your earlier conversations |
+| `beyondme memory [list\|add TEXT\|delete ID]` | what BeyondMe remembers about you |
 | `beyondme chat --continue [ID]` | continue the latest (or a given) conversation |
 | `beyondme chat --think` | start in thinking mode (slower, more careful) |
 | `beyondme history [list\|show ID\|delete ID]` | manage saved conversations |
@@ -46,8 +48,9 @@ uv run beyondme                     # start chatting
 | `beyondme models` | list installed models |
 | `beyondme doctor` | check the setup |
 
-Inside the chat: `/new`, `/think`, `/model NAME`, `/thoughts`, `/history`,
-`/help`, `/exit`. Ctrl-C stops an answer.
+Inside the chat: `/new`, `/think`, `/model NAME`, `/docs`, `/super`,
+`/remember TEXT`, `/memories`, `/forget ID`, `/thoughts`, `/history`, `/help`,
+`/exit`. Ctrl-C stops an answer.
 
 ## Ask about your documents
 
@@ -70,10 +73,38 @@ relevant pieces are added (small talk and general questions get none), the
 model cites them as `[#id]`, and says so when the answer is not there.
 `/docs off` or `--no-docs` turns this off.
 
-Measured with `uv run python -m evals.rag_eval` (17 questions in three
-languages, checked for the right answer and the right source, including
-questions whose answer is not in the documents, topic changes and follow-ups):
-**17/17** with gemma4:26b-mlx, about 2 s per answer.
+## Tools, memory and the super session
+
+```text
+you> How much did I spend in November 2026?
+beyondme> (spending: 4 receipts, 23.47 USD, 245000 IRT, 22.8 EUR)
+          23.47 USD [#5], 245,000 IRT [#6], 11.40 EUR [#4] - one bakery receipt is a duplicate [#7].
+
+you> Mein Spind im Fitnessstudio hat die Nummer 112.
+beyondme> (remembered: Mein Spind im Fitnessstudio hat die Nummer 112.) Alles klar, gemerkt.
+
+$ beyondme super
+you> Wie war mein Fahrradschloss-Code?
+beyondme> Dein Fahrradschloss-Code ist 4711 [chat 6].
+```
+
+- **Exact tools instead of model arithmetic:** calculator (decimal, no code),
+  day counts, Gregorian/Persian calendar, spending per currency from your
+  receipts (duplicates flagged), deadlines, and a decision matrix.
+- **Memory:** facts you tell it are saved and used in every conversation; list
+  or delete them with `beyondme memory`. If the model claims it saved something
+  without saving it, the chat tells you.
+- **Super session:** `beyondme super` also searches your earlier conversations
+  and cites them as `[chat N]`. Deleting a conversation removes it from there too.
+
+Why: [ADR 0003](docs/adr/0003-tools-and-memory.md).
+
+## Evaluation
+
+`uv run python -m evals.rag_eval` asks 22 questions in three languages about the
+demo documents and checks the answer and the cited source: missing
+information, small talk, topic changes, follow-ups, and five questions that need
+tools. **22/22** with gemma4:26b-mlx, about 4.5 s per answer.
 
 ## Documents
 
@@ -144,7 +175,7 @@ uv run python -m evals.rag_eval     # answers from the demo documents (needs Oll
 2. ~~Local chat with history~~ - done
 3. ~~Document inbox: reading photos and PDFs, extraction, local search index~~ - done
 4. ~~Questions over your documents, with sources~~ - done
-5. Tools: calculator and dates, expenses in SQL, reminders, decision matrix
+5. ~~Tools (calculator, dates, spending, deadlines, decisions), memory, super session~~ - done
 6. Web app and phone access on the home network
 7. Evaluation suite in CI, demo
 8. macOS menu-bar app

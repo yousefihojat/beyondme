@@ -174,6 +174,10 @@ def check_answer(answer: str, check: dict[str, Any]) -> tuple[bool, str]:
             found = first or found
         ok = found == {check["expected"]}
         return ok, "" if ok else f"expected only {check['expected']}, found {sorted(found) or 'none'}"
+    if kind == "contains_all":
+        text = normalize_digits(strip_markup(answer)).lower()
+        missing = [group[0] for group in check["all"] if not any(option.lower() in text for option in group)]
+        return not missing, "" if not missing else "missing: " + ", ".join(missing)
     if kind == "contains_any":
         text = normalize_digits(answer).lower()
         if not any(word.lower() in text for word in check["any"]):

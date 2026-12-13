@@ -13,13 +13,15 @@ from pathlib import Path
 from typing import TextIO
 
 from beyondme import __version__
-from beyondme.chat import ChatSession
+from beyondme.chat import ChatSession, index_past_turns
 from beyondme.config import ConfigError, Settings, load_settings
 from beyondme.documents import Document, DocumentStore
 from beyondme.history import HistoryStore
 from beyondme.ingest import IngestResult, Ingestor
 from beyondme.llm import ChatModel, LLMError, OllamaClient
-from beyondme.rag import Retriever, cited_ids
+from beyondme.memory import MemoryStore
+from beyondme.rag import Retriever, cited_chats, cited_ids
+from beyondme.tools import add_personal_tools, basic_tools
 from beyondme.search import search
 
 ClientFactory = Callable[[Settings], ChatModel]
@@ -29,6 +31,9 @@ HELP = """Commands:
   /think [on|off] think deeply (slower, uses the reasoning model)
   /model [name]   show or switch the model for this session (/model default to reset)
   /docs [on|off]  use your documents to answer (on by default)
+  /super [on|off] also search all your earlier conversations
+  /remember TEXT  save a fact about you for all future conversations
+  /memories       list what BeyondMe remembers; /forget ID deletes one
   /thoughts       show or hide the model's thinking while it answers
   /history        list recent conversations
   /help           show this help
@@ -64,6 +69,17 @@ def build_parser() -> argparse.ArgumentParser:
     chat.add_argument("--model", help="model to use for this session")
     chat.add_argument("--think", action="store_true", help="start in thinking mode")
     chat.add_argument("--no-docs", action="store_true", help="do not search your documents")
+    chat.add_argument("--super", action="store_true", help="also search all earlier conversations")
+    chat.add_argument("--no-tools", action="store_true", help="do not offer tools to the model")
+    sup = sub.add_parser("super", help="chat that knows your documents, memories and all earlier conversations")
+    sup.add_argument("--model", help="model to use for this session")
+    sup.add_argument("--think", action="store_true", help="start in thinking mode")
+
+    mem = sub.add_parser("memory", help="list, add or delete what BeyondMe remembers about you")
+    mem_sub = mem.add_subparsers(dest="action")
+    mem_sub.add_parser("list", help="all memories (default)")
+    mem_sub.add_parser("add", help="remember a fact").add_argument("text", nargs="+")
+    mem_sub.add_parser("delete", help="forget one memory").add_argument("id", type=int)
     chat.add_argument("--continue", dest="resume", nargs="?", const="latest", metavar="ID",
                       help="continue the latest conversation, or the one with this ID")
 
@@ -123,23 +139,35 @@ def main(argv: list[str] | None = None, *, client_factory: ClientFactory = _defa
             if command == "search":
                 return search_command(args, settings, documents, client, console)
             return ingest_command(args, Ingestor(client, documents, settings), console)
-    with HistoryStore(settings.db_path) as store:
+    if command == "memory":
+        with MemoryStore(settings.db_path) as memory:
+            return memory_command(args, settings, memory, client_factory, console)
+    with HistoryStore(settings.db_path) as store, MemoryStore(settings.db_path) as memory:
         if command == "history":
-            return history_command(args, store, console)
+            return history_command(args, store, console, memory)
+        if command == "super":
+            args.super, args.no_docs, args.no_tools, args.resume = True, False, False, None
         with DocumentStore(settings.db_path) as documents:
-            return chat_loop(args, settings, store, client_factory(settings), console, input_fn, documents)
+            return chat_loop(args, settings, store, client_factory(settings), console, input_fn, documents, memory)
 
 
 def chat_loop(args: argparse.Namespace, settings: Settings, store: HistoryStore, client: ChatModel,
-              console: Console, input_fn: Callable[[str], str], documents: DocumentStore | None = None) -> int:
+              console: Console, input_fn: Callable[[str], str], documents: DocumentStore | None = None,
+              memory: MemoryStore | None = None) -> int:
     try:
         import readline  # noqa: F401  (line editing and arrow-key history for input())
     except ImportError:
         pass
 
-    session = ChatSession(client, store, settings,
-                          retriever=Retriever(documents, client, settings) if documents is not None else None)
+    session = ChatSession(client, store, settings, memory=memory, super_mode=bool(getattr(args, "super", False)),
+                          retriever=Retriever(documents, client, settings, memory) if documents is not None else None)
     session.use_documents = session.retriever is not None and not getattr(args, "no_docs", False)
+    if not getattr(args, "no_tools", False):
+        session.tools = add_personal_tools(basic_tools(), documents, memory,
+                                           lambda text: client.embed([text], model=settings.embed_model)[0],
+                                           lambda: session.conversation_id)
+    if session.super_mode and memory is not None:
+        _index_history(store, memory, client, settings, console)
     session.think = bool(getattr(args, "think", False))
     session.model_override = getattr(args, "model", None)
     resume = getattr(args, "resume", None)
@@ -155,7 +183,10 @@ def chat_loop(args: argparse.Namespace, settings: Settings, store: HistoryStore,
     show_thoughts = False
     count = documents.count() if documents is not None else 0
     docs_note = f", {count} documents" if session.use_documents and count else ""
-    console.write(f"BeyondMe - model {session.model}{docs_note} - everything stays on this computer. "
+    remembered = len(memory.memories()) if memory is not None else 0
+    memory_note = f", {remembered} memories" if remembered else ""
+    mode = "super session" if session.super_mode else f"model {session.model}"
+    console.write(f"BeyondMe - {mode}{docs_note}{memory_note} - everything stays on this computer. "
                   "/help for commands.")
     while True:
         try:
@@ -188,6 +219,21 @@ def chat_loop(args: argparse.Namespace, settings: Settings, store: HistoryStore,
                 else:
                     session.use_documents = arg != "off" if arg in ("on", "off") else not session.use_documents
                     console.dim(f"Using documents: {'on' if session.use_documents else 'off'}")
+            elif command == "super":
+                session.super_mode = arg != "off" if arg in ("on", "off") else not session.super_mode
+                if session.super_mode and memory is not None:
+                    _index_history(store, memory, client, settings, console)
+                console.dim(f"Super session (earlier conversations): {'on' if session.super_mode else 'off'}")
+            elif command == "remember":
+                if memory is None or not arg:
+                    console.write("Usage: /remember TEXT")
+                else:
+                    _remember(memory, client, settings, arg, console, session.conversation_id)
+            elif command == "memories":
+                _print_memories(memory, console)
+            elif command == "forget":
+                ok = memory is not None and arg.isdigit() and memory.forget(int(arg))
+                console.dim(f"Forgot memory {arg}." if ok else "Usage: /forget ID (see /memories)")
             elif command == "thoughts":
                 show_thoughts = not show_thoughts
                 console.dim(f"Showing thoughts: {'on' if show_thoughts else 'off'}")
@@ -196,10 +242,11 @@ def chat_loop(args: argparse.Namespace, settings: Settings, store: HistoryStore,
             else:
                 console.write(f"Unknown command /{command}. /help lists the commands.")
             continue
-        _answer(session, text, console, show_thoughts)
+        _answer(session, text, console, show_thoughts, documents)
 
 
-def _answer(session: ChatSession, text: str, console: Console, show_thoughts: bool) -> None:
+def _answer(session: ChatSession, text: str, console: Console, show_thoughts: bool,
+            documents: DocumentStore | None = None) -> None:
     console.write("\nbeyondme> ", end="")
     stream = session.ask(text)
     thinking_shown = started = False
@@ -207,6 +254,9 @@ def _answer(session: ChatSession, text: str, console: Console, show_thoughts: bo
     answer: list[str] = []
     try:
         for chunk in stream:
+            if chunk.tool_name:
+                console.dim(f"({_tool_summary(chunk.tool_name, chunk.tool_result)})", end=" " if not started else "\n")
+                continue
             if chunk.thinking and not started:
                 if show_thoughts:
                     console.dim(chunk.thinking, end="")
@@ -222,7 +272,9 @@ def _answer(session: ChatSession, text: str, console: Console, show_thoughts: bo
             if chunk.done:
                 stats = chunk.stats
         console.write()
-        _print_sources(console, session, "".join(answer))
+        _print_sources(console, session, "".join(answer), documents)
+        if session.unsaved_claim:
+            console.write("Note: nothing was saved to memory in this answer. Use /remember TEXT to keep it.")
         _print_stats(console, session.model, stats)
     except KeyboardInterrupt:
         stream.close()
@@ -233,16 +285,23 @@ def _answer(session: ChatSession, text: str, console: Console, show_thoughts: bo
         console.write(f"Error: {exc}")
 
 
-def _print_sources(console: Console, session: ChatSession, answer: str) -> None:
+def _print_sources(console: Console, session: ChatSession, answer: str,
+                   documents: DocumentStore | None = None) -> None:
     if session.retrieval_error:
         console.dim(f"(document search unavailable: {session.retrieval_error})")
     provided = {s.document.id: s.document for s in session.last_sources}
-    if not provided:
-        return
-    cited = [provided[i] for i in cited_ids(answer) if i in provided]
-    if cited:
-        console.write("Sources: " + " | ".join(f"#{d.id} {d.title}" for d in cited))
-    else:
+    # Citations can also come from tool results (e.g. receipts found by the spending tool).
+    cited = []
+    for doc_id in cited_ids(answer):
+        doc = provided.get(doc_id) or (documents.get(doc_id) if documents is not None else None)
+        if doc is not None:
+            cited.append(doc)
+    chats = {t.conversation_id for t, _ in session.last_chats}
+    cited_conversations = [c for c in cited_chats(answer) if c in chats]
+    labels = [f"#{d.id} {d.title}" for d in cited] + [f"chat {c}" for c in cited_conversations]
+    if labels:
+        console.write("Sources: " + " | ".join(labels))
+    elif provided:
         console.dim("(checked documents: " + ", ".join(f"#{i}" for i in provided) + " - none cited)")
 
 
@@ -252,7 +311,8 @@ def _print_stats(console: Console, model: str, stats: dict) -> None:
         console.dim(f"({model}, {count} tokens, {count / (duration / 1e9):.0f} tok/s)")
 
 
-def history_command(args: argparse.Namespace, store: HistoryStore, console: Console) -> int:
+def history_command(args: argparse.Namespace, store: HistoryStore, console: Console,
+                    memory: MemoryStore | None = None) -> int:
     action = args.action or "list"
     if action == "list":
         _print_conversations(store, console, getattr(args, "n", 20))
@@ -268,6 +328,8 @@ def history_command(args: argparse.Namespace, store: HistoryStore, console: Cons
             console.write(message.content + "\n")
         return 0
     store.delete_conversation(args.id)
+    if memory is not None:
+        memory.forget_conversation(args.id)  # also gone from the super session
     console.write(f"Deleted conversation {args.id}.")
     return 0
 
@@ -381,6 +443,70 @@ def search_command(args: argparse.Namespace, settings: Settings, documents: Docu
         console.write(f"#{hit.document_id:<4} [{hit.doc_type}] {hit.title}" + (f"  {hit.doc_date}" if hit.doc_date else ""))
         console.dim(f"      {hit.snippet}  ({how})")
     return 0
+
+
+def _tool_summary(name: str, result: object) -> str:
+    if isinstance(result, dict):
+        if "error" in result:
+            return f"{name}: error - {result['error']}"
+        if name == "calculate":
+            return f"calculated {result.get('expression')} = {result.get('result')}"
+        if name == "days_between":
+            return f"counted {result.get('days')} days"
+        if name == "remember":
+            return f"remembered: {result.get('saved')}"
+        if name == "spending":
+            totals = ", ".join(f"{v} {k}" for k, v in (result.get("totals") or {}).items())
+            return f"spending: {result.get('count')} receipts, {totals or 'nothing'}"
+        if name == "deadlines":
+            return f"deadlines: {len(result.get('items', []))} found"
+    return f"used {name}"
+
+
+def _index_history(store: HistoryStore, memory: MemoryStore, client: ChatModel, settings: Settings,
+                   console: Console) -> None:
+    try:
+        added = index_past_turns(store, memory, client, settings)
+    except (LLMError, ValueError) as exc:
+        console.dim(f"(could not index earlier conversations: {exc})")
+        return
+    if added:
+        console.dim(f"(indexed {added} earlier answers for the super session)")
+
+
+def _remember(memory: MemoryStore, client: ChatModel, settings: Settings, text: str, console: Console,
+              conversation_id: int | None = None) -> int:
+    try:
+        [vector] = client.embed([text], model=settings.embed_model)
+    except LLMError as exc:
+        console.write(f"Error: {exc}")
+        return 1
+    memory_id, new = memory.remember(text, vector, conversation_id)
+    console.dim(f"{'Remembered' if new else 'Updated'} memory {memory_id}: {' '.join(text.split())}")
+    return 0
+
+
+def _print_memories(memory: MemoryStore | None, console: Console) -> None:
+    items = memory.memories() if memory is not None else []
+    if not items:
+        console.write("No memories yet. Tell BeyondMe a fact, or use /remember TEXT.")
+    for m in items:
+        console.write(f"{m.id:>4}  {m.text}")
+
+
+def memory_command(args: argparse.Namespace, settings: Settings, memory: MemoryStore,
+                   client_factory: ClientFactory, console: Console) -> int:
+    action = args.action or "list"
+    if action == "list":
+        _print_memories(memory, console)
+        return 0
+    if action == "add":
+        return _remember(memory, client_factory(settings), settings, " ".join(args.text), console)
+    if memory.forget(args.id):
+        console.write(f"Forgot memory {args.id}.")
+        return 0
+    console.write(f"No memory {args.id}.")
+    return 1
 
 
 def list_models(settings: Settings, client_factory: ClientFactory, console: Console) -> int:

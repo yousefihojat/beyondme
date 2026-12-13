@@ -88,7 +88,7 @@ def test_server_error_keeps_user_message_only(store):
 
 
 class BreaksHalfway(FakeModel):
-    def stream_chat(self, messages, *, model, think, options):
+    def stream_chat(self, messages, *, model, think, options, tools=None):
         yield Chunk(content="The answer is")
         raise LLMError("connection lost")
 

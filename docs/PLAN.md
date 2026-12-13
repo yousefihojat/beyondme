@@ -179,6 +179,14 @@ Done 2026-12-13.
 4. Answer language is detected in code and named in the system prompt (models drifted to the previous language).
 5. `evals/rag_eval.py`: 17 questions (answer and source checked), 17/17 with gemma4:26b-mlx.
 
+## 9e. Phase 4 tasks (done 2026-12-13)
+
+1. Tool calling loop (max 5 rounds) with calculate, days_between, add_days, convert_date, spending, deadlines, decision_matrix, remember, forget.
+2. Memories in every conversation; `beyondme memory`, `/remember`, `/memories`, `/forget`; false save claims flagged.
+3. Super session: every answer indexed; `beyondme super` / `/super` searches other conversations, cites `[chat N]`.
+4. Answer language named next to the question.
+5. Evaluation extended to 22 questions (5 need tools): 22/22. ADR 0003.
+
 ## 10. Open questions
 
 - Does SQLCipher work together with the sqlite-vec extension in Python? (open)

@@ -48,7 +48,7 @@ def test_continue_latest_conversation(config):
     assert code == 0
     assert "user: Mein Name ist Erika." in output
     sent = [m.content for m in fake.calls[-1]["messages"][1:]]
-    assert sent[0] == "Mein Name ist Erika." and sent[-1] == "Wie heiße ich?"
+    assert sent[0] == "Mein Name ist Erika." and sent[-1] == "Wie heiße ich?\n\n(Reply in German.)"
 
 
 def test_continue_unknown_conversation(config):

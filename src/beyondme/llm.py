@@ -15,12 +15,18 @@ class Message:
     role: str  # "system", "user" or "assistant"
     content: str
     images: tuple[str, ...] = ()  # base64-encoded images, for models that can see
+    tool_calls: tuple[dict[str, Any], ...] = ()  # on assistant messages that called tools
+    tool_name: str | None = None  # on "tool" messages: which tool produced this result
 
 
 def _wire(message: Message) -> dict[str, Any]:
     data: dict[str, Any] = {"role": message.role, "content": message.content}
     if message.images:
         data["images"] = list(message.images)
+    if message.tool_calls:
+        data["tool_calls"] = list(message.tool_calls)
+    if message.tool_name:
+        data["tool_name"] = message.tool_name
     return data
 
 
@@ -32,6 +38,9 @@ class Chunk:
     thinking: str = ""
     done: bool = False
     stats: dict[str, Any] = field(default_factory=dict)
+    tool_calls: list[dict[str, Any]] = field(default_factory=list)  # requested by the model
+    tool_result: Any = None  # set by the chat session after running a tool (for display)
+    tool_name: str = ""
 
 
 class LLMError(RuntimeError):
@@ -40,7 +49,7 @@ class LLMError(RuntimeError):
 
 class ChatModel(Protocol):
     def stream_chat(self, messages: Sequence[Message], *, model: str, think: bool,
-                    options: dict[str, Any]) -> Iterator[Chunk]: ...
+                    options: dict[str, Any], tools: Sequence[dict[str, Any]] | None = None) -> Iterator[Chunk]: ...
 
     def chat_json(self, messages: Sequence[Message], *, model: str, schema: dict[str, Any],
                   options: dict[str, Any]) -> dict[str, Any]: ...
@@ -117,7 +126,7 @@ class OllamaClient:
         return vectors
 
     def stream_chat(self, messages: Sequence[Message], *, model: str, think: bool,
-                    options: dict[str, Any]) -> Iterator[Chunk]:
+                    options: dict[str, Any], tools: Sequence[dict[str, Any]] | None = None) -> Iterator[Chunk]:
         payload: dict[str, Any] = {
             "model": model,
             "messages": [_wire(m) for m in messages],
@@ -126,6 +135,8 @@ class OllamaClient:
             "options": options,
             "keep_alive": "30m",
         }
+        if tools:
+            payload["tools"] = list(tools)
         try:
             yield from self._stream(payload)
         except _ThinkNotSupported:
@@ -150,7 +161,8 @@ class OllamaClient:
                     message = data.get("message") or {}
                     stats = {k: v for k, v in data.items() if k.endswith(("_count", "_duration"))}
                     yield Chunk(content=message.get("content", ""), thinking=message.get("thinking", ""),
-                                done=bool(data.get("done")), stats=stats if data.get("done") else {})
+                                done=bool(data.get("done")), stats=stats if data.get("done") else {},
+                                tool_calls=list(message.get("tool_calls") or []))
         except httpx.ConnectError as exc:
             raise LLMError(self._unreachable()) from exc
         except httpx.TimeoutException as exc:

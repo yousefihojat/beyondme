@@ -234,6 +234,22 @@ class DocumentStore:
         row = self._db.execute("SELECT id, document_id, seq, text FROM chunks WHERE id = ?", (chunk_id,)).fetchone()
         return ChunkInfo(**dict(row)) if row else None
 
+    def spending(self, start: str, end: str, text: str | None = None) -> list[sqlite3.Row]:
+        """Receipts and invoices with a total, dated between start and end (ISO dates, inclusive)."""
+        sql = ("SELECT id, doc_date_iso, title, issuer, total, currency FROM documents"
+               " WHERE doc_type IN ('receipt', 'invoice') AND total IS NOT NULL"
+               " AND doc_date_iso BETWEEN ? AND ?")
+        params: list[object] = [start, end]
+        if text:
+            sql += " AND (title LIKE ? OR issuer LIKE ? OR text LIKE ?)"
+            params += [f"%{text}%"] * 3
+        return list(self._db.execute(sql + " ORDER BY doc_date_iso, id", params))
+
+    def with_expiry(self) -> list[sqlite3.Row]:
+        return list(self._db.execute(
+            "SELECT id, doc_type, title, holder, expiry_date, expiry_date_iso FROM documents"
+            " WHERE expiry_date_iso IS NOT NULL ORDER BY expiry_date_iso"))
+
     def vector_search(self, embedding: Sequence[float], k: int) -> list[tuple[int, float]]:
         """(chunk_id, cosine distance), nearest first."""
         if self._embed_dim() is None:

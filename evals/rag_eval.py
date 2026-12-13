@@ -25,7 +25,9 @@ from beyondme.documents import DocumentStore
 from beyondme.history import HistoryStore
 from beyondme.ingest import Ingestor
 from beyondme.llm import OllamaClient
+from beyondme.memory import MemoryStore
 from beyondme.rag import Retriever, cited_ids
+from beyondme.tools import add_personal_tools, basic_tools
 
 ROOT = Path(__file__).resolve().parent.parent
 DEMO = ROOT / "demo_data"
@@ -50,7 +52,9 @@ def evaluate(question: dict[str, Any], session: ChatSession, ids_by_file: dict[s
     expected = {ids_by_file[name] for name in question["sources"] if name in ids_by_file}
 
     answer_ok, reason = check_answer(answer, question["check"])
-    if expected:
+    if question.get("sources_optional"):
+        source_ok, source_note = True, ""
+    elif expected:
         source_ok = bool(expected & set(cited))
         source_note = "" if source_ok else f"expected one of {sorted(expected)}, cited {cited or 'none'}"
     elif question.get("no_retrieval"):
@@ -61,6 +65,7 @@ def evaluate(question: dict[str, Any], session: ChatSession, ids_by_file: dict[s
         source_note = "" if source_ok else f"cited {cited} for something not in the documents"
     return {"id": question["id"], "lang": question["lang"], "answer_ok": answer_ok, "answer_reason": reason,
             "source_ok": source_ok, "source_reason": source_note, "provided": provided, "cited": cited,
+            "tools": [r.name for r in session.last_tool_calls],
             "seconds": round(seconds, 1), "answer": answer.strip()[:600]}
 
 
@@ -69,6 +74,8 @@ def main() -> int:
     parser.add_argument("--data-dir", type=Path, help="data folder to use (kept); default: a temporary one")
     parser.add_argument("--model", default=Settings().model)
     parser.add_argument("--out", type=Path)
+    parser.add_argument("--today", type=dt.date.fromisoformat, default=dt.date(2026, 12, 13),
+                        help="fixed 'today' so date answers can be repeated (default 2026-12-13)")
     args = parser.parse_args()
 
     tmp = None
@@ -79,21 +86,27 @@ def main() -> int:
     client = OllamaClient(settings.server_url)
     questions = json.loads((Path(__file__).parent / "rag_questions.json").read_text(encoding="utf-8"))["questions"]
 
-    with DocumentStore(settings.db_path) as documents, HistoryStore(settings.db_path) as history:
+    with DocumentStore(settings.db_path) as documents, HistoryStore(settings.db_path) as history, \
+            MemoryStore(settings.db_path) as memory:
         if documents.count() == 0:
             print("Reading the demo documents ...", file=sys.stderr)
             ingest_demo(Ingestor(client, documents, settings))
         ids_by_file = {d.original_name: d.id for d in documents.list(limit=1000)}
-        retriever = Retriever(documents, client, settings)
+        retriever = Retriever(documents, client, settings, memory)
+        embed = lambda text: client.embed([text], model=settings.embed_model)[0]  # noqa: E731
 
         results = []
         for question in questions:
-            session = ChatSession(client, history, settings, retriever=retriever)
+            session = ChatSession(client, history, settings, retriever=retriever, memory=memory,
+                                  today=lambda: args.today)
+            session.tools = add_personal_tools(basic_tools(today=lambda: args.today), documents, memory, embed,
+                                               lambda: session.conversation_id)
             result = evaluate(question, session, ids_by_file)
             results.append(result)
             mark = "PASS" if result["answer_ok"] and result["source_ok"] else "FAIL"
             notes = "; ".join(n for n in (result["answer_reason"], result["source_reason"]) if n)
-            print(f"  {mark} {result['id']:<24} {result['seconds']:>5}s  {notes}", file=sys.stderr)
+            tools = f" [{', '.join(result['tools'])}]" if result["tools"] else ""
+            print(f"  {mark} {result['id']:<24} {result['seconds']:>5}s{tools}  {notes}", file=sys.stderr)
 
     passed = sum(r["answer_ok"] and r["source_ok"] for r in results)
     report = {

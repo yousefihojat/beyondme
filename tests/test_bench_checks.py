@@ -206,3 +206,10 @@ def test_number_check_limit_can_be_raised_for_explained_answers():
     answer = "Ab dem 01.04.2027 765,00 EUR (740,00 EUR + 25,00 EUR) [#6]."
     assert not check_answer(answer, {"type": "number", "value": 765})[0]
     assert check_answer(answer, {"type": "number", "value": 765, "max_numbers": 12})[0]
+
+
+def test_contains_all_check():
+    check = {"type": "contains_all", "all": [["23.47", "23,47"], ["245,000", "245000"]]}
+    assert check_answer("**23,47 USD** and 245,000 IRT", check) == (True, "")
+    ok, reason = check_answer("23.47 USD", check)
+    assert not ok and reason == "missing: 245,000"

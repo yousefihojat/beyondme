@@ -29,11 +29,13 @@ class SearchHit:
     distance: float | None = None  # cosine distance of the piece to the query (lower = closer)
 
 
-def search(store: DocumentStore, client: ChatModel, settings: Settings, query: str, k: int = 5) -> list[SearchHit]:
+def search(store: DocumentStore, client: ChatModel, settings: Settings, query: str, k: int = 5,
+           vector: list[float] | None = None) -> list[SearchHit]:
     if not query.strip() or store.count() == 0:
         return []
     pool = max(k * 4, 20)
-    [vector] = client.embed([query], model=settings.embed_model)
+    if vector is None:
+        [vector] = client.embed([query], model=settings.embed_model)
     nearest = store.vector_search(vector, pool)
     distances = dict(nearest)
     by_meaning = [chunk_id for chunk_id, _ in nearest]

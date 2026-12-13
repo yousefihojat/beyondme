@@ -3,10 +3,10 @@
   "model": "gemma4:26b-mlx",
   "embed_model": "bge-m3",
   "summary": {
-    "passed": 17,
-    "total": 17,
-    "answers_ok": 17,
-    "sources_ok": 17
+    "passed": 22,
+    "total": 22,
+    "answers_ok": 22,
+    "sources_ok": 22
   },
   "results": [
     {
@@ -22,7 +22,8 @@
       "cited": [
         1
       ],
-      "seconds": 2.0,
+      "tools": [],
+      "seconds": 4.4,
       "answer": "Dein Personalausweis läuft am 01.03.2027 ab [#1]."
     },
     {
@@ -38,7 +39,8 @@
       "cited": [
         6
       ],
-      "seconds": 2.6,
+      "tools": [],
+      "seconds": 5.3,
       "answer": "The deposit for your apartment is 2.220,00 EUR [#6]."
     },
     {
@@ -54,7 +56,8 @@
       "cited": [
         2
       ],
-      "seconds": 1.9,
+      "tools": [],
+      "seconds": 3.6,
       "answer": "حق بیمه سالانه خودروی شما ۱۲,۴۰۰,۰۰۰ ریال است [#2]."
     },
     {
@@ -65,15 +68,16 @@
       "source_ok": true,
       "source_reason": "",
       "provided": [
-        7,
-        3
+        3,
+        7
       ],
       "cited": [
-        7,
-        3
+        3,
+        7
       ],
-      "seconds": 1.7,
-      "answer": "Du hast bei der Bäckerei Sonnenschein insgesamt 11,40 EUR bezahlt [#7, #3]."
+      "tools": [],
+      "seconds": 4.0,
+      "answer": "Du hast bei der Bäckerei Sonnenschein insgesamt 11,40 EUR bezahlt [#3, #7]."
     },
     {
       "id": "en-groceries",
@@ -88,7 +92,8 @@
       "cited": [
         4
       ],
-      "seconds": 2.6,
+      "tools": [],
+      "seconds": 4.7,
       "answer": "At Green Basket Market, you bought:\n- Milk 1L (1.29)\n- Bread (2.49)\n- Apples 1kg (3.99)\n- Coffee beans (12.90)\n- Eggs (10) (2.80) [#4]"
     },
     {
@@ -104,8 +109,9 @@
       "cited": [
         8
       ],
-      "seconds": 1.5,
-      "answer": "You must submit the missing documents by 15.01.2027 [#8]."
+      "tools": [],
+      "seconds": 1.6,
+      "answer": "You must submit the missing documents to the tax office by 15.01.2027 [#8]."
     },
     {
       "id": "fa-cat",
@@ -120,8 +126,9 @@
       "cited": [
         6
       ],
-      "seconds": 2.3,
-      "answer": "بله، اما تنها با موافقت کتبی قبلی از سوی صاحبخانه [#6]."
+      "tools": [],
+      "seconds": 5.6,
+      "answer": "بله، اما با شرط قبلی. طبق قرارداد شما، نگهداری حیوانات کوچک مانند ماهی یا همستر مجاز است، اما برای نگهداری از سگ و گربه نیاز به موافقت کتبی قبلی از سوی صاحبخانه دارید [#6]."
     },
     {
       "id": "de-rent-2027",
@@ -138,8 +145,9 @@
       "cited": [
         6
       ],
-      "seconds": 4.4,
-      "answer": "Deine Nettokaltmiete beträgt ab dem 01.04.2027 765,00 EUR (740,00 EUR + 25,00 EUR) [#6]."
+      "tools": [],
+      "seconds": 7.7,
+      "answer": "Deine Nettokaltmiete beträgt ab dem 01.04.2027 765,00 EUR [#6].\n\nDies ergibt sich aus der Erhöhung um 25,00 EUR gegenüber der ursprünglichen Nettokaltmiete von 740,00 EUR (740,00 EUR + 25,00 EUR = 765,00 EUR) [#6]."
     },
     {
       "id": "en-id-number",
@@ -154,7 +162,8 @@
       "cited": [
         1
       ],
-      "seconds": 1.9,
+      "tools": [],
+      "seconds": 3.5,
       "answer": "Your ID card number is L01X00T47 [#1]."
     },
     {
@@ -170,7 +179,8 @@
       "cited": [
         5
       ],
-      "seconds": 1.4,
+      "tools": [],
+      "seconds": 3.3,
       "answer": "مبلغ رسید فروشگاه ستاره ۲۴۵,۰۰۰ تومان بود [#5]."
     },
     {
@@ -185,7 +195,8 @@
         8
       ],
       "cited": [],
-      "seconds": 2.5,
+      "tools": [],
+      "seconds": 5.1,
       "answer": "I did not find it in the documents."
     },
     {
@@ -200,8 +211,9 @@
         4
       ],
       "cited": [],
-      "seconds": 2.8,
-      "answer": "Ich habe in den Dokumenten keine Informationen über deine Stromrechnung gefunden."
+      "tools": [],
+      "seconds": 4.6,
+      "answer": "Ich habe in deinen Dokumenten keine Informationen über eine Stromrechnung gefunden."
     },
     {
       "id": "de-smalltalk",
@@ -212,8 +224,9 @@
       "source_reason": "",
       "provided": [],
       "cited": [],
-      "seconds": 0.7,
-      "answer": "Hallo! Mir geht es gut, danke der Nachfrage. Wie kann ich dir heute helfen?"
+      "tools": [],
+      "seconds": 2.7,
+      "answer": "Hallo! Mir geht es sehr gut, danke der Nachfrage. Wie kann ich dir heute behilflich sein?"
     },
     {
       "id": "en-general",
@@ -224,7 +237,8 @@
       "source_reason": "",
       "provided": [],
       "cited": [],
-      "seconds": 0.4,
+      "tools": [],
+      "seconds": 2.1,
       "answer": "Paris"
     },
     {
@@ -240,8 +254,9 @@
       "cited": [
         2
       ],
-      "seconds": 2.0,
-      "answer": "بیمه ماشین شما در تاریخ ۱۴۰۶/۰۱/۱۵ (معادل ۲۰۲۷-۰۴-۰۴) تمام می‌شود [#2]."
+      "tools": [],
+      "seconds": 4.3,
+      "answer": "بیمه بدنه خودروی شما در تاریخ ۱۴۰۶/۰۱/۱۵ (مطابق با 2027-04-04) تمام می‌شود [#2]."
     },
     {
       "id": "en-language-switch",
@@ -255,7 +270,8 @@
         8
       ],
       "cited": [],
-      "seconds": 3.1,
+      "tools": [],
+      "seconds": 5.4,
       "answer": "I did not find any information about your dentist appointment in the documents."
     },
     {
@@ -271,8 +287,109 @@
       "cited": [
         1
       ],
-      "seconds": 1.6,
+      "tools": [],
+      "seconds": 3.6,
       "answer": "Die Ausweisnummer lautet L01X00T47 [#1]."
+    },
+    {
+      "id": "en-id-days-left",
+      "lang": "en",
+      "answer_ok": true,
+      "answer_reason": "",
+      "source_ok": true,
+      "source_reason": "",
+      "provided": [
+        1
+      ],
+      "cited": [
+        1
+      ],
+      "tools": [
+        "days_between"
+      ],
+      "seconds": 4.9,
+      "answer": "There are 78 days left until your ID card expires [#1]."
+    },
+    {
+      "id": "en-spending-november",
+      "lang": "en",
+      "answer_ok": true,
+      "answer_reason": "",
+      "source_ok": true,
+      "source_reason": "",
+      "provided": [
+        4,
+        3,
+        7,
+        8
+      ],
+      "cited": [
+        4,
+        3
+      ],
+      "tools": [
+        "spending"
+      ],
+      "seconds": 5.7,
+      "answer": "In November 2026, you spent:\n- 23.47 USD [#4]\n- 245000 IRT [#5]\n- 11.40 EUR [#3]"
+    },
+    {
+      "id": "de-bakery-spending",
+      "lang": "de",
+      "answer_ok": true,
+      "answer_reason": "",
+      "source_ok": true,
+      "source_reason": "",
+      "provided": [
+        3,
+        7,
+        4,
+        8
+      ],
+      "cited": [
+        3,
+        7
+      ],
+      "tools": [
+        "spending"
+      ],
+      "seconds": 6.7,
+      "answer": "Du hast im Jahr 2026 insgesamt 11,40 EUR bei der Bäckerei Sonnenschein ausgegeben [#3, #7].\n\n(Hinweis: Es wurden zwei Belege vom 14.11.2026 über jeweils 11,40 EUR gefunden, die jedoch als Duplikate identifiziert wurden.)"
+    },
+    {
+      "id": "fa-date-convert",
+      "lang": "fa",
+      "answer_ok": true,
+      "answer_reason": "",
+      "source_ok": true,
+      "source_reason": "",
+      "provided": [
+        2,
+        5
+      ],
+      "cited": [],
+      "tools": [
+        "convert_date"
+      ],
+      "seconds": 5.1,
+      "answer": "تاریخ ۱۴۰۶/۰۱/۱۵ برابر با یکشنبه، ۲۰۲۷-۰۴-۰۴ میلادی است."
+    },
+    {
+      "id": "en-laptop-decision",
+      "lang": "en",
+      "answer_ok": true,
+      "answer_reason": "",
+      "source_ok": true,
+      "source_reason": "",
+      "provided": [
+        4
+      ],
+      "cited": [],
+      "tools": [
+        "decision_matrix"
+      ],
+      "seconds": 5.2,
+      "answer": "L. You should buy Laptop Z."
     }
   ]
 }
