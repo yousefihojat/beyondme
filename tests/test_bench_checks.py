@@ -189,7 +189,7 @@ def test_logic_and_aggregation_answers():
 @pytest.mark.parametrize(
     "answer, check, expected",
     [
-        # correct answer first, explanation below (seen on the test PC with qwen4)
+        # correct answer first, explanation below (seen on a 64 GB laptop with qwen4)
         ("**Z**\n\nLaptop X is excluded. Y scores 7.45, Z scores 7.55.", {"type": "choice", "options": ["X", "Y", "Z"], "expected": "Z"}, True),
         ("**Rewe**\n\n| Lidl | 69.75 |", {"type": "choice", "options": ["Lidl", "Rewe", "dm"], "expected": "Lidl"}, False),
         ("**990,00 EUR**\n\n(740,00 + 165,00 + 85,00)", {"type": "number", "value": 990}, True),

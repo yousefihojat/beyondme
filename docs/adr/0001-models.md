@@ -93,7 +93,7 @@ Raw data: `benchmarks/results/2026-12-13-apple-m2-pro-round3.json`.
 
 ## Round 4: larger models on a 64 GB PC (2026-12-13)
 
-Machine "test PC": Dell laptop, Intel i7-11850H (8 cores), 64 GB DDR4-3200 in two
+Machine: a Windows laptop, Intel i7-11850H (8 cores), 64 GB DDR4-3200 in two
 modules (about 51 GB/s), NVIDIA RTX A2000 Laptop with 4 GB, Windows 11,
 Ollama 0.40.22 (llama.cpp engine, MLX is Apple-only). Same 36 questions,
 thinking off. About 96% of each model ran on the CPU, 4% on the GPU.
@@ -109,12 +109,12 @@ thinking off. About 96% of each model ran on the CPU, 4% on the GPU.
   "does **not** include". The checker now strips Markdown emphasis and accepts
   the first line for number and choice questions (with tests). Re-scoring the
   Mac results with the fixed checker changed nothing.
-- Real mistakes on the test PC: both models chose Rewe as the top shop (Lidl is
+- Real mistakes on the 64 GB laptop: both models chose Rewe as the top shop (Lidl is
   correct) and failed the logic puzzle and the Python output question; qwen4
   also chose B in the simple decision matrix; qwen3-coder-next gave the wrong
   notice date (30.06.2026) and fell for the budget trap (Y).
 - Result: the larger models did not answer better than gemma4:26b on this set,
-  and they were 3.5-5x slower at generation on this machine. The test PC stays a test
+  and they were 3.5-5x slower at generation on this machine. The laptop stays a test
   machine; the Mac with gemma4:26b-mlx stays the BeyondMe default.
 
 ## Known gaps
