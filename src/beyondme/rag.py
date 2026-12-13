@@ -32,11 +32,14 @@ INSTRUCTIONS = """Documents from the user's private archive that may help with t
 - Use them for questions about the user's own life, papers, money and dates.
 - Cite every document you use like [#12], right after the fact.
 - Copy amounts, dates, names and numbers exactly as written in the documents.
+- Answer the actual question. If it needs a small calculation from the documents (for example a rent after a \
+planned increase), do it and show it briefly, e.g. 740,00 + 25,00 = 765,00 EUR.
 - If the documents do not contain the answer to a personal question, say that you did not find it in the \
 documents. Do not guess.
 - If the question has nothing to do with the documents, ignore them."""
 
-_CITATION = re.compile(r"\[#\s*(\d+)\s*\]")
+# [#7], and also [#7, #3] or [#7, 3] when the model cites several documents at once.
+_CITATION = re.compile(r"\[\s*#\s*\d+(?:\s*,\s*#?\s*\d+)*\s*\]")
 _EXACT_TERM = re.compile(r"\w*\d\w*")
 
 
@@ -57,13 +60,17 @@ class Retriever:
         self.store, self.client, self.settings = store, client, settings
 
     def retrieve(self, question: str, previous_question: str | None = None) -> list[Source]:
-        query = question
-        if previous_question and len(question.split()) <= FOLLOW_UP_WORDS:
-            query = previous_question + "\n" + question
+        """Documents for the question. A short question that finds nothing on its own is
+        searched again together with the previous one ("and when does it expire?")."""
+        sources = self._retrieve(question, exact=_has_exact_term(question))
+        if not sources and previous_question and len(question.split()) <= FOLLOW_UP_WORDS:
+            sources = self._retrieve(previous_question + "\n" + question, exact=_has_exact_term(question))
+        return sources
+
+    def _retrieve(self, query: str, *, exact: bool) -> list[Source]:
         hits = search(self.store, self.client, self.settings, query, k=MAX_SOURCES + 2)
         distances = [h.distance for h in hits if h.distance is not None]
         best = min(distances) if distances else None
-        exact = _has_exact_term(question)
         sources: list[Source] = []
         for hit in hits:
             close = (hit.distance is not None and best is not None
@@ -107,13 +114,14 @@ def build_prompt(question: str, sources: list[Source]) -> str:
     if not sources:
         return question
     blocks = [f"[#{s.document.id}] {describe(s.document)}\n{s.text.strip()}" for s in sources]
-    return (INSTRUCTIONS + "\n\n<documents>\n" + "\n\n".join(blocks) + "\n</documents>\n\nQuestion: " + question)
+    return (INSTRUCTIONS + "\n\n<documents>\n" + "\n\n".join(blocks) + "\n</documents>\n\n"
+            "Answer in the language of this question.\nQuestion: " + question)
 
 
 def cited_ids(answer: str) -> list[int]:
     seen: list[int] = []
     for match in _CITATION.finditer(answer):
-        number = int(match[1])
-        if number not in seen:
-            seen.append(number)
+        for number in map(int, re.findall(r"\d+", match[0])):
+            if number not in seen:
+                seen.append(number)
     return seen

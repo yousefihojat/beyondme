@@ -1,0 +1,278 @@
+{
+  "date": "2026-12-13",
+  "model": "gemma4:26b-mlx",
+  "embed_model": "bge-m3",
+  "summary": {
+    "passed": 17,
+    "total": 17,
+    "answers_ok": 17,
+    "sources_ok": 17
+  },
+  "results": [
+    {
+      "id": "de-id-expiry",
+      "lang": "de",
+      "answer_ok": true,
+      "answer_reason": "",
+      "source_ok": true,
+      "source_reason": "",
+      "provided": [
+        1
+      ],
+      "cited": [
+        1
+      ],
+      "seconds": 2.0,
+      "answer": "Dein Personalausweis läuft am 01.03.2027 ab [#1]."
+    },
+    {
+      "id": "en-deposit",
+      "lang": "en",
+      "answer_ok": true,
+      "answer_reason": "",
+      "source_ok": true,
+      "source_reason": "",
+      "provided": [
+        6
+      ],
+      "cited": [
+        6
+      ],
+      "seconds": 2.6,
+      "answer": "The deposit for your apartment is 2.220,00 EUR [#6]."
+    },
+    {
+      "id": "fa-insurance-premium",
+      "lang": "fa",
+      "answer_ok": true,
+      "answer_reason": "",
+      "source_ok": true,
+      "source_reason": "",
+      "provided": [
+        2
+      ],
+      "cited": [
+        2
+      ],
+      "seconds": 1.9,
+      "answer": "حق بیمه سالانه خودروی شما ۱۲,۴۰۰,۰۰۰ ریال است [#2]."
+    },
+    {
+      "id": "de-bakery-total",
+      "lang": "de",
+      "answer_ok": true,
+      "answer_reason": "",
+      "source_ok": true,
+      "source_reason": "",
+      "provided": [
+        7,
+        3
+      ],
+      "cited": [
+        7,
+        3
+      ],
+      "seconds": 1.7,
+      "answer": "Du hast bei der Bäckerei Sonnenschein insgesamt 11,40 EUR bezahlt [#7, #3]."
+    },
+    {
+      "id": "en-groceries",
+      "lang": "en",
+      "answer_ok": true,
+      "answer_reason": "",
+      "source_ok": true,
+      "source_reason": "",
+      "provided": [
+        4
+      ],
+      "cited": [
+        4
+      ],
+      "seconds": 2.6,
+      "answer": "At Green Basket Market, you bought:\n- Milk 1L (1.29)\n- Bread (2.49)\n- Apples 1kg (3.99)\n- Coffee beans (12.90)\n- Eggs (10) (2.80) [#4]"
+    },
+    {
+      "id": "en-tax-deadline",
+      "lang": "en",
+      "answer_ok": true,
+      "answer_reason": "",
+      "source_ok": true,
+      "source_reason": "",
+      "provided": [
+        8
+      ],
+      "cited": [
+        8
+      ],
+      "seconds": 1.5,
+      "answer": "You must submit the missing documents by 15.01.2027 [#8]."
+    },
+    {
+      "id": "fa-cat",
+      "lang": "fa",
+      "answer_ok": true,
+      "answer_reason": "",
+      "source_ok": true,
+      "source_reason": "",
+      "provided": [
+        6
+      ],
+      "cited": [
+        6
+      ],
+      "seconds": 2.3,
+      "answer": "بله، اما تنها با موافقت کتبی قبلی از سوی صاحبخانه [#6]."
+    },
+    {
+      "id": "de-rent-2027",
+      "lang": "de",
+      "answer_ok": true,
+      "answer_reason": "",
+      "source_ok": true,
+      "source_reason": "",
+      "provided": [
+        6,
+        8,
+        1
+      ],
+      "cited": [
+        6
+      ],
+      "seconds": 4.4,
+      "answer": "Deine Nettokaltmiete beträgt ab dem 01.04.2027 765,00 EUR (740,00 EUR + 25,00 EUR) [#6]."
+    },
+    {
+      "id": "en-id-number",
+      "lang": "en",
+      "answer_ok": true,
+      "answer_reason": "",
+      "source_ok": true,
+      "source_reason": "",
+      "provided": [
+        1
+      ],
+      "cited": [
+        1
+      ],
+      "seconds": 1.9,
+      "answer": "Your ID card number is L01X00T47 [#1]."
+    },
+    {
+      "id": "fa-setareh-total",
+      "lang": "fa",
+      "answer_ok": true,
+      "answer_reason": "",
+      "source_ok": true,
+      "source_reason": "",
+      "provided": [
+        5
+      ],
+      "cited": [
+        5
+      ],
+      "seconds": 1.4,
+      "answer": "مبلغ رسید فروشگاه ستاره ۲۴۵,۰۰۰ تومان بود [#5]."
+    },
+    {
+      "id": "en-dentist-missing",
+      "lang": "en",
+      "answer_ok": true,
+      "answer_reason": "",
+      "source_ok": true,
+      "source_reason": "",
+      "provided": [
+        6,
+        8
+      ],
+      "cited": [],
+      "seconds": 2.5,
+      "answer": "I did not find it in the documents."
+    },
+    {
+      "id": "de-electricity-missing",
+      "lang": "de",
+      "answer_ok": true,
+      "answer_reason": "",
+      "source_ok": true,
+      "source_reason": "",
+      "provided": [
+        6,
+        4
+      ],
+      "cited": [],
+      "seconds": 2.8,
+      "answer": "Ich habe in den Dokumenten keine Informationen über deine Stromrechnung gefunden."
+    },
+    {
+      "id": "de-smalltalk",
+      "lang": "de",
+      "answer_ok": true,
+      "answer_reason": "",
+      "source_ok": true,
+      "source_reason": "",
+      "provided": [],
+      "cited": [],
+      "seconds": 0.7,
+      "answer": "Hallo! Mir geht es gut, danke der Nachfrage. Wie kann ich dir heute helfen?"
+    },
+    {
+      "id": "en-general",
+      "lang": "en",
+      "answer_ok": true,
+      "answer_reason": "",
+      "source_ok": true,
+      "source_reason": "",
+      "provided": [],
+      "cited": [],
+      "seconds": 0.4,
+      "answer": "Paris"
+    },
+    {
+      "id": "fa-topic-change",
+      "lang": "fa",
+      "answer_ok": true,
+      "answer_reason": "",
+      "source_ok": true,
+      "source_reason": "",
+      "provided": [
+        2
+      ],
+      "cited": [
+        2
+      ],
+      "seconds": 2.0,
+      "answer": "بیمه ماشین شما در تاریخ ۱۴۰۶/۰۱/۱۵ (معادل ۲۰۲۷-۰۴-۰۴) تمام می‌شود [#2]."
+    },
+    {
+      "id": "en-language-switch",
+      "lang": "en",
+      "answer_ok": true,
+      "answer_reason": "",
+      "source_ok": true,
+      "source_reason": "",
+      "provided": [
+        6,
+        8
+      ],
+      "cited": [],
+      "seconds": 3.1,
+      "answer": "I did not find any information about your dentist appointment in the documents."
+    },
+    {
+      "id": "de-follow-up",
+      "lang": "de",
+      "answer_ok": true,
+      "answer_reason": "",
+      "source_ok": true,
+      "source_reason": "",
+      "provided": [
+        1
+      ],
+      "cited": [
+        1
+      ],
+      "seconds": 1.6,
+      "answer": "Die Ausweisnummer lautet L01X00T47 [#1]."
+    }
+  ]
+}

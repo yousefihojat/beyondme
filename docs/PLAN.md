@@ -171,6 +171,14 @@ Done 2026-12-13.
 5. CLI: `ingest [--watch]`, `docs`, `search`; doctor checks the search model and index.
 6. Real run on the 8 demo files: all read correctly, 10/10 searches found the right document first.
 
+## 9d. Phase 3 tasks (done 2026-12-13)
+
+1. Retrieval before each answer; only clearly relevant documents (cosine distance at most 0.55 and within 0.06 of the best, measured on the demo set), exact IDs and amounts via keywords.
+2. New topics are searched on their own; short follow-ups fall back to the previous question.
+3. Documents go into the prompt, not into the stored history; answers keep the ids of the documents used; citations `[#id]` shown as sources.
+4. Answer language is detected in code and named in the system prompt (models drifted to the previous language).
+5. `evals/rag_eval.py`: 17 questions (answer and source checked), 17/17 with gemma4:26b-mlx.
+
 ## 10. Open questions
 
 - Does SQLCipher work together with the sqlite-vec extension in Python? (open)

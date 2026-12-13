@@ -200,3 +200,9 @@ def test_logic_and_aggregation_answers():
 )
 def test_verbose_and_markdown_answers(answer, check, expected):
     assert check_answer(answer, check)[0] is expected
+
+
+def test_number_check_limit_can_be_raised_for_explained_answers():
+    answer = "Ab dem 01.04.2027 765,00 EUR (740,00 EUR + 25,00 EUR) [#6]."
+    assert not check_answer(answer, {"type": "number", "value": 765})[0]
+    assert check_answer(answer, {"type": "number", "value": 765, "max_numbers": 12})[0]

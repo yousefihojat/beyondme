@@ -77,3 +77,28 @@ def fts_query(text: str) -> str:
     words = [w for w in re.findall(r"\w[\w.,/:-]*\w|\w", normalize_digits(text)) if len(w) >= 3]
     meaningful = [w for w in words if w.lower() not in STOPWORDS] or words
     return " OR ".join('"' + w.replace('"', '""') + '"' for w in meaningful)
+
+
+LANGUAGE_NAMES = {"de": "German", "en": "English", "fa": "Persian"}
+_LANGUAGE_HINTS = {
+    "de": frozenset("der die das und ist ich mein meine meiner wann wie was wo warum habe hat ein eine nicht "
+                    "mit für auf ab bis noch schon kann darf muss wird es du dir sie bitte".split()),
+    "en": frozenset("the and is are my me i you when what how where why which have has do does can could "
+                    "will would should a an of to for on with this that it please".split()),
+}
+
+
+def detect_language(text: str) -> str | None:
+    """'fa', 'de' or 'en' for the text, or None when it is too short to tell."""
+    letters = [c for c in text if c.isalpha()]
+    if not letters:
+        return None
+    if sum(1 for c in letters if "\u0600" <= c <= "\u06ff" or "\ufb50" <= c <= "\ufeff") / len(letters) > 0.5:
+        return "fa"
+    words = re.findall(r"[a-zäöüß]+", text.lower())
+    scores = {lang: sum(w in hints for w in words) for lang, hints in _LANGUAGE_HINTS.items()}
+    if any(c in "äöüß" for c in text.lower()):
+        scores["de"] += 1
+    best = max(scores, key=scores.get)
+    others = [v for k, v in scores.items() if k != best]
+    return best if scores[best] >= 1 and scores[best] > max(others) else None

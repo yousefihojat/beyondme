@@ -10,10 +10,11 @@ from beyondme.config import Settings
 from beyondme.history import HistoryStore
 from beyondme.llm import ChatModel, Chunk, LLMError, Message
 from beyondme.rag import Retriever, Source, build_prompt
+from beyondme.text import LANGUAGE_NAMES, detect_language
 
 SYSTEM_PROMPT = """You are BeyondMe, a private assistant that runs entirely on the user's own computer. \
 Nothing the user tells you leaves this machine.
-- Answer in the language the user writes in (German, English or Persian).
+- Answer in the language of the user's latest message (German, English or Persian), even if earlier messages were in another language.
 - Be concise and concrete. Say so when you are unsure or do not know something.
 - Never invent personal facts about the user.
 Today is {today}."""
@@ -76,11 +77,15 @@ class ChatSession:
     def new_conversation(self) -> None:
         self.conversation_id = None
 
-    def system_prompt(self) -> str:
-        return SYSTEM_PROMPT.format(today=self._today().strftime("%A, %Y-%m-%d"))
+    def system_prompt(self, language: str | None = None) -> str:
+        prompt = SYSTEM_PROMPT.format(today=self._today().strftime("%A, %Y-%m-%d"))
+        if language in LANGUAGE_NAMES:
+            name = LANGUAGE_NAMES[language]
+            prompt += f"\nThe user's latest message is in {name}; answer in {name}."
+        return prompt
 
-    def build_context(self, history: Sequence[Message]) -> list[Message]:
-        system = Message("system", self.system_prompt())
+    def build_context(self, history: Sequence[Message], language: str | None = None) -> list[Message]:
+        system = Message("system", self.system_prompt(language))
         budget = self.settings.num_ctx - ANSWER_RESERVE - estimate_tokens(system.content)
         return [system, *trim_history(history, budget)]
 
@@ -111,7 +116,7 @@ class ChatSession:
         stats: dict[str, Any] = {}
         note = ""
         try:
-            for chunk in self.client.stream_chat(self.build_context(history), model=model,
+            for chunk in self.client.stream_chat(self.build_context(history, detect_language(text)), model=model,
                                                  think=self.think, options=self.options()):
                 parts.append(chunk.content)
                 if chunk.done:

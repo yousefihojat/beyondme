@@ -86,13 +86,34 @@ def test_exact_numbers_are_found_by_keywords(settings, docs):
     assert titles(sources) == ["Personalausweis"]
 
 
-def test_short_follow_up_is_searched_with_previous_question(settings, docs):
+class ByQuery(FakeModel):
+    """Embeds each query with the vector of the first keyword it contains."""
+
+    def __init__(self, directions):
+        super().__init__()
+        self.directions = directions
+
+    def embed(self, texts, *, model):
+        self.embed_calls.append(list(texts))
+        return [next((v for k, v in self.directions.items() if k in t), unit(0, 0, 1)) for t in texts]
+
+
+def test_new_topic_is_searched_on_its_own(settings, docs):
     store, _ = docs
-    model = VectorModel(unit(0, 1, 0))
-    Retriever(store, model, settings).retrieve("und wann läuft er ab?", previous_question="Mein Ausweis?")
+    model = ByQuery({"Ausweis": unit(0, 1, 0), "Kaution": unit(1, 0, 0)})
+    sources = Retriever(store, model, settings).retrieve("Und mein Ausweis?", previous_question="Kaution?")
+    assert titles(sources) == ["Personalausweis"]
+    assert model.embed_calls == [["Und mein Ausweis?"]]  # no second search needed
+
+
+def test_short_follow_up_falls_back_to_previous_question(settings, docs):
+    store, _ = docs
+    model = ByQuery({"Ausweis": unit(0, 1, 0)})
+    sources = Retriever(store, model, settings).retrieve("und wann läuft er ab?", previous_question="Mein Ausweis?")
+    assert titles(sources) == ["Personalausweis"]
     assert model.embed_calls[-1] == ["Mein Ausweis?\nund wann läuft er ab?"]
-    Retriever(store, model, settings).retrieve("This is a long and complete question about my rental contract",
-                                               previous_question="Mein Ausweis?")
+    long_question = "This is a long and complete question about something else entirely"
+    assert Retriever(store, model, settings).retrieve(long_question, previous_question="Mein Ausweis?") == []
     assert "Mein Ausweis?" not in model.embed_calls[-1][0]
 
 
@@ -102,9 +123,11 @@ def test_prompt_and_citations(settings, docs):
     prompt = build_prompt("Wann läuft mein Ausweis ab?", sources)
     assert f"[#{ids['Personalausweis']}] type: id_document; title: Personalausweis" in prompt
     assert "valid until / deadline: 01.03.2027 (= 2027-03-01)" in prompt
-    assert prompt.endswith("Question: Wann läuft mein Ausweis ab?")
+    assert prompt.endswith("Answer in the language of this question.\nQuestion: Wann läuft mein Ausweis ab?")
     assert build_prompt("Hallo", []) == "Hallo"
     assert cited_ids("Am 01.03.2027 [#2], siehe auch [# 8] und [#2].") == [2, 8]
+    assert cited_ids("11,40 EUR [#7, #3] und [#4, 9]") == [7, 3, 4, 9]
+    assert cited_ids("Liste [1] und [#] sind keine Quellen") == []
 
 
 def test_chat_uses_documents_but_stores_plain_question(settings, docs, tmp_path):
@@ -156,3 +179,19 @@ def test_old_history_database_is_upgraded(tmp_path):
         assert history.messages(1)[0].content == "old message"
         history.add_message(1, "assistant", "new [#3]", sources=[3])
         assert history.messages(1)[1].sources == (3,)
+
+
+def test_eval_questions_are_consistent():
+    import json
+    from pathlib import Path
+
+    from benchmarks.checks import check_answer
+
+    root = Path(__file__).resolve().parent.parent
+    data = json.loads((root / "evals" / "rag_questions.json").read_text(encoding="utf-8"))
+    demo_files = {p.name for p in (root / "demo_data").rglob("*") if p.is_file()}
+    ids = [q["id"] for q in data["questions"]]
+    assert len(ids) == len(set(ids))
+    for q in data["questions"]:
+        assert set(q["sources"]) <= demo_files, q["id"]
+        check_answer("", q["check"])  # raises on unknown check types

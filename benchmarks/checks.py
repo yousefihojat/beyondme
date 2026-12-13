@@ -155,7 +155,9 @@ def check_answer(answer: str, check: dict[str, Any]) -> tuple[bool, str]:
     if kind in ("number", "choice", "contains_any"):
         answer = strip_markup(answer)
     if kind == "number":
-        ok = check_number(answer, check["value"]) or check_number(first_line(answer), check["value"])
+        limit = check.get("max_numbers", 3)
+        ok = (check_number(answer, check["value"], max_numbers=limit)
+              or check_number(first_line(answer), check["value"], max_numbers=limit))
         return ok, "" if ok else f"expected {check['value']}"
     if kind == "language":
         lang = detect_language(answer)

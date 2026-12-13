@@ -7,7 +7,7 @@ subscription, no data leaving the machine. It speaks German, English and
 Persian, and it is being built to learn from your own documents (receipts, ID
 cards, contracts) through local search instead of retraining.
 
-> Status: Phase 2 of 8 - chat, plus a document inbox with local search. See [docs/PLAN.md](docs/PLAN.md).
+> Status: Phase 3 of 8 - chat that answers from your own documents, with sources. See [docs/PLAN.md](docs/PLAN.md).
 
 ## Why
 
@@ -48,6 +48,32 @@ uv run beyondme                     # start chatting
 
 Inside the chat: `/new`, `/think`, `/model NAME`, `/thoughts`, `/history`,
 `/help`, `/exit`. Ctrl-C stops an answer.
+
+## Ask about your documents
+
+```text
+you> Wie hoch ist meine Kaution und darf ich sie in Raten zahlen?
+beyondme> Die Kaution beträgt 2.220,00 EUR [#6]. Sie darf in drei gleichen monatlichen
+          Raten gezahlt werden [#6].
+Sources: #6 Mietvertrag (Auszug)
+
+you> بیمه ماشینم کی تمام می‌شود؟
+beyondme> بیمه ماشین شما در تاریخ ۱۴۰۶/۰۱/۱۵ (معادل ۲۰۲۷-۰۴-۰۴) تمام می‌شود [#2].
+Sources: #2 بیمه نامه بدنه خودرو
+
+you> When is my dentist appointment?
+beyondme> I did not find information about your dentist appointment in the documents.
+```
+
+Before each answer the question is searched in your documents. Only clearly
+relevant pieces are added (small talk and general questions get none), the
+model cites them as `[#id]`, and says so when the answer is not there.
+`/docs off` or `--no-docs` turns this off.
+
+Measured with `uv run python -m evals.rag_eval` (17 questions in three
+languages, checked for the right answer and the right source, including
+questions whose answer is not in the documents, topic changes and follow-ups):
+**17/17** with gemma4:26b-mlx, about 2 s per answer.
 
 ## Documents
 
@@ -109,6 +135,7 @@ Larger models (Qwen4 35B, Qwen3-Coder-Next 80B) on a 64 GB Intel laptop scored
 
 ```bash
 uv run --group dev pytest           # unit tests, no model server needed
+uv run python -m evals.rag_eval     # answers from the demo documents (needs Ollama)
 ```
 
 ## Roadmap
@@ -116,7 +143,7 @@ uv run --group dev pytest           # unit tests, no model server needed
 1. ~~Model benchmark~~ - done
 2. ~~Local chat with history~~ - done
 3. ~~Document inbox: reading photos and PDFs, extraction, local search index~~ - done
-4. Questions over your documents, with sources
+4. ~~Questions over your documents, with sources~~ - done
 5. Tools: calculator and dates, expenses in SQL, reminders, decision matrix
 6. Web app and phone access on the home network
 7. Evaluation suite in CI, demo

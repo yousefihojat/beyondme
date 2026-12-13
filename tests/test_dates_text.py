@@ -3,7 +3,7 @@ import datetime as dt
 import pytest
 
 from beyondme.dates import jalali_to_gregorian, parse_date
-from beyondme.text import chunk_text, fts_query, normalize_digits
+from beyondme.text import chunk_text, detect_language, fts_query, normalize_digits
 
 
 @pytest.mark.parametrize(
@@ -75,3 +75,13 @@ def test_fts_query_is_safe():
     assert fts_query("Wann läuft mein Ausweis ab?") == '"läuft" OR "Ausweis"'
     assert fts_query("رسید من کجاست") == '"رسید" OR "کجاست"'
     assert fts_query("the and") == '"the" OR "and"'  # only common words: keep them
+
+
+@pytest.mark.parametrize(
+    "text, lang",
+    [("When is my dentist appointment?", "en"), ("Hallo! Wie geht es dir?", "de"),
+     ("Wann läuft mein Ausweis ab?", "de"), ("بیمه ماشینم کی تمام می‌شود؟", "fa"),
+     ("Kaution?", None), ("ok", None), ("12345", None)],
+)
+def test_detect_language(text, lang):
+    assert detect_language(text) == lang

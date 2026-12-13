@@ -122,3 +122,16 @@ def test_long_conversations_fit_the_context(store):
     sent = fake.calls[-1]["messages"]
     assert sent[-1].content.startswith("question 29")
     assert sum(len(m.content) for m in sent) // 3 < 4096
+
+
+def test_answer_language_follows_the_latest_message(store):
+    fake = FakeModel()
+    session = make_session(store, fake)
+    list(session.ask("رسید فروشگاه ستاره چقدر بود؟"))
+    assert "answer in Persian" in fake.calls[-1]["messages"][0].content
+    list(session.ask("When is my dentist appointment?"))
+    assert "answer in English" in fake.calls[-1]["messages"][0].content
+    list(session.ask("Wann läuft mein Ausweis ab?"))
+    assert "answer in German" in fake.calls[-1]["messages"][0].content
+    list(session.ask("ok"))
+    assert "latest message is in" not in fake.calls[-1]["messages"][0].content
