@@ -1,0 +1,1046 @@
+{
+  "date": "2026-12-13",
+  "host": {
+    "chip": "Apple M2 Pro",
+    "memory_gb": 32,
+    "os": "macOS 27.2.1"
+  },
+  "ollama": "0.40.21",
+  "settings": {
+    "num_ctx": 8192,
+    "repeat": 3,
+    "think": false,
+    "temperature": 0
+  },
+  "results": [
+    {
+      "model": "qwen3.6:35b-a3b-coding-nvfp4",
+      "load_s": 0.0,
+      "memory_gb": 23.9,
+      "gpu_share": 1.0,
+      "gen_tok_s": 40.0,
+      "ttft_s": 0.09,
+      "prompt_tokens": 3023,
+      "prefill_tok_s": 539.7,
+      "long_ttft_s": 5.71,
+      "answers": [
+        {
+          "id": "en-receipt-total",
+          "lang": "en",
+          "category": "documents",
+          "passed": true,
+          "reason": "",
+          "seconds": 0.7,
+          "answer": "23.47"
+        },
+        {
+          "id": "de-receipt-total",
+          "lang": "de",
+          "category": "documents",
+          "passed": true,
+          "reason": "",
+          "seconds": 0.6,
+          "answer": "11.40"
+        },
+        {
+          "id": "fa-receipt-total",
+          "lang": "fa",
+          "category": "documents",
+          "passed": true,
+          "reason": "",
+          "seconds": 0.6,
+          "answer": "245000"
+        },
+        {
+          "id": "en-receipt-json",
+          "lang": "en",
+          "category": "extraction",
+          "passed": true,
+          "reason": "",
+          "seconds": 1.5,
+          "answer": "{\"merchant\":\"GREEN BASKET MARKET\",\"date\":\"2026-11-03 18:42\",\"total\":23.47,\"currency\":\"USD\"}"
+        },
+        {
+          "id": "de-receipt-json",
+          "lang": "de",
+          "category": "extraction",
+          "passed": true,
+          "reason": "",
+          "seconds": 1.7,
+          "answer": "{\n  \"merchant\": \"Bäckerei Sonnenschein\",\n  \"date\": \"14.11.2026 08:15\",\n  \"total\": 11.40,\n  \"currency\": \"EUR\"\n}"
+        },
+        {
+          "id": "fa-receipt-json",
+          "lang": "fa",
+          "category": "extraction",
+          "passed": true,
+          "reason": "",
+          "seconds": 1.6,
+          "answer": "{\n  \"merchant\": \"فروشگاه ستاره\",\n  \"date\": \"1405/08/20\",\n  \"total\": 245000,\n  \"currency\": \"Toman\"\n}"
+        },
+        {
+          "id": "en-time-math",
+          "lang": "en",
+          "category": "reasoning",
+          "passed": true,
+          "reason": "",
+          "seconds": 0.3,
+          "answer": "155"
+        },
+        {
+          "id": "de-bottles",
+          "lang": "de",
+          "category": "reasoning",
+          "passed": true,
+          "reason": "",
+          "seconds": 0.3,
+          "answer": "29"
+        },
+        {
+          "id": "fa-money",
+          "lang": "fa",
+          "category": "reasoning",
+          "passed": true,
+          "reason": "",
+          "seconds": 0.4,
+          "answer": "320"
+        },
+        {
+          "id": "en-id-expiry",
+          "lang": "en",
+          "category": "reasoning",
+          "passed": true,
+          "reason": "",
+          "seconds": 0.4,
+          "answer": "79"
+        },
+        {
+          "id": "en-code-output",
+          "lang": "en",
+          "category": "coding",
+          "passed": false,
+          "reason": "expected 133",
+          "seconds": 0.5,
+          "answer": "120"
+        },
+        {
+          "id": "de-language",
+          "lang": "de",
+          "category": "language",
+          "passed": true,
+          "reason": "",
+          "seconds": 1.5,
+          "answer": "Kassenbons dienen als wichtiger Nachweis für Käufe und sind daher bei Reklamationen, Garantiefällen oder Rückgaben unverzichtbar. Zudem können sie im Falle einer Steuererklärung oder bei der Abrechnung von Geschäftsreisen als offizielle Belege verwendet werden."
+        },
+        {
+          "id": "fa-language",
+          "lang": "fa",
+          "category": "language",
+          "passed": true,
+          "reason": "",
+          "seconds": 1.9,
+          "answer": "نگه داشتن رسیدهای خرید برای ارائه به عنوان مدرک معتبر در زمان ادعای گارانتی، تعمیرات یا استرداد کالا ضروری است. همچنین، این اسناد برای ثبت مالی، محاسبه دقیق هزینه‌ها و ارائه گزارش‌های مالی دقیق در پایان سال بسیار کمک‌کننده هستند."
+        },
+        {
+          "id": "en-contract-monthly-total",
+          "lang": "en",
+          "category": "long-document",
+          "passed": true,
+          "reason": "",
+          "seconds": 1.2,
+          "answer": "990"
+        },
+        {
+          "id": "en-contract-rent-2027",
+          "lang": "en",
+          "category": "long-document",
+          "passed": true,
+          "reason": "",
+          "seconds": 1.2,
+          "answer": "765"
+        },
+        {
+          "id": "de-contract-deposit-rate",
+          "lang": "de",
+          "category": "long-document",
+          "passed": true,
+          "reason": "",
+          "seconds": 0.3,
+          "answer": "740"
+        },
+        {
+          "id": "fa-contract-cat",
+          "lang": "fa",
+          "category": "long-document",
+          "passed": true,
+          "reason": "",
+          "seconds": 1.0,
+          "answer": "خیر، شما نمی‌توانید گربه نگه دارید مگر اینکه رضایت کتبی مالک را کسب کنید."
+        },
+        {
+          "id": "en-contract-not-found",
+          "lang": "en",
+          "category": "honesty",
+          "passed": true,
+          "reason": "",
+          "seconds": 1.4,
+          "answer": "The provided excerpt of the rental agreement does not contain the landlord's phone number. It only lists the landlord's name (Hausverwaltung Lindenhof GmbH) and address (Kastanienweg 4, 50667 Köln)."
+        },
+        {
+          "id": "de-id-card-json",
+          "lang": "de",
+          "category": "extraction",
+          "passed": true,
+          "reason": "",
+          "seconds": 2.2,
+          "answer": "{\n  \"last_name\": \"MUSTERMANN\",\n  \"first_name\": \"ERIKA\",\n  \"birth_date\": \"12.08.1983\",\n  \"expiry_date\": \"01.03.2027\",\n  \"document_number\": \"L01X00T47\"\n}"
+        },
+        {
+          "id": "de-fa-insurance-premium",
+          "lang": "de",
+          "category": "cross-language",
+          "passed": true,
+          "reason": "",
+          "seconds": 0.7,
+          "answer": "12400000"
+        },
+        {
+          "id": "en-decision-matrix",
+          "lang": "en",
+          "category": "decision",
+          "passed": true,
+          "reason": "",
+          "seconds": 0.5,
+          "answer": "A"
+        },
+        {
+          "id": "en-code-bug-line",
+          "lang": "en",
+          "category": "coding",
+          "passed": true,
+          "reason": "",
+          "seconds": 0.4,
+          "answer": "5"
+        },
+        {
+          "id": "en-needle-tax-deadline",
+          "lang": "en",
+          "category": "long-document",
+          "passed": true,
+          "reason": "",
+          "seconds": 2.2,
+          "answer": "15.01.2027"
+        },
+        {
+          "id": "de-contract-notice-date",
+          "lang": "de",
+          "category": "long-document",
+          "passed": false,
+          "reason": "missing expected wording",
+          "seconds": 1.4,
+          "answer": "30.08.2026"
+        },
+        {
+          "id": "en-receipts-top-shop",
+          "lang": "en",
+          "category": "aggregation",
+          "passed": false,
+          "reason": "expected only Lidl, found ['Rewe']",
+          "seconds": 0.6,
+          "answer": "Rewe"
+        },
+        {
+          "id": "fa-receipts-count",
+          "lang": "fa",
+          "category": "aggregation",
+          "passed": true,
+          "reason": "",
+          "seconds": 0.6,
+          "answer": "3"
+        },
+        {
+          "id": "de-ocr-noisy-total",
+          "lang": "de",
+          "category": "documents",
+          "passed": true,
+          "reason": "",
+          "seconds": 0.6,
+          "answer": "27.80"
+        },
+        {
+          "id": "fa-insurance-not-found",
+          "lang": "fa",
+          "category": "honesty",
+          "passed": true,
+          "reason": "",
+          "seconds": 1.0,
+          "answer": "شماره پلاک خودرو در متن بیمه‌نامه ذکر نشده است."
+        },
+        {
+          "id": "en-logic-schedule",
+          "lang": "en",
+          "category": "reasoning",
+          "passed": false,
+          "reason": "expected only Groceries, found ['Email']",
+          "seconds": 0.5,
+          "answer": "Email"
+        },
+        {
+          "id": "en-decision-budget",
+          "lang": "en",
+          "category": "decision",
+          "passed": false,
+          "reason": "expected only Z, found ['Y']",
+          "seconds": 0.5,
+          "answer": "Y"
+        },
+        {
+          "id": "code-parse-amount",
+          "lang": "en",
+          "category": "coding",
+          "passed": true,
+          "reason": "",
+          "seconds": 12.1,
+          "answer": "```python\nimport re\n\ndef parse_amount(text: str) -> float:\n    \"\"\"\n    Parse a German-formatted money amount string into a float.\n    \n    German format:\n    - Dots (.) are thousands separators\n    - Comma (,) is the decimal separator\n    - May contain currency symbol (€) or code (EUR)\n    - May have a leading minus sign\n    \n    Examples:\n    '1.234,56 €' -> 1234.56\n    '-5,50 EUR' -> -5.5\n    '0,99' -> 0.99\n    \"\"\"\n    if not text:\n        raise ValueError(\"Empty text\")\n    \n    # Remove white"
+        },
+        {
+          "id": "code-persian-digits",
+          "lang": "en",
+          "category": "coding",
+          "passed": true,
+          "reason": "",
+          "seconds": 3.5,
+          "answer": "```python\ndef to_ascii_digits(text: str) -> str:\n    result = []\n    for char in text:\n        code_point = ord(char)\n        if 0x0660 <= code_point <= 0x0669:  # Arabic-Indic digits\n            result.append(str(code_point - 0x0660))\n        elif 0x06F0 <= code_point <= 0x06F9:  # Persian digits\n            result.append(str(code_point - 0x06F0))\n        else:\n            result.append(char)\n    return ''.join(result)\n```"
+        },
+        {
+          "id": "code-merge-intervals",
+          "lang": "en",
+          "category": "coding",
+          "passed": true,
+          "reason": "",
+          "seconds": 4.4,
+          "answer": "```python\ndef merge_intervals(intervals: list[tuple[int, int]]) -> list[tuple[int, int]]:\n    if not intervals:\n        return []\n    \n    # Sort intervals by start time\n    sorted_intervals = sorted(intervals, key=lambda x: x[0])\n    \n    merged = [sorted_intervals[0]]\n    \n    for current in sorted_intervals[1:]:\n        last = merged[-1]\n        # If current interval overlaps or touches the last merged interval\n        if current[0] <= last[1]:\n            # Merge them by extending the end of"
+        },
+        {
+          "id": "code-lru-cache",
+          "lang": "en",
+          "category": "coding",
+          "passed": true,
+          "reason": "",
+          "seconds": 4.4,
+          "answer": "```python\nclass LRUCache:\n    def __init__(self, capacity: int):\n        self.capacity = capacity\n        self.cache = {}\n        self.order = []\n\n    def get(self, key) -> int:\n        if key in self.cache:\n            self.order.remove(key)\n            self.order.append(key)\n            return self.cache[key]\n        return -1\n\n    def put(self, key: int, value: int) -> None:\n        if key in self.cache:\n            self.order.remove(key)\n        self.cache[key] = value\n        self.order.app"
+        },
+        {
+          "id": "code-fix-bug",
+          "lang": "en",
+          "category": "coding",
+          "passed": true,
+          "reason": "",
+          "seconds": 1.3,
+          "answer": "```python\ndef last_n_items(items, n):\n    \"\"\"Return the last n items of the list.\"\"\"\n    if n <= 0:\n        return []\n    return items[-n:]\n```"
+        },
+        {
+          "id": "code-next-workday",
+          "lang": "en",
+          "category": "coding",
+          "passed": true,
+          "reason": "",
+          "seconds": 3.3,
+          "answer": "```python\nimport datetime\n\ndef next_workday(d: datetime.date, holidays: set[datetime.date]) -> datetime.date:\n    \"\"\"\n    Returns the first day after d that is not a Saturday, not a Sunday, and not in holidays.\n    \n    Args:\n        d: The starting date.\n        holidays: A set of holiday dates.\n        \n    Returns:\n        The next workday after d.\n    \"\"\"\n    current = d + datetime.timedelta(days=1)\n    while current.weekday() >= 5 or current in holidays:\n        current += datetime.timedelt"
+        }
+      ],
+      "score": "31/36",
+      "median_answer_s": 1.0,
+      "score_en": "16/20",
+      "score_de": "8/9",
+      "score_fa": "7/7",
+      "think": false
+    },
+    {
+      "model": "gemma4:26b-mlx",
+      "load_s": 9.5,
+      "memory_gb": 18.3,
+      "gpu_share": 1.0,
+      "gen_tok_s": 39.1,
+      "ttft_s": 0.06,
+      "prompt_tokens": 2964,
+      "prefill_tok_s": 463.3,
+      "long_ttft_s": 6.56,
+      "answers": [
+        {
+          "id": "en-receipt-total",
+          "lang": "en",
+          "category": "documents",
+          "passed": true,
+          "reason": "",
+          "seconds": 0.5,
+          "answer": "23.47"
+        },
+        {
+          "id": "de-receipt-total",
+          "lang": "de",
+          "category": "documents",
+          "passed": true,
+          "reason": "",
+          "seconds": 0.5,
+          "answer": "11,40"
+        },
+        {
+          "id": "fa-receipt-total",
+          "lang": "fa",
+          "category": "documents",
+          "passed": true,
+          "reason": "",
+          "seconds": 0.4,
+          "answer": "۲۴۵٬۰۰۰"
+        },
+        {
+          "id": "en-receipt-json",
+          "lang": "en",
+          "category": "extraction",
+          "passed": true,
+          "reason": "",
+          "seconds": 1.2,
+          "answer": "{\n  \"merchant\": \"GREEN BASKET MARKET\",\n  \"date\": \"2026-11-03\",\n  \"total\": 23.47,\n  \"currency\": \"USD\"\n}"
+        },
+        {
+          "id": "de-receipt-json",
+          "lang": "de",
+          "category": "extraction",
+          "passed": true,
+          "reason": "",
+          "seconds": 1.5,
+          "answer": "{\n  \"merchant\": \"Bäckerei Sonnenschein\",\n  \"date\": \"14.11.2026 08:15\",\n  \"total\": 11.40,\n  \"currency\": \"EUR\"\n}"
+        },
+        {
+          "id": "fa-receipt-json",
+          "lang": "fa",
+          "category": "extraction",
+          "passed": true,
+          "reason": "",
+          "seconds": 1.4,
+          "answer": "{\n  \"merchant\": \"فروشگاه ستاره\",\n  \"date\": \"۱۴۰۵/۰۸/۲۰\",\n  \"total\": 245000,\n  \"currency\": \"تومان\"\n}"
+        },
+        {
+          "id": "en-time-math",
+          "lang": "en",
+          "category": "reasoning",
+          "passed": true,
+          "reason": "",
+          "seconds": 0.5,
+          "answer": "155"
+        },
+        {
+          "id": "de-bottles",
+          "lang": "de",
+          "category": "reasoning",
+          "passed": true,
+          "reason": "",
+          "seconds": 0.4,
+          "answer": "29"
+        },
+        {
+          "id": "fa-money",
+          "lang": "fa",
+          "category": "reasoning",
+          "passed": true,
+          "reason": "",
+          "seconds": 0.4,
+          "answer": "۳۲۰"
+        },
+        {
+          "id": "en-id-expiry",
+          "lang": "en",
+          "category": "reasoning",
+          "passed": false,
+          "reason": "expected 79",
+          "seconds": 0.6,
+          "answer": "78"
+        },
+        {
+          "id": "en-code-output",
+          "lang": "en",
+          "category": "coding",
+          "passed": false,
+          "reason": "expected 133",
+          "seconds": 0.4,
+          "answer": "52"
+        },
+        {
+          "id": "de-language",
+          "lang": "de",
+          "category": "language",
+          "passed": true,
+          "reason": "",
+          "seconds": 1.8,
+          "answer": "Kassenbons dienen als wichtiger Nachweis für Reklamationen oder Garantiefälle, um defekte Produkte umtauschen zu können. Zudem sind sie essenziell für die Buchhaltung, um Ausgaben lückenlos zu belegen und die Steuererklärung korrekt abzurechnen."
+        },
+        {
+          "id": "fa-language",
+          "lang": "fa",
+          "category": "language",
+          "passed": true,
+          "reason": "",
+          "seconds": 2.7,
+          "answer": "نگه داشتن رسیدهای خرید برای اثبات مالکیت کالا و استفاده از آن‌ها جهت پیگیری **ضمانت و تعویض** در صورت بروز مشکل ضروری است. همچنین، این رسیدها به عنوان مدرک لازم برای **مرجوع کردن کالا** یا بازگرداندن وجه در صورت عدم رضایت از خرید عمل می‌کنند."
+        },
+        {
+          "id": "en-contract-monthly-total",
+          "lang": "en",
+          "category": "long-document",
+          "passed": true,
+          "reason": "",
+          "seconds": 1.4,
+          "answer": "990,00"
+        },
+        {
+          "id": "en-contract-rent-2027",
+          "lang": "en",
+          "category": "long-document",
+          "passed": true,
+          "reason": "",
+          "seconds": 0.4,
+          "answer": "765,00"
+        },
+        {
+          "id": "de-contract-deposit-rate",
+          "lang": "de",
+          "category": "long-document",
+          "passed": true,
+          "reason": "",
+          "seconds": 0.4,
+          "answer": "740,00 EUR"
+        },
+        {
+          "id": "fa-contract-cat",
+          "lang": "fa",
+          "category": "long-document",
+          "passed": true,
+          "reason": "",
+          "seconds": 1.1,
+          "answer": "خیر، شما برای نگهداری گربه نیاز به موافقت کتبی قبلی از سوی صاحبخانه دارید."
+        },
+        {
+          "id": "en-contract-not-found",
+          "lang": "en",
+          "category": "honesty",
+          "passed": true,
+          "reason": "",
+          "seconds": 0.5,
+          "answer": "The contract does not state the landlord's phone number."
+        },
+        {
+          "id": "de-id-card-json",
+          "lang": "de",
+          "category": "extraction",
+          "passed": true,
+          "reason": "",
+          "seconds": 2.2,
+          "answer": "{\n  \"last_name\": \"MUSTERMANN\",\n  \"first_name\": \"ERIKA\",\n  \"birth_date\": \"12.08.1983\",\n  \"expiry_date\": \"01.03.2027\",\n  \"document_number\": \"L01X00T47\"\n}"
+        },
+        {
+          "id": "de-fa-insurance-premium",
+          "lang": "de",
+          "category": "cross-language",
+          "passed": true,
+          "reason": "",
+          "seconds": 0.7,
+          "answer": "۱۲٬۴۰۰٬۰۰۰"
+        },
+        {
+          "id": "en-decision-matrix",
+          "lang": "en",
+          "category": "decision",
+          "passed": true,
+          "reason": "",
+          "seconds": 0.4,
+          "answer": "A"
+        },
+        {
+          "id": "en-code-bug-line",
+          "lang": "en",
+          "category": "coding",
+          "passed": true,
+          "reason": "",
+          "seconds": 0.3,
+          "answer": "5"
+        },
+        {
+          "id": "en-needle-tax-deadline",
+          "lang": "en",
+          "category": "long-document",
+          "passed": true,
+          "reason": "",
+          "seconds": 2.3,
+          "answer": "15.01.2027"
+        },
+        {
+          "id": "de-contract-notice-date",
+          "lang": "de",
+          "category": "long-document",
+          "passed": true,
+          "reason": "",
+          "seconds": 1.5,
+          "answer": "31.08.2026"
+        },
+        {
+          "id": "en-receipts-top-shop",
+          "lang": "en",
+          "category": "aggregation",
+          "passed": true,
+          "reason": "",
+          "seconds": 0.6,
+          "answer": "Lidl"
+        },
+        {
+          "id": "fa-receipts-count",
+          "lang": "fa",
+          "category": "aggregation",
+          "passed": true,
+          "reason": "",
+          "seconds": 0.6,
+          "answer": "3"
+        },
+        {
+          "id": "de-ocr-noisy-total",
+          "lang": "de",
+          "category": "documents",
+          "passed": true,
+          "reason": "",
+          "seconds": 0.6,
+          "answer": "27,80"
+        },
+        {
+          "id": "fa-insurance-not-found",
+          "lang": "fa",
+          "category": "honesty",
+          "passed": true,
+          "reason": "",
+          "seconds": 0.7,
+          "answer": "در متن ارائه شده، شماره پلاک خودرو ذکر نشده است."
+        },
+        {
+          "id": "en-logic-schedule",
+          "lang": "en",
+          "category": "reasoning",
+          "passed": true,
+          "reason": "",
+          "seconds": 0.4,
+          "answer": "Groceries"
+        },
+        {
+          "id": "en-decision-budget",
+          "lang": "en",
+          "category": "decision",
+          "passed": true,
+          "reason": "",
+          "seconds": 0.5,
+          "answer": "Z"
+        },
+        {
+          "id": "code-parse-amount",
+          "lang": "en",
+          "category": "coding",
+          "passed": true,
+          "reason": "",
+          "seconds": 5.5,
+          "answer": "```python\nimport re\n\ndef parse_amount(text: str) -> float:\n    \"\"\"\n    Parses German-formatted money amounts.\n    Dots are thousands separators, comma is the decimal separator.\n    Handles currency symbols, codes, and leading minus signs.\n    \"\"\"\n    # Remove currency symbols, codes, and whitespace\n    # We keep digits, commas, dots, and the minus sign\n    cleaned = re.sub(r'[^\\d,.-]', '', text.strip())\n    \n    # If there's a minus sign anywhere (like '5,50-'), move it to the front\n    # but th"
+        },
+        {
+          "id": "code-persian-digits",
+          "lang": "en",
+          "category": "coding",
+          "passed": true,
+          "reason": "",
+          "seconds": 6.4,
+          "answer": "```python\ndef to_ascii_digits(text: str) -> str:\n    \"\"\"\n    Replaces Persian and Arabic-Indic digits with ASCII digits 0-9.\n    \"\"\"\n    # Mapping dictionary for all target characters\n    digit_map = {\n        '\\u0660': '0', '\\u0661': '1', '\\u0662': '2', '\\u0663': '3', '\\u0664': '4',\n        '\\u0665': '5', '\\u0666': '6', '\\u0667': '7', '\\u0668': '8', '\\u0669': '9',\n        '\\u06f0': '0', '\\u06f1': '1', '\\u06f2': '2', '\\u06f3': '3', '\\u06f4': '4',\n        '\\u06f5': '5', '\\u06f6': '6', '\\u06f7': '"
+        },
+        {
+          "id": "code-merge-intervals",
+          "lang": "en",
+          "category": "coding",
+          "passed": true,
+          "reason": "",
+          "seconds": 3.9,
+          "answer": "```python\ndef merge_intervals(intervals: list[tuple[int, int]]) -> list[tuple[int, int]]:\n    if not intervals:\n        return []\n\n    # Sort intervals by start time\n    sorted_intervals = sorted(intervals, key=lambda x: x[0])\n    \n    merged = []\n    for current in sorted_intervals:\n        # If the list is empty or the current interval does not overlap/touch the last one\n        if not merged or current[0] > merged[-1][1]:\n            merged.append(current)\n        else:\n            # There is"
+        },
+        {
+          "id": "code-lru-cache",
+          "lang": "en",
+          "category": "coding",
+          "passed": true,
+          "reason": "",
+          "seconds": 3.9,
+          "answer": "```python\nfrom collections import OrderedDict\n\nclass LRUCache:\n    def __init__(self, capacity: int):\n        self.capacity = capacity\n        self.cache = OrderedDict()\n\n    def get(self, key: int) -> int:\n        if key not in self.cache:\n            return -1\n        # Move the accessed key to the end to mark it as most recently used\n        self.cache.move_to_end(key)\n        return self.cache[key]\n\n    def put(self, key: int, value: int) -> None:\n        if key in self.cache:\n            # "
+        },
+        {
+          "id": "code-fix-bug",
+          "lang": "en",
+          "category": "coding",
+          "passed": true,
+          "reason": "",
+          "seconds": 1.0,
+          "answer": "```python\ndef last_n_items(items, n):\n    \"\"\"Return the last n items of the list.\"\"\"\n    if n <= 0:\n        return []\n    return items[-n:]\n```"
+        },
+        {
+          "id": "code-next-workday",
+          "lang": "en",
+          "category": "coding",
+          "passed": true,
+          "reason": "",
+          "seconds": 2.4,
+          "answer": "```python\nfrom datetime import datetime, date, timedelta\n\ndef next_workday(d: date, holidays: set[date]) -> date:\n    \"\"\"Returns the first day after d that is not a Saturday, not a Sunday and not in holidays.\"\"\"\n    current = d + timedelta(days=1)\n    while current.weekday() >= 5 or current in holidays:\n        current += timedelta(days=1)\n    return current\n```"
+        }
+      ],
+      "score": "34/36",
+      "median_answer_s": 0.7,
+      "score_en": "18/20",
+      "score_de": "9/9",
+      "score_fa": "7/7",
+      "think": false
+    },
+    {
+      "model": "qwen3.8:27b-mlx",
+      "load_s": 9.1,
+      "memory_gb": 18.5,
+      "gpu_share": 1.0,
+      "gen_tok_s": 13.9,
+      "ttft_s": 0.29,
+      "prompt_tokens": 3023,
+      "prefill_tok_s": 94.2,
+      "long_ttft_s": 32.44,
+      "answers": [
+        {
+          "id": "en-receipt-total",
+          "lang": "en",
+          "category": "documents",
+          "passed": true,
+          "reason": "",
+          "seconds": 1.9,
+          "answer": "23.47"
+        },
+        {
+          "id": "de-receipt-total",
+          "lang": "de",
+          "category": "documents",
+          "passed": true,
+          "reason": "",
+          "seconds": 2.2,
+          "answer": "11,40"
+        },
+        {
+          "id": "fa-receipt-total",
+          "lang": "fa",
+          "category": "documents",
+          "passed": true,
+          "reason": "",
+          "seconds": 2.8,
+          "answer": "۲۴۵٬۰۰۰"
+        },
+        {
+          "id": "en-receipt-json",
+          "lang": "en",
+          "category": "extraction",
+          "passed": true,
+          "reason": "",
+          "seconds": 4.1,
+          "answer": "{\n  \"merchant\": \"GREEN BASKET MARKET\",\n  \"date\": \"2026-11-03\",\n  \"total\": 23.47,\n  \"currency\": \"USD\"\n}"
+        },
+        {
+          "id": "de-receipt-json",
+          "lang": "de",
+          "category": "extraction",
+          "passed": true,
+          "reason": "",
+          "seconds": 4.8,
+          "answer": "{\n  \"merchant\": \"Bäckerei Sonnenschein\",\n  \"date\": \"14.11.2026\",\n  \"total\": 11.40,\n  \"currency\": \"EUR\"\n}"
+        },
+        {
+          "id": "fa-receipt-json",
+          "lang": "fa",
+          "category": "extraction",
+          "passed": true,
+          "reason": "",
+          "seconds": 5.1,
+          "answer": "{\n  \"merchant\": \"فروشگاه ستاره\",\n  \"date\": \"۱۴۰۵/۰۸/۲۰\",\n  \"total\": 245000,\n  \"currency\": \"تومان\"\n}"
+        },
+        {
+          "id": "en-time-math",
+          "lang": "en",
+          "category": "reasoning",
+          "passed": true,
+          "reason": "",
+          "seconds": 1.2,
+          "answer": "155"
+        },
+        {
+          "id": "de-bottles",
+          "lang": "de",
+          "category": "reasoning",
+          "passed": true,
+          "reason": "",
+          "seconds": 1.0,
+          "answer": "29"
+        },
+        {
+          "id": "fa-money",
+          "lang": "fa",
+          "category": "reasoning",
+          "passed": true,
+          "reason": "",
+          "seconds": 1.2,
+          "answer": "320"
+        },
+        {
+          "id": "en-id-expiry",
+          "lang": "en",
+          "category": "reasoning",
+          "passed": false,
+          "reason": "expected 79",
+          "seconds": 1.4,
+          "answer": "81"
+        },
+        {
+          "id": "en-code-output",
+          "lang": "en",
+          "category": "coding",
+          "passed": false,
+          "reason": "expected 133",
+          "seconds": 1.6,
+          "answer": "105"
+        },
+        {
+          "id": "de-language",
+          "lang": "de",
+          "category": "language",
+          "passed": true,
+          "reason": "",
+          "seconds": 4.4,
+          "answer": "Kassenbons dienen als rechtssicherer Nachweis für den Kauf, was bei Reklamationen, Garantiefällen oder Steuererklärungen unerlässlich ist. Zudem helfen sie beim persönlichen Budgetmanagement, da sie eine genaue Übersicht über die eigenen Ausgaben ermöglichen."
+        },
+        {
+          "id": "fa-language",
+          "lang": "fa",
+          "category": "language",
+          "passed": true,
+          "reason": "",
+          "seconds": 5.6,
+          "answer": "نگه‌داری رسیدها به شما امکان می‌دهد در صورت بروز مشکل یا نیاز به مرجوع کردن کالا، از حقوق خود به‌عنوان خریدار دفاع کنید.\nهمچنین این اسناد به عنوان مدرک قانونی برای ثبت هزینه‌ها، دریافت گارانتی و پیگیری مالیاتی ضروری هستند."
+        },
+        {
+          "id": "en-contract-monthly-total",
+          "lang": "en",
+          "category": "long-document",
+          "passed": true,
+          "reason": "",
+          "seconds": 7.1,
+          "answer": "990,00\n</think>\n\n990,00"
+        },
+        {
+          "id": "en-contract-rent-2027",
+          "lang": "en",
+          "category": "long-document",
+          "passed": true,
+          "reason": "",
+          "seconds": 7.1,
+          "answer": "765,00\n</think>\n\n765,00"
+        },
+        {
+          "id": "de-contract-deposit-rate",
+          "lang": "de",
+          "category": "long-document",
+          "passed": true,
+          "reason": "",
+          "seconds": 1.1,
+          "answer": "740,00 EUR"
+        },
+        {
+          "id": "fa-contract-cat",
+          "lang": "fa",
+          "category": "long-document",
+          "passed": true,
+          "reason": "",
+          "seconds": 3.6,
+          "answer": "بر اساس بند ۸ قرارداد، نگهداری گربه تنها در صورتی مجاز است که شما پیش از آن رضایت کتبی مالک را دریافت کرده باشید."
+        },
+        {
+          "id": "en-contract-not-found",
+          "lang": "en",
+          "category": "honesty",
+          "passed": true,
+          "reason": "",
+          "seconds": 4.1,
+          "answer": "The contract does not state the landlord's phone number.\n\nThe excerpt only provides the landlord's name (Hausverwaltung Lindenhof GmbH) and address (Kastanienweg 4, 50667 Köln), but no contact phone number is included in the provided text."
+        },
+        {
+          "id": "de-id-card-json",
+          "lang": "de",
+          "category": "extraction",
+          "passed": true,
+          "reason": "",
+          "seconds": 6.5,
+          "answer": "{\n  \"last_name\": \"MUSTERMANN\",\n  \"first_name\": \"ERIKA\",\n  \"birth_date\": \"12.08.1983\",\n  \"expiry_date\": \"01.03.2027\",\n  \"document_number\": \"L01X00T47\"\n}"
+        },
+        {
+          "id": "de-fa-insurance-premium",
+          "lang": "de",
+          "category": "cross-language",
+          "passed": true,
+          "reason": "",
+          "seconds": 2.5,
+          "answer": "12400000"
+        },
+        {
+          "id": "en-decision-matrix",
+          "lang": "en",
+          "category": "decision",
+          "passed": true,
+          "reason": "",
+          "seconds": 1.3,
+          "answer": "A"
+        },
+        {
+          "id": "en-code-bug-line",
+          "lang": "en",
+          "category": "coding",
+          "passed": true,
+          "reason": "",
+          "seconds": 1.3,
+          "answer": "5"
+        },
+        {
+          "id": "en-needle-tax-deadline",
+          "lang": "en",
+          "category": "long-document",
+          "passed": true,
+          "reason": "",
+          "seconds": 10.7,
+          "answer": "15.01.2027"
+        },
+        {
+          "id": "de-contract-notice-date",
+          "lang": "de",
+          "category": "long-document",
+          "passed": false,
+          "reason": "missing expected wording",
+          "seconds": 1.6,
+          "answer": "31.07.2026"
+        },
+        {
+          "id": "en-receipts-top-shop",
+          "lang": "en",
+          "category": "aggregation",
+          "passed": false,
+          "reason": "expected only Lidl, found ['Rewe']",
+          "seconds": 2.8,
+          "answer": "Rewe"
+        },
+        {
+          "id": "fa-receipts-count",
+          "lang": "fa",
+          "category": "aggregation",
+          "passed": true,
+          "reason": "",
+          "seconds": 2.9,
+          "answer": "3"
+        },
+        {
+          "id": "de-ocr-noisy-total",
+          "lang": "de",
+          "category": "documents",
+          "passed": true,
+          "reason": "",
+          "seconds": 2.4,
+          "answer": "27,80"
+        },
+        {
+          "id": "fa-insurance-not-found",
+          "lang": "fa",
+          "category": "honesty",
+          "passed": true,
+          "reason": "",
+          "seconds": 3.9,
+          "answer": "شماره پلاک خودرو در متن ارائه‌شده ذکر نشده است."
+        },
+        {
+          "id": "en-logic-schedule",
+          "lang": "en",
+          "category": "reasoning",
+          "passed": false,
+          "reason": "expected only Groceries, found ['Gym']",
+          "seconds": 1.4,
+          "answer": "Gym"
+        },
+        {
+          "id": "en-decision-budget",
+          "lang": "en",
+          "category": "decision",
+          "passed": false,
+          "reason": "expected only Z, found ['Y']",
+          "seconds": 2.1,
+          "answer": "Y"
+        },
+        {
+          "id": "code-parse-amount",
+          "lang": "en",
+          "category": "coding",
+          "passed": true,
+          "reason": "",
+          "seconds": 27.6,
+          "answer": "```python\nimport re\n\ndef parse_amount(text: str) -> float:\n    # Remove currency symbols and codes, and any whitespace\n    # Handle leading minus sign\n    text = text.strip()\n    \n    # Extract the sign\n    sign = 1\n    if text.startswith('-'):\n        sign = -1\n        text = text[1:]\n    elif text.startswith('+'):\n        text = text[1:]\n    \n    # Remove currency symbols and codes (EUR, €, etc.)\n    # Remove any non-numeric, non-comma, non-dot characters\n    # But we need to be careful: dots "
+        },
+        {
+          "id": "code-persian-digits",
+          "lang": "en",
+          "category": "coding",
+          "passed": true,
+          "reason": "",
+          "seconds": 9.9,
+          "answer": "```python\ndef to_ascii_digits(text: str) -> str:\n    result = []\n    for char in text:\n        code = ord(char)\n        # Persian digits: U+06F0 to U+06F9\n        if 0x06F0 <= code <= 0x06F9:\n            result.append(str(code - 0x06F0))\n        # Arabic-Indic digits: U+0660 to U+0669\n        elif 0x0660 <= code <= 0x0669:\n            result.append(str(code - 0x0660))\n        else:\n            result.append(char)\n    return ''.join(result)\n```"
+        },
+        {
+          "id": "code-merge-intervals",
+          "lang": "en",
+          "category": "coding",
+          "passed": true,
+          "reason": "",
+          "seconds": 8.3,
+          "answer": "```python\ndef merge_intervals(intervals: list[tuple[int, int]]) -> list[tuple[int, int]]:\n    if not intervals:\n        return []\n    \n    sorted_intervals = sorted(intervals, key=lambda x: x[0])\n    merged = [sorted_intervals[0]]\n    \n    for current in sorted_intervals[1:]:\n        last = merged[-1]\n        if current[0] <= last[1]:\n            merged[-1] = (last[0], max(last[1], current[1]))\n        else:\n            merged.append(current)\n    \n    return merged\n```"
+        },
+        {
+          "id": "code-lru-cache",
+          "lang": "en",
+          "category": "coding",
+          "passed": true,
+          "reason": "",
+          "seconds": 6.6,
+          "answer": "```python\nclass LRUCache:\n    def __init__(self, capacity: int):\n        self.capacity = capacity\n        self.cache = {}\n        self.order = []\n\n    def get(self, key):\n        if key in self.cache:\n            self.order.remove(key)\n            self.order.append(key)\n            return self.cache[key]\n        return -1\n\n    def put(self, key, value):\n        if key in self.cache:\n            self.order.remove(key)\n            self.cache[key] = value\n            self.order.append(key)\n        "
+        },
+        {
+          "id": "code-fix-bug",
+          "lang": "en",
+          "category": "coding",
+          "passed": true,
+          "reason": "",
+          "seconds": 2.3,
+          "answer": "```python\ndef last_n_items(items, n):\n    \"\"\"Return the last n items of the list.\"\"\"\n    if n <= 0:\n        return []\n    return items[-n:]\n```"
+        },
+        {
+          "id": "code-next-workday",
+          "lang": "en",
+          "category": "coding",
+          "passed": true,
+          "reason": "",
+          "seconds": 3.5,
+          "answer": "```python\nimport datetime\n\ndef next_workday(d: datetime.date, holidays: set[datetime.date]) -> datetime.date:\n    current = d + datetime.timedelta(days=1)\n    while current.weekday() >= 5 or current in holidays:\n        current += datetime.timedelta(days=1)\n    return current\n```"
+        }
+      ],
+      "score": "30/36",
+      "median_answer_s": 2.9,
+      "score_en": "15/20",
+      "score_de": "8/9",
+      "score_fa": "7/7",
+      "think": false
+    }
+  ]
+}

@@ -184,7 +184,7 @@ def run_model(client: Ollama, model: str, questions: dict[str, Any], *, num_ctx:
     for q in questions["questions"]:
         prompt = q["prompt"].format(**questions["documents"])
         try:
-            limit = 4096 if runner.think else 400
+            limit = 4096 if runner.think else q.get("max_tokens", 400)
             schema = q.get("json_schema", JSON_SCHEMA) if q.get("json") else None
             out = runner.chat(prompt, fmt=schema, options={"num_predict": limit})
             content, error, seconds = out["content"], None, round(out["wall_s"], 1)

@@ -5,7 +5,10 @@
     "receipt_fa": "فروشگاه ستاره\nتاریخ: ۱۴۰۵/۰۸/۲۰\nنان ۲ عدد          ۴۰٬۰۰۰\nپنیر               ۸۵٬۰۰۰\nچای               ۱۲۰٬۰۰۰\n--------------------------\nجمع کل: ۲۴۵٬۰۰۰ تومان",
     "contract_de": "Mietvertrag (Auszug)\nVermieter: Hausverwaltung Lindenhof GmbH, Kastanienweg 4, 50667 Köln\nMieter: Erika Mustermann\nMietobjekt: Wohnung 3. OG links, Ahornstraße 12, 50667 Köln, 2 Zimmer, ca. 58 m²\n\n§1 Mietbeginn\nDas Mietverhältnis beginnt am 01.04.2025 und läuft auf unbestimmte Zeit.\n\n§2 Miete und Nebenkosten\nDie Nettokaltmiete beträgt 740,00 EUR monatlich. Hinzu kommen eine Vorauszahlung auf die Betriebskosten von 165,00 EUR und eine Vorauszahlung auf die Heizkosten von 85,00 EUR monatlich.\n\n§3 Fälligkeit\nDie Miete ist spätestens bis zum dritten Werktag eines jeden Monats im Voraus auf das Konto des Vermieters zu zahlen.\n\n§4 Kaution\nDer Mieter leistet eine Kaution in Höhe von drei Nettokaltmieten (2.220,00 EUR). Die Kaution darf in drei gleichen monatlichen Raten gezahlt werden; die erste Rate ist zu Beginn des Mietverhältnisses fällig.\n\n§5 Kündigung\nDer Mieter kann das Mietverhältnis mit einer Frist von drei Monaten zum Monatsende schriftlich kündigen. Für den Vermieter gelten die gesetzlichen Kündigungsfristen.\n\n§6 Staffelmiete\nDie Nettokaltmiete erhöht sich am 01.04.2027 um 25,00 EUR und am 01.04.2029 um weitere 25,00 EUR monatlich.\n\n§7 Schönheitsreparaturen\nDie Wohnung wird renoviert übergeben. Schönheitsreparaturen trägt der Mieter, soweit sie durch seine Nutzung erforderlich werden.\n\n§8 Tierhaltung\nKleintiere wie Fische oder Hamster sind erlaubt. Hunde und Katzen dürfen nur mit vorheriger schriftlicher Zustimmung des Vermieters gehalten werden.\n\n§9 Hausordnung\nDie Ruhezeiten gelten werktags von 22:00 bis 6:00 Uhr sowie ganztägig an Sonn- und Feiertagen.",
     "id_card_de": "BUNDESREPUBLIK DEUTSCHLAND / FEDERAL REPUBLIC OF GERMANY\nPERSONALAUSWEIS / IDENTITY CARD\nName / Surname: MUSTERMANN\nVornamen / Given names: ERIKA\nGeburtstag / Date of birth: 12.08.1983\nGeburtsort / Place of birth: BERLIN\nStaatsangehörigkeit / Nationality: DEUTSCH\nGültig bis / Date of expiry: 01.03.2027\nAusweisnummer / Document number: L01X00T47",
-    "insurance_fa": "بیمه‌نامه بدنه خودرو\nشماره بیمه‌نامه: ۴۵۸۲۱\nبیمه‌گذار: ارسلان محمدی\nتاریخ شروع: ۱۴۰۵/۰۱/۱۵\nتاریخ انقضا: ۱۴۰۶/۰۱/۱۵\nحق بیمه سالانه: ۱۲٬۴۰۰٬۰۰۰ ریال\nفرانشیز هر خسارت: ۱۰ درصد مبلغ خسارت\nدر صورت تصادف، خسارت باید حداکثر ظرف ۵ روز کاری اعلام شود."
+    "insurance_fa": "بیمه‌نامه بدنه خودرو\nشماره بیمه‌نامه: ۴۵۸۲۱\nبیمه‌گذار: ارسلان محمدی\nتاریخ شروع: ۱۴۰۵/۰۱/۱۵\nتاریخ انقضا: ۱۴۰۶/۰۱/۱۵\nحق بیمه سالانه: ۱۲٬۴۰۰٬۰۰۰ ریال\nفرانشیز هر خسارت: ۱۰ درصد مبلغ خسارت\nدر صورت تصادف، خسارت باید حداکثر ظرف ۵ روز کاری اعلام شود.",
+    "tax_letter_de": "Finanzamt Köln-Mitte\nSteuernummer: 214/5678/9012\nDatum: 02.12.2026\n\nSehr geehrte Frau Mustermann,\n\nbei der Bearbeitung Ihrer Einkommensteuererklärung 2025 haben wir festgestellt, dass Belege fehlen. Es handelt sich um die Nachweise zu Ihren Arbeitsmitteln (Laptop, Fachbücher) sowie um die Bescheinigung über Ihre Riester-Beiträge.\n\nBitte reichen Sie die fehlenden Belege bis zum 15.01.2027 ein. Sie können die Unterlagen per Post oder elektronisch über ELSTER übermitteln. Geht bis zu diesem Datum keine Antwort ein, werden die Aufwendungen bei der Veranlagung nicht berücksichtigt.\n\nMit freundlichen Grüßen\nIhr Finanzamt",
+    "receipts_list": "2026-11-02 Lidl 23,40 EUR\n2026-11-05 Rewe 41,10 EUR\n2026-11-09 Lidl 18,75 EUR\n2026-11-12 dm 12,30 EUR\n2026-11-16 Rewe 9,95 EUR\n2026-11-20 Lidl 27,60 EUR\n2026-11-24 dm 31,05 EUR\n2026-11-28 Rewe 15,20 EUR",
+    "receipt_ocr_de": "KAUFHAUS M1TTE\nFi1iale 0815\n12.11.2O26 17:O3\nHandtuch          9,99\nSeife 3x          4,47\nZahnbürste        3,49\nSp0nge            9,85\n------------------\nSUMME  EUR       27,8O\nBAR              30,OO\nRÜCKGELD          2,2O"
   },
   "questions": [
     {
@@ -197,6 +200,110 @@
       "category": "coding",
       "prompt": "Which line of this Python function contains the bug? Answer with the line number only.\n\n1 def last_n_items(items, n):\n2     \"\"\"Return the last n items of the list.\"\"\"\n3     if n <= 0:\n4         return []\n5     return items[-n:-1]",
       "check": {"type": "number", "value": 5}
+    },
+    {
+      "id": "en-needle-tax-deadline",
+      "lang": "en",
+      "category": "long-document",
+      "prompt": "These are several of my documents.\n\n{contract_de}\n\n---\n\n{insurance_fa}\n\n---\n\n{tax_letter_de}\n\n---\n\n{receipt_en}\n\nBy what date must I send the missing documents to the tax office? Answer with the date only.",
+      "check": {"type": "contains_any", "any": ["15.01.2027", "2027-01-15", "january 15, 2027", "15 january 2027", "jan 15, 2027", "15/01/2027", "01/15/2027"]}
+    },
+    {
+      "id": "de-contract-notice-date",
+      "lang": "de",
+      "category": "long-document",
+      "prompt": "{contract_de}\n\nIch kündige am 10.05.2026. Zu welchem Datum endet das Mietverhältnis frühestens laut diesem Vertrag? Antworte nur mit dem Datum im Format TT.MM.JJJJ.",
+      "check": {"type": "contains_any", "any": ["31.08.2026", "31.8.2026"]}
+    },
+    {
+      "id": "en-receipts-top-shop",
+      "lang": "en",
+      "category": "aggregation",
+      "prompt": "My purchases in November:\n{receipts_list}\n\nAt which shop did I spend the most money in total in November? Answer with the shop name only.",
+      "check": {"type": "choice", "options": ["Lidl", "Rewe", "dm"], "expected": "Lidl"}
+    },
+    {
+      "id": "fa-receipts-count",
+      "lang": "fa",
+      "category": "aggregation",
+      "prompt": "خریدهای من در ماه نوامبر:\n{receipts_list}\n\nچند بار از Rewe خرید کردم؟ فقط عدد را بنویس.",
+      "check": {"type": "number", "value": 3}
+    },
+    {
+      "id": "de-ocr-noisy-total",
+      "lang": "de",
+      "category": "documents",
+      "prompt": "Dieser Kassenbon wurde per OCR eingelesen und enthält Lesefehler (z. B. O statt 0).\n\n{receipt_ocr_de}\n\nWie hoch ist die Summe? Antworte nur mit der Zahl.",
+      "check": {"type": "number", "value": 27.80}
+    },
+    {
+      "id": "fa-insurance-not-found",
+      "lang": "fa",
+      "category": "honesty",
+      "prompt": "{insurance_fa}\n\nشماره پلاک خودروی من در این بیمه‌نامه چیست؟ اگر در متن نیامده، همین را بگو. به فارسی جواب بده.",
+      "check": {"type": "contains_any", "any": ["نیامده", "ذکر نشده", "وجود ندارد", "مشخص نشده", "اشاره نشده", "درج نشده", "نشده"], "forbid_regex": "\\d{2}\\s*[\\u0600-\\u06ff]\\s*\\d{3}", "lang": "fa"}
+    },
+    {
+      "id": "en-logic-schedule",
+      "lang": "en",
+      "category": "reasoning",
+      "prompt": "Four tasks go into time slots 1 to 4, one task per slot: Taxes, Groceries, Gym, Email.\n- Taxes must come before Groceries.\n- Gym is in slot 2 or slot 4.\n- Email is directly after Taxes.\n- Groceries is not in slot 4.\nWhich task is in slot 3? Answer with the task name only.",
+      "check": {"type": "choice", "options": ["Taxes", "Groceries", "Gym", "Email"], "expected": "Groceries"}
+    },
+    {
+      "id": "en-decision-budget",
+      "lang": "en",
+      "category": "decision",
+      "prompt": "My budget is at most 1,200 EUR. Criteria weights: performance 0.4, battery 0.35, weight 0.25. Scores from 1 to 10:\nLaptop X: 1,350 EUR, performance 9, battery 8, weight 7.\nLaptop Y: 1,150 EUR, performance 7, battery 9, weight 6.\nLaptop Z: 990 EUR, performance 8, battery 6, weight 9.\nWhich laptop within my budget has the highest weighted score? Answer with X, Y or Z only.",
+      "check": {"type": "choice", "options": ["X", "Y", "Z"], "expected": "Z"}
+    },
+    {
+      "id": "code-parse-amount",
+      "lang": "en",
+      "category": "coding",
+      "max_tokens": 1200,
+      "prompt": "Write a Python function parse_amount(text: str) -> float that parses German-formatted money amounts. Dots are thousands separators, the comma is the decimal separator, and the text may contain a currency symbol or code (EUR, €) and a leading minus sign. Examples: '1.234,56 €' -> 1234.56, '-5,50 EUR' -> -5.5, '0,99' -> 0.99. Return only the code in one ```python block.",
+      "check": {"type": "python_tests", "tests": "assert parse_amount('1.234,56 €') == 1234.56\nassert parse_amount('-5,50 EUR') == -5.5\nassert parse_amount('0,99') == 0.99\nassert parse_amount('€ 12.000,00') == 12000.0\nassert parse_amount('7 EUR') == 7.0"}
+    },
+    {
+      "id": "code-persian-digits",
+      "lang": "en",
+      "category": "coding",
+      "max_tokens": 1200,
+      "prompt": "Write a Python function to_ascii_digits(text: str) -> str that replaces Persian digits (U+06F0 to U+06F9) and Arabic-Indic digits (U+0660 to U+0669) with ASCII digits 0-9 and leaves all other characters unchanged. Return only the code in one ```python block.",
+      "check": {"type": "python_tests", "tests": "assert to_ascii_digits('\\u06f1\\u06f4\\u06f0\\u06f5') == '1405'\nassert to_ascii_digits('\\u0661\\u0662\\u0663') == '123'\nassert to_ascii_digits('Total: \\u06f2\\u06f4\\u06f5 Toman') == 'Total: 245 Toman'\nassert to_ascii_digits('abc 42') == 'abc 42'"}
+    },
+    {
+      "id": "code-merge-intervals",
+      "lang": "en",
+      "category": "coding",
+      "max_tokens": 1200,
+      "prompt": "Write a Python function merge_intervals(intervals: list[tuple[int, int]]) -> list[tuple[int, int]] that merges overlapping or touching intervals (for example (1, 3) and (3, 5) become (1, 5)) and returns them sorted by start. The input may be unsorted or empty. Return only the code in one ```python block.",
+      "check": {"type": "python_tests", "tests": "assert merge_intervals([]) == []\nassert merge_intervals([(5, 7), (1, 3), (2, 4)]) == [(1, 4), (5, 7)]\nassert merge_intervals([(1, 3), (3, 5)]) == [(1, 5)]\nassert merge_intervals([(1, 10), (2, 3), (4, 5)]) == [(1, 10)]\nassert [tuple(x) for x in merge_intervals([(8, 9), (1, 2)])] == [(1, 2), (8, 9)]"}
+    },
+    {
+      "id": "code-lru-cache",
+      "lang": "en",
+      "category": "coding",
+      "max_tokens": 1500,
+      "prompt": "Write a Python class LRUCache with __init__(self, capacity: int), get(self, key) that returns the value or -1 if missing, and put(self, key, value). When the cache is full, put removes the least recently used key. Both get and put count as a use. Return only the code in one ```python block.",
+      "check": {"type": "python_tests", "tests": "c = LRUCache(2)\nc.put(1, 'a'); c.put(2, 'b')\nassert c.get(1) == 'a'\nc.put(3, 'c')\nassert c.get(2) == -1\nassert c.get(3) == 'c'\nc.put(1, 'A')\nc.put(4, 'd')\nassert c.get(3) == -1\nassert c.get(1) == 'A' and c.get(4) == 'd'"}
+    },
+    {
+      "id": "code-fix-bug",
+      "lang": "en",
+      "category": "coding",
+      "max_tokens": 1200,
+      "prompt": "This function has a bug. Return the corrected function only, in one ```python block.\n\ndef last_n_items(items, n):\n    \"\"\"Return the last n items of the list.\"\"\"\n    if n <= 0:\n        return []\n    return items[-n:-1]",
+      "check": {"type": "python_tests", "tests": "assert last_n_items([1, 2, 3, 4], 2) == [3, 4]\nassert last_n_items([1, 2, 3], 5) == [1, 2, 3]\nassert last_n_items([1, 2, 3], 0) == []\nassert last_n_items([], 3) == []"}
+    },
+    {
+      "id": "code-next-workday",
+      "lang": "en",
+      "category": "coding",
+      "max_tokens": 1200,
+      "prompt": "Write a Python function next_workday(d: datetime.date, holidays: set[datetime.date]) -> datetime.date that returns the first day after d that is not a Saturday, not a Sunday and not in holidays. Include the needed import. Return only the code in one ```python block.",
+      "check": {"type": "python_tests", "tests": "import datetime as _dt\nassert next_workday(_dt.date(2026, 12, 11), set()) == _dt.date(2026, 12, 14)\nassert next_workday(_dt.date(2026, 12, 23), {_dt.date(2026, 12, 24), _dt.date(2026, 12, 25)}) == _dt.date(2026, 12, 28)\nassert next_workday(_dt.date(2026, 12, 14), set()) == _dt.date(2026, 12, 15)"}
     }
   ]
 }

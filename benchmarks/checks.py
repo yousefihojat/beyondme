@@ -8,7 +8,13 @@ from __future__ import annotations
 
 import json
 import re
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
 from typing import Any
+
+_CODE_BLOCK = re.compile(r"```(?:python|py)?\s*\n(.*?)```", re.DOTALL)
 
 # Persian (U+06F0..U+06F9) and Arabic-Indic (U+0660..U+0669) digits to ASCII.
 _DIGITS = {ord(c): str(i) for i, c in enumerate("۰۱۲۳۴۵۶۷۸۹")}
@@ -97,6 +103,31 @@ def _check_field(value: Any, rule: dict[str, Any]) -> bool:
     raise ValueError(f"unknown field rule: {rule}")
 
 
+def extract_code(answer: str) -> str:
+    blocks = _CODE_BLOCK.findall(answer)
+    return "\n\n".join(blocks) if blocks else answer
+
+
+def run_python_tests(code: str, tests: str, timeout: float = 20) -> tuple[bool, str]:
+    """Run model-written code plus our asserts in a separate, isolated Python process.
+
+    The code comes from a local model answering a small, fixed task. It runs in a
+    temporary directory with Python's isolated mode and a timeout.
+    """
+    with tempfile.TemporaryDirectory() as tmp:
+        script = Path(tmp) / "solution_test.py"
+        script.write_text(code + "\n\n# --- benchmark tests ---\n" + tests + "\n", encoding="utf-8")
+        try:
+            proc = subprocess.run([sys.executable, "-I", str(script)], cwd=tmp, capture_output=True,
+                                  text=True, timeout=timeout)
+        except subprocess.TimeoutExpired:
+            return False, "timeout"
+    if proc.returncode == 0:
+        return True, ""
+    last = (proc.stderr.strip().splitlines() or ["failed"])[-1]
+    return False, last[:200]
+
+
 def check_answer(answer: str, check: dict[str, Any]) -> tuple[bool, str]:
     """Return (passed, short reason)."""
     kind = check["type"]
@@ -107,6 +138,10 @@ def check_answer(answer: str, check: dict[str, Any]) -> tuple[bool, str]:
         lang = detect_language(answer)
         ok = lang == check["lang"] and len(answer.strip()) >= check.get("min_chars", 20)
         return ok, "" if ok else f"detected {lang}"
+    if kind == "python_tests":
+        if not answer.strip():
+            return False, "no code"
+        return run_python_tests(extract_code(answer), check["tests"])
     if kind == "choice":
         found = {o for o in check["options"] if re.search(rf"(?<!\w){re.escape(o)}(?!\w)", answer)}
         ok = found == {check["expected"]}

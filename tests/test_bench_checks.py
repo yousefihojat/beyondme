@@ -88,3 +88,99 @@ def test_question_file_is_consistent():
         q["prompt"].format(**data["documents"])
         assert q["lang"] in {"de", "en", "fa"}
         check_answer("", q["check"])  # raises on unknown check types
+
+
+REFERENCE_SOLUTIONS = {
+    "code-parse-amount": """
+def parse_amount(text):
+    import re
+    s = re.sub(r"[^0-9,.-]", "", text).replace(".", "").replace(",", ".")
+    return float(s)
+""",
+    "code-persian-digits": """
+def to_ascii_digits(text):
+    table = {0x06F0 + i: str(i) for i in range(10)}
+    table.update({0x0660 + i: str(i) for i in range(10)})
+    return text.translate(table)
+""",
+    "code-merge-intervals": """
+def merge_intervals(intervals):
+    out = []
+    for s, e in sorted(intervals):
+        if out and s <= out[-1][1]:
+            out[-1] = (out[-1][0], max(out[-1][1], e))
+        else:
+            out.append((s, e))
+    return out
+""",
+    "code-lru-cache": """
+from collections import OrderedDict
+class LRUCache:
+    def __init__(self, capacity):
+        self.capacity, self.data = capacity, OrderedDict()
+    def get(self, key):
+        if key not in self.data:
+            return -1
+        self.data.move_to_end(key)
+        return self.data[key]
+    def put(self, key, value):
+        self.data[key] = value
+        self.data.move_to_end(key)
+        if len(self.data) > self.capacity:
+            self.data.popitem(last=False)
+""",
+    "code-fix-bug": """
+def last_n_items(items, n):
+    if n <= 0:
+        return []
+    return items[-n:]
+""",
+    "code-next-workday": """
+import datetime
+def next_workday(d, holidays):
+    d += datetime.timedelta(days=1)
+    while d.weekday() >= 5 or d in holidays:
+        d += datetime.timedelta(days=1)
+    return d
+""",
+}
+
+
+def _questions():
+    data = json.loads((Path(__file__).parent.parent / "benchmarks" / "questions.json").read_text())
+    return {q["id"]: q for q in data["questions"]}
+
+
+def test_coding_tests_pass_with_reference_solutions():
+    questions = _questions()
+    coding = {qid for qid, q in questions.items() if q["check"]["type"] == "python_tests"}
+    assert coding == set(REFERENCE_SOLUTIONS)
+    for qid, code in REFERENCE_SOLUTIONS.items():
+        answer = f"```python\n{code}\n```"
+        assert check_answer(answer, questions[qid]["check"]) == (True, ""), qid
+
+
+def test_coding_tests_reject_the_buggy_version():
+    q = _questions()["code-fix-bug"]
+    buggy = "```python\ndef last_n_items(items, n):\n    if n <= 0:\n        return []\n    return items[-n:-1]\n```"
+    assert not check_answer(buggy, q["check"])[0]
+
+
+def test_logic_and_aggregation_answers():
+    from itertools import permutations
+
+    tasks = ["Taxes", "Groceries", "Gym", "Email"]
+    solutions = [
+        p for p in permutations(tasks)
+        if p.index("Taxes") < p.index("Groceries") and p.index("Gym") in (1, 3)
+        and p.index("Email") == p.index("Taxes") + 1 and p.index("Groceries") != 3
+    ]
+    assert len(solutions) == 1 and solutions[0][2] == "Groceries"
+
+    totals = {"Lidl": 23.40 + 18.75 + 27.60, "Rewe": 41.10 + 9.95 + 15.20, "dm": 12.30 + 31.05}
+    assert max(totals, key=totals.get) == "Lidl"
+
+    weights = (0.4, 0.35, 0.25)
+    laptops = {"Y": (7, 9, 6), "Z": (8, 6, 9)}
+    scores = {k: sum(w * s for w, s in zip(weights, v)) for k, v in laptops.items()}
+    assert max(scores, key=scores.get) == "Z"

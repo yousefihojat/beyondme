@@ -1,7 +1,7 @@
 # ADR 0001 - Model runtime and first models
 
-- Status: accepted (round 2)
-- Dates: 2026-12-12 (round 1), 2026-12-13 (round 2)
+- Status: accepted (round 3)
+- Dates: 2026-12-12 (round 1), 2026-12-13 (rounds 2 and 3)
 - Machine: Apple M2 Pro, 32 GB, macOS 27.2.1, Ollama 0.40.21
 
 ## Context
@@ -63,10 +63,39 @@ Raw data: `benchmarks/results/2026-12-13-*.json`.
    decisions and multi-step questions. Loaded on demand (about 9 s); it does not
    fit in GPU memory together with the default model.
 5. Thinking always runs with sampling (temperature 0.6, top_p 0.95) and a token limit.
-6. gemma4:12b-mlx stays installed as a low-memory fallback for now.
+6. gemma4:12b-mlx was removed after round 3 to free disk space.
+
+## Round 3: harder questions and Qwen3.6 (2026-12-13)
+
+36 questions. New: six coding tasks checked by hidden unit tests, a deadline
+hidden among four documents, a notice-period date, totals over eight purchases,
+a receipt with OCR errors, a Persian honesty question, a logic puzzle and a
+budget-limited decision with a trap (the best-scoring laptop is over budget).
+Thinking off. The GPU memory limit was raised to 26 GB
+(`sudo sysctl iogpu.wired_limit_mb=26624`) so the 23 GB model fits.
+Raw data: `benchmarks/results/2026-12-13-apple-m2-pro-round3.json`.
+
+| Model | Gen tok/s | Prefill tok/s | First token (3k-token doc) | Memory | Score | EN | DE | FA |
+|---|---|---|---|---|---|---|---|---|
+| **gemma4:26b-mlx** | 39.1 | 463 | 6.6 s | 18.3 GB | **34/36** | 18/20 | 9/9 | 7/7 |
+| qwen3.6:35b-a3b-coding-nvfp4 | 40.0 | 540 | 5.7 s | 23.9 GB | 31/36 | 16/20 | 8/9 | 7/7 |
+| qwen3.8:27b-mlx | 13.9 | 94 | 32.4 s | 18.5 GB | 30/36 | 15/20 | 8/9 | 7/7 |
+
+- gemma4:26b passed every new question; it failed only the two arithmetic
+  questions from round 1 (ID expiry, Python output).
+- Both Qwen models failed the notice date, the top shop, the logic puzzle and
+  the budget trap (both chose Y, which is within budget but scores lower than Z).
+  qwen3.6 answered the ID expiry correctly without thinking.
+- All three models passed all six coding tasks, so these tasks do not yet
+  separate the models.
+- qwen3.6:35b-a3b (coding variant) was removed: lower score, more memory, and it
+  needs the raised GPU limit. The general (non-coding) variant was not tested.
 
 ## Known gaps
 
-- 22 questions are still a small set; numbers are a first signal, not a ranking.
-- Not yet tested: image input (receipt photos), qwen3.6:35b-a3b (near the memory
-  limit), the embedding model (bge-m3), answers with retrieved context (Phase 3).
+- 36 questions are still a small set; numbers are a first signal, not a ranking.
+- Coding tasks are too easy to separate models; harder, multi-file tasks needed.
+- The deep-thinking choice (qwen3.8:27b vs. gemma4:26b with thinking) has only
+  been tested on the 22-question set.
+- Not yet tested: image input (receipt photos), the embedding model (bge-m3),
+  answers with retrieved context (Phase 3), larger models on a 64 GB machine.
