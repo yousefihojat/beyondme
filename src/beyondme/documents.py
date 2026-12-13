@@ -111,6 +111,23 @@ class ChunkInfo:
     text: str
 
 
+class SearchIndexUnavailable(RuntimeError):
+    """This Python cannot load the SQLite vector extension."""
+
+
+def load_sqlite_vec(connection: sqlite3.Connection) -> None:
+    """Load sqlite-vec, with a clear message for Python builds that forbid SQLite extensions
+    (for example the python.org installers for macOS)."""
+    if not hasattr(connection, "enable_load_extension"):
+        raise SearchIndexUnavailable(
+            "This Python cannot load SQLite extensions, which the search index needs. "
+            "Use uv's own Python: 'uv python install 3.13' and then 'uv sync' in the project folder "
+            "(the project already asks uv for its own Python builds).")
+    connection.enable_load_extension(True)
+    sqlite_vec.load(connection)
+    connection.enable_load_extension(False)
+
+
 def _pack(vector: Sequence[float]) -> bytes:
     return struct.pack(f"{len(vector)}f", *vector)
 
@@ -122,9 +139,7 @@ class DocumentStore:
         self._db = sqlite3.connect(db_path, check_same_thread=False)
         self._db.row_factory = sqlite3.Row
         self._db.execute("PRAGMA foreign_keys = ON")
-        self._db.enable_load_extension(True)
-        sqlite_vec.load(self._db)
-        self._db.enable_load_extension(False)
+        load_sqlite_vec(self._db)
         self._db.executescript(SCHEMA)
         self._db.commit()
         os.chmod(db_path, 0o600)

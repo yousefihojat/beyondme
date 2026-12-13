@@ -158,7 +158,13 @@ async function loadChats() {
 async function openChat(id) {
   state.conversation = id;
   $("messages").replaceChildren();
-  for (const message of await api(`/api/conversations/${id}`)) addMessage(message.role, message.content);
+  for (const message of await api(`/api/conversations/${id}`)) {
+    const shown = addMessage(message.role, message.content);
+    if (message.role === "assistant" && message.sources.length) {
+      addFooter(shown.box, "sources", "Sources: " + message.sources
+        .map((doc) => `<button class="cite" data-doc="${Number(doc)}">#${Number(doc)}</button>`).join(" "));
+    }
+  }
   closeDrawer(); loadChats();
 }
 

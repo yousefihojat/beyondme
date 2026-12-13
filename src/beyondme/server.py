@@ -87,6 +87,8 @@ def create_app(settings: Settings, client_factory: Callable[[Settings], ChatMode
         if request.url.hostname not in hosts:
             return JSONResponse({"error": "unknown host"}, status_code=400)
         response = await call_next(request)
+        if request.url.path.startswith("/static/"):
+            response.headers["Cache-Control"] = "no-cache"  # re-check after updates; unchanged files get a 304
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["Referrer-Policy"] = "no-referrer"
         response.headers["Content-Security-Policy"] = (

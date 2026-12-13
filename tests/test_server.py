@@ -64,6 +64,7 @@ def test_security_headers(settings):
     headers = client.get("/").headers
     assert "script-src 'self'" in headers["content-security-policy"]
     assert headers["x-content-type-options"] == "nosniff"
+    assert client.get("/static/app.js").headers["cache-control"] == "no-cache"
 
 
 def test_chat_stream_with_sources(settings, monkeypatch):
