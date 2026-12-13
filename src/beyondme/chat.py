@@ -222,7 +222,7 @@ class ChatSession:
 
     def _index_turn(self, conversation_id: int, message_id: int, question: str, answer: str) -> None:
         """Make this answer findable from other conversations (super session)."""
-        if self.memory is None:
+        if self.memory is None or conversation_id in self.memory.excluded_conversations():
             return
         text = f"User: {question}\nBeyondMe: {answer}"
         try:
@@ -235,8 +235,11 @@ class ChatSession:
 def index_past_turns(history: HistoryStore, memory: MemoryStore, client: ChatModel, settings: Settings) -> int:
     """Index answers from before the super session existed. Returns how many were added."""
     done = memory.indexed_message_ids()
+    excluded = memory.excluded_conversations()
     added = 0
     for conversation in history.conversations(limit=100_000):
+        if conversation.id in excluded:
+            continue
         question = None
         for message in history.messages(conversation.id):
             if message.role == "user":

@@ -40,6 +40,8 @@ class Settings:
     num_ctx: int = 8192
     temperature: float = 0.7
     allow_home_network: bool = False
+    # Deleting a conversation also removes it from the super session, unless this is true.
+    delete_keeps_knowledge: bool = False
 
     @property
     def db_path(self) -> Path:
@@ -90,7 +92,8 @@ def validate_server_url(url: str, allow_home_network: bool) -> None:
 def _coerce(name: str, value: Any) -> Any:
     expected = {"server_url": str, "model": str, "think_model": str, "vision_model": str,
                 "embed_model": str, "data_dir": str,
-                "num_ctx": int, "temperature": (int, float), "allow_home_network": bool}[name]
+                "num_ctx": int, "temperature": (int, float), "allow_home_network": bool,
+                "delete_keeps_knowledge": bool}[name]
     if isinstance(value, bool) and expected is not bool:
         raise ConfigError(f"{name} has the wrong type: {value!r}")
     if not isinstance(value, expected):

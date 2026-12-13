@@ -159,3 +159,40 @@ def test_chat_answers_with_sources(config, monkeypatch):
 
     _, output, _ = run(config, ["history", "show", "1"])
     assert "sources: #1" in output
+
+
+def test_super_session_knowledge_on_delete_is_optional(config, tmp_path):
+    from beyondme.memory import MemoryStore
+
+    db = tmp_path / "data" / "beyondme.db"
+    for _ in range(4):
+        run(config, [], ["Mein Fahrradschloss-Code ist 4711."])
+
+    def indexed():
+        with MemoryStore(db) as memory:
+            return sorted({memory.turn(i).conversation_id for i in range(1, 50) if memory.turn(i)})
+
+    run(config, ["super"], [])  # indexes the earlier answers
+    assert indexed() == [1, 2, 3, 4]
+
+    _, output, _ = run(config, ["history", "delete", "1"])
+    assert "Deleted conversation 1." in output and indexed() == [2, 3, 4]
+    _, output, _ = run(config, ["history", "delete", "2", "--keep-knowledge"])
+    assert "still knows" in output and indexed() == [2, 3, 4]
+
+    _, output, _ = run(config, ["history", "forget", "3"])
+    assert "is kept" in output and indexed() == [2, 4]
+    run(config, ["chat", "--continue", "3"], ["Noch etwas."])  # new answers stay out too
+    assert indexed() == [2, 4]
+    _, output, _ = run(config, ["history"])
+    assert "(hidden from super session)" in output
+
+    run(config, ["history", "include", "3"])
+    run(config, ["super"], [])
+    assert indexed() == [2, 3, 4]
+
+    config.write_text(config.read_text() + "delete_keeps_knowledge = true\n")
+    run(config, ["history", "delete", "4"])
+    assert indexed() == [2, 3, 4]
+    run(config, ["history", "delete", "3", "--forget-knowledge"])
+    assert indexed() == [2, 4]

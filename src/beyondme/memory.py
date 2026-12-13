@@ -40,6 +40,10 @@ CREATE TABLE IF NOT EXISTS turns (
     created_at      TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_turns_conversation ON turns (conversation_id);
+CREATE TABLE IF NOT EXISTS super_excluded (
+    conversation_id INTEGER PRIMARY KEY,
+    excluded_at     TEXT NOT NULL
+);
 CREATE VIRTUAL TABLE IF NOT EXISTS memory_fts USING fts5(text, memory_id UNINDEXED, tokenize = 'trigram remove_diacritics 1');
 CREATE VIRTUAL TABLE IF NOT EXISTS turn_fts USING fts5(text, turn_id UNINDEXED, tokenize = 'trigram remove_diacritics 1');
 """
@@ -195,6 +199,22 @@ class MemoryStore:
             if turn is not None and turn.conversation_id != exclude_conversation:
                 results.append((turn, distance))
         return results[:k]
+
+    def exclude_conversation(self, conversation_id: int) -> None:
+        """Remove a conversation from the super session and keep its future answers out too."""
+        self.forget_conversation(conversation_id)
+        with self._db:
+            self._db.execute("INSERT OR IGNORE INTO super_excluded (conversation_id, excluded_at) VALUES (?, ?)",
+                             (conversation_id, _now()))
+
+    def include_conversation(self, conversation_id: int) -> bool:
+        """Allow a conversation in the super session again (indexed at the next super session)."""
+        with self._db:
+            cur = self._db.execute("DELETE FROM super_excluded WHERE conversation_id = ?", (conversation_id,))
+        return cur.rowcount > 0
+
+    def excluded_conversations(self) -> set[int]:
+        return {int(r[0]) for r in self._db.execute("SELECT conversation_id FROM super_excluded")}
 
     def forget_conversation(self, conversation_id: int) -> None:
         """Drop the index entries of a deleted conversation."""

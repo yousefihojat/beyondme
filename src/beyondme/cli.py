@@ -91,6 +91,15 @@ def build_parser() -> argparse.ArgumentParser:
     show.add_argument("id", type=int)
     delete = history_sub.add_parser("delete", help="delete one conversation for good")
     delete.add_argument("id", type=int)
+    keep = delete.add_mutually_exclusive_group()
+    keep.add_argument("--keep-knowledge", dest="keep_knowledge", action="store_true", default=None,
+                      help="keep what was said available to the super session")
+    keep.add_argument("--forget-knowledge", dest="keep_knowledge", action="store_false",
+                      help="also remove it from the super session (default unless configured otherwise)")
+    history_sub.add_parser("forget", help="keep the conversation, but hide it from the super session"
+                           ).add_argument("id", type=int)
+    history_sub.add_parser("include", help="let the super session use a hidden conversation again"
+                           ).add_argument("id", type=int)
 
     ingest = sub.add_parser("ingest", help="read new documents from the inbox (or the given files)")
     ingest.add_argument("files", nargs="*", type=Path, help="files to add (a copy is stored; default: the inbox)")
@@ -144,7 +153,7 @@ def main(argv: list[str] | None = None, *, client_factory: ClientFactory = _defa
             return memory_command(args, settings, memory, client_factory, console)
     with HistoryStore(settings.db_path) as store, MemoryStore(settings.db_path) as memory:
         if command == "history":
-            return history_command(args, store, console, memory)
+            return history_command(args, store, console, memory, settings)
         if command == "super":
             args.super, args.no_docs, args.no_tools, args.resume = True, False, False, None
         with DocumentStore(settings.db_path) as documents:
@@ -298,7 +307,8 @@ def _print_sources(console: Console, session: ChatSession, answer: str,
             cited.append(doc)
     chats = {t.conversation_id for t, _ in session.last_chats}
     cited_conversations = [c for c in cited_chats(answer) if c in chats]
-    labels = [f"#{d.id} {d.title}" for d in cited] + [f"chat {c}" for c in cited_conversations]
+    labels = [f"#{d.id} {d.title}" for d in cited] + [
+        f"chat {c}" + ("" if session.store.exists(c) else " (deleted conversation)") for c in cited_conversations]
     if labels:
         console.write("Sources: " + " | ".join(labels))
     elif provided:
@@ -312,10 +322,14 @@ def _print_stats(console: Console, model: str, stats: dict) -> None:
 
 
 def history_command(args: argparse.Namespace, store: HistoryStore, console: Console,
-                    memory: MemoryStore | None = None) -> int:
+                    memory: MemoryStore | None = None, settings: Settings | None = None) -> int:
     action = args.action or "list"
     if action == "list":
-        _print_conversations(store, console, getattr(args, "n", 20))
+        _print_conversations(store, console, getattr(args, "n", 20), memory)
+        return 0
+    if action == "include" and memory is not None:
+        memory.include_conversation(args.id)
+        console.write(f"Conversation {args.id} can be used by the super session again.")
         return 0
     if not store.exists(args.id):
         console.write(f"No conversation {args.id}.")
@@ -327,19 +341,31 @@ def history_command(args: argparse.Namespace, store: HistoryStore, console: Cons
                         + sources)
             console.write(message.content + "\n")
         return 0
+    if action == "forget":
+        if memory is not None:
+            memory.exclude_conversation(args.id)
+        console.write(f"Conversation {args.id} is kept, but the super session will not use it.")
+        return 0
+    keep = args.keep_knowledge if args.keep_knowledge is not None else bool(
+        settings and settings.delete_keeps_knowledge)
     store.delete_conversation(args.id)
-    if memory is not None:
-        memory.forget_conversation(args.id)  # also gone from the super session
-    console.write(f"Deleted conversation {args.id}.")
+    if memory is not None and not keep:
+        memory.forget_conversation(args.id)
+    console.write(f"Deleted conversation {args.id}."
+                  + (" The super session still knows what was said." if keep else ""))
     return 0
 
 
-def _print_conversations(store: HistoryStore, console: Console, limit: int) -> None:
+def _print_conversations(store: HistoryStore, console: Console, limit: int,
+                         memory: MemoryStore | None = None) -> None:
     conversations = store.conversations(limit)
+    hidden = memory.excluded_conversations() if memory is not None else set()
     if not conversations:
         console.write("No conversations yet.")
     for c in conversations:
-        console.write(f"{c.id:>4}  {c.updated_at[:16].replace('T', ' ')}  {c.message_count:>3} msgs  {c.title or '-'}")
+        note = "  (hidden from super session)" if c.id in hidden else ""
+        console.write(f"{c.id:>4}  {c.updated_at[:16].replace('T', ' ')}  {c.message_count:>3} msgs  "
+                      f"{c.title or '-'}{note}")
 
 
 def _describe(doc: Document) -> str:
