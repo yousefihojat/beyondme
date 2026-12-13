@@ -1,7 +1,7 @@
 # ADR 0001 - Model runtime and first models
 
-- Status: accepted (round 3)
-- Dates: 2026-12-12 (round 1), 2026-12-13 (rounds 2 and 3)
+- Status: accepted (round 4)
+- Dates: 2026-12-12 (round 1), 2026-12-13 (rounds 2 to 4)
 - Machine: Apple M2 Pro, 32 GB, macOS 27.2.1, Ollama 0.40.21
 
 ## Context
@@ -91,6 +91,32 @@ Raw data: `benchmarks/results/2026-12-13-apple-m2-pro-round3.json`.
 - qwen3.6:35b-a3b (coding variant) was removed: lower score, more memory, and it
   needs the raised GPU limit. The general (non-coding) variant was not tested.
 
+## Round 4: larger models on a 64 GB PC (2026-12-13)
+
+Machine "test PC": Dell laptop, Intel i7-11850H (8 cores), 64 GB DDR4-3200 in two
+modules (about 51 GB/s), NVIDIA RTX A2000 Laptop with 4 GB, Windows 11,
+Ollama 0.40.22 (llama.cpp engine, MLX is Apple-only). Same 36 questions,
+thinking off. About 96% of each model ran on the CPU, 4% on the GPU.
+
+| Model | Size | Gen tok/s | Prefill tok/s | First token (3k-token doc) | Load | Score (raw) | Score (fixed checker) |
+|---|---|---|---|---|---|---|---|
+| qwen4:35b-a3b-q4_K_M | 36.8 GB | 7.2 | 252 | 12.1 s | 90 s | 29/36 | 32/36 |
+| qwen3-coder-next:q4_K_M (80B-A3B) | 52.6 GB | 11.1 | 180 | 16.8 s | 52 s | 30/36 | 31/36 |
+| *gemma4:26b-mlx on the M2 Pro (round 3)* | *18.3 GB* | *39.1* | *463* | *6.6 s* | *9.5 s* | *34/36* | *34/36* |
+
+- The checker was too strict for verbose answers: qwen4 answered "Z", "990,00
+  EUR" and "Line 5" correctly but added explanations, and qwen3-coder-next wrote
+  "does **not** include". The checker now strips Markdown emphasis and accepts
+  the first line for number and choice questions (with tests). Re-scoring the
+  Mac results with the fixed checker changed nothing.
+- Real mistakes on the test PC: both models chose Rewe as the top shop (Lidl is
+  correct) and failed the logic puzzle and the Python output question; qwen4
+  also chose B in the simple decision matrix; qwen3-coder-next gave the wrong
+  notice date (30.06.2026) and fell for the budget trap (Y).
+- Result: the larger models did not answer better than gemma4:26b on this set,
+  and they were 3.5-5x slower at generation on this machine. The test PC stays a test
+  machine; the Mac with gemma4:26b-mlx stays the BeyondMe default.
+
 ## Known gaps
 
 - 36 questions are still a small set; numbers are a first signal, not a ranking.
@@ -98,4 +124,5 @@ Raw data: `benchmarks/results/2026-12-13-apple-m2-pro-round3.json`.
 - The deep-thinking choice (qwen3.8:27b vs. gemma4:26b with thinking) has only
   been tested on the 22-question set.
 - Not yet tested: image input (receipt photos), the embedding model (bge-m3),
-  answers with retrieved context (Phase 3), larger models on a 64 GB machine.
+  answers with retrieved context (Phase 3), models above 64 GB (gpt-oss-120b,
+  Qwen3.5 122B) which need a 96-128 GB machine.

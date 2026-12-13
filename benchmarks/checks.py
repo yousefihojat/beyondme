@@ -128,11 +128,34 @@ def run_python_tests(code: str, tests: str, timeout: float = 20) -> tuple[bool, 
     return False, last[:200]
 
 
+_MARKUP = re.compile(r"\*\*|__|`")
+
+
+def strip_markup(text: str) -> str:
+    """Remove Markdown emphasis and code markers that hide words from the checks."""
+    return _MARKUP.sub("", text)
+
+
+def first_line(text: str) -> str:
+    return next((line.strip() for line in text.splitlines() if line.strip()), "")
+
+
+def _choices_in(text: str, options: list[str]) -> set[str]:
+    return {o for o in options if re.search(rf"(?<!\w){re.escape(o)}(?!\w)", text)}
+
+
 def check_answer(answer: str, check: dict[str, Any]) -> tuple[bool, str]:
-    """Return (passed, short reason)."""
+    """Return (passed, short reason).
+
+    Models often put the answer on the first line and add an explanation below,
+    even when asked for the answer only. For number and choice checks the first
+    line alone is accepted when the whole answer is ambiguous.
+    """
     kind = check["type"]
+    if kind in ("number", "choice", "contains_any"):
+        answer = strip_markup(answer)
     if kind == "number":
-        ok = check_number(answer, check["value"])
+        ok = check_number(answer, check["value"]) or check_number(first_line(answer), check["value"])
         return ok, "" if ok else f"expected {check['value']}"
     if kind == "language":
         lang = detect_language(answer)
@@ -143,7 +166,10 @@ def check_answer(answer: str, check: dict[str, Any]) -> tuple[bool, str]:
             return False, "no code"
         return run_python_tests(extract_code(answer), check["tests"])
     if kind == "choice":
-        found = {o for o in check["options"] if re.search(rf"(?<!\w){re.escape(o)}(?!\w)", answer)}
+        found = _choices_in(answer, check["options"])
+        if found != {check["expected"]}:
+            first = _choices_in(first_line(answer), check["options"])
+            found = first or found
         ok = found == {check["expected"]}
         return ok, "" if ok else f"expected only {check['expected']}, found {sorted(found) or 'none'}"
     if kind == "contains_any":

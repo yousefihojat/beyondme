@@ -184,3 +184,19 @@ def test_logic_and_aggregation_answers():
     laptops = {"Y": (7, 9, 6), "Z": (8, 6, 9)}
     scores = {k: sum(w * s for w, s in zip(weights, v)) for k, v in laptops.items()}
     assert max(scores, key=scores.get) == "Z"
+
+
+@pytest.mark.parametrize(
+    "answer, check, expected",
+    [
+        # correct answer first, explanation below (seen on the test PC with qwen4)
+        ("**Z**\n\nLaptop X is excluded. Y scores 7.45, Z scores 7.55.", {"type": "choice", "options": ["X", "Y", "Z"], "expected": "Z"}, True),
+        ("**Rewe**\n\n| Lidl | 69.75 |", {"type": "choice", "options": ["Lidl", "Rewe", "dm"], "expected": "Lidl"}, False),
+        ("**990,00 EUR**\n\n(740,00 + 165,00 + 85,00)", {"type": "number", "value": 990}, True),
+        ("**Line 5**\nThe slice items[-n:-1] drops the last element.", {"type": "number", "value": 5}, True),
+        ("**40**\n- odd sum 19, 7 unique, 19 x 7 = 133", {"type": "number", "value": 133}, False),
+        ("The contract does **not** include a phone number.", {"type": "contains_any", "any": ["not "]}, True),
+    ],
+)
+def test_verbose_and_markdown_answers(answer, check, expected):
+    assert check_answer(answer, check)[0] is expected
