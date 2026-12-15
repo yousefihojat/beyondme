@@ -4,14 +4,17 @@ import Foundation
 
 // `BeyondMeBar --check ["question"]` tests the connection without a window:
 // it finds or starts the server, prints its status and, with a question, the streamed answer.
-if let flag = CommandLine.arguments.firstIndex(of: "--check") {
-    let question = CommandLine.arguments.dropFirst(flag + 1).first
-    Task { @MainActor in exit(await checkConnection(question: question)) }
+// `BeyondMeBar --check-voice recording.wav` does the same with a recording: the
+// server turns it into text, which is then asked as the question.
+if let flag = CommandLine.arguments.firstIndex(where: { $0 == "--check" || $0 == "--check-voice" }) {
+    let argument = CommandLine.arguments.dropFirst(flag + 1).first
+    let voice = CommandLine.arguments[flag] == "--check-voice"
+    Task { @MainActor in exit(await checkConnection(question: argument, audio: voice)) }
     RunLoop.main.run()
 }
 
 @MainActor
-func checkConnection(question: String?) async -> Int32 {
+func checkConnection(question argument: String?, audio: Bool = false) async -> Int32 {
     let prefs = Preferences.load()
     let server = ServerController()
     defer { server.stop() }
@@ -23,6 +26,18 @@ func checkConnection(question: String?) async -> Int32 {
     }
     print("connected: BeyondMe \(status.version), \(status.model), \(status.documents) documents, "
           + "\(status.memories) memories\(server.process != nil ? " (server started by this check)" : "")")
+    var question = argument
+    if audio, let path = argument {
+        print("voice input: \(status.voice == true ? "ready" : "not set up on the server")")
+        do {
+            let transcript = try await client.transcribe(URL(fileURLWithPath: path))
+            print("heard (\(transcript.language ?? "?")): \(transcript.text)")
+            question = transcript.text
+        } catch {
+            print("voice error: \(error)")
+            return 1
+        }
+    }
     guard let question else { return 0 }
     do {
         for try await event in client.chat(ChatRequest(message: question)) {

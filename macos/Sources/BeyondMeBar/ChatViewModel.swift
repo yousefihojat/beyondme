@@ -30,11 +30,19 @@ final class ChatViewModel {
     var preferences = Preferences.load()
     /// Increased to move the keyboard focus into the question field.
     var focusRequest = 0
+    var recording = false
+    var transcribing = false
 
     @ObservationIgnored private var client: APIClient?
     @ObservationIgnored private var conversationID: Int?
     @ObservationIgnored private var answerTask: Task<Void, Never>?
     @ObservationIgnored let server = ServerController()
+    @ObservationIgnored private let recorder = VoiceRecorder()
+
+    var voiceAvailable: Bool {
+        if case .connected(let status) = connection { return status.voice == true }
+        return false
+    }
 
     var statusLine: String {
         switch connection {
@@ -127,6 +135,40 @@ final class ChatViewModel {
             }
         case .error(let message):
             update(id) { $0.note = message }
+        }
+    }
+
+    /// First click starts recording, the second turns the speech into text in the question field.
+    func toggleRecording() {
+        if recording {
+            recording = false
+            guard let file = recorder.stop() else { return }
+            transcribing = true
+            Task {
+                defer {
+                    transcribing = false
+                    try? FileManager.default.removeItem(at: file)
+                }
+                guard let client else { return }
+                do {
+                    let transcript = try await client.transcribe(file)
+                    if !transcript.text.isEmpty {
+                        input = input.isEmpty ? transcript.text : input + " " + transcript.text
+                        focusRequest += 1
+                    }
+                } catch {
+                    messages.append(ChatMessage(role: .notice, text: "Voice input: \(error)"))
+                }
+            }
+        } else {
+            Task {
+                do {
+                    try await recorder.start()
+                    recording = true
+                } catch {
+                    messages.append(ChatMessage(role: .notice, text: "\(error)"))
+                }
+            }
         }
     }
 

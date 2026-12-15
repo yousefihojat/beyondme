@@ -125,6 +125,23 @@ final class StubProtocol: URLProtocol, @unchecked Sendable {
         #expect(sent.value(forHTTPHeaderField: "Content-Type")?.hasPrefix("multipart/form-data; boundary=") == true)
     }
 
+    @Test func transcribesARecording() async throws {
+        reply("/api/transcribe", .init(body: Data(#"{"text": "Wann läuft mein Ausweis ab?", "language": "de"}"#.utf8)))
+        let file = FileManager.default.temporaryDirectory.appending(path: "rec-\(UUID().uuidString).wav")
+        try Data("RIFF".utf8).write(to: file)
+        defer { try? FileManager.default.removeItem(at: file) }
+        let transcript = try await client.transcribe(file)
+        #expect(transcript == Transcript(text: "Wann läuft mein Ausweis ab?", language: "de"))
+        #expect(lastRequest?.value(forHTTPHeaderField: "Authorization") == "Bearer tok-123")
+    }
+
+    @Test func statusWithAndWithoutVoice() async throws {
+        reply("/api/status", .init(body: Data(#"{"version": "0.1.0", "model": "m", "documents": 1, "memories": 0, "conversations": 0, "voice": true}"#.utf8)))
+        #expect(try await client.status().voice == true)
+        reply("/api/status", .init(body: Data(#"{"version": "0.1.0", "model": "m", "documents": 1, "memories": 0, "conversations": 0}"#.utf8)))
+        #expect(try await client.status().voice == nil)
+    }
+
     @Test func webLinkKeepsTokenInFragment() {
         let link = client.webAppLink()
         #expect(link.absoluteString == "http://127.0.0.1:8765/#token=tok-123")

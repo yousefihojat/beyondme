@@ -35,10 +35,12 @@ from beyondme.llm import ChatModel, LLMError
 from beyondme.memory import MemoryStore
 from beyondme.rag import cited_chats, cited_ids
 from beyondme.search import search
+from beyondme.voice import Transcriber, VoiceUnavailable
 
 STATIC = Path(__file__).parent / "web"
 COOKIE = "beyondme_token"
 MAX_UPLOAD_BYTES = 50 * 1024 * 1024
+MAX_AUDIO_BYTES = 25 * 1024 * 1024
 
 
 def load_or_create_token(settings: Settings, renew: bool = False) -> str:
@@ -77,9 +79,11 @@ def _document_json(doc: Document) -> dict[str, Any]:
 
 
 def create_app(settings: Settings, client_factory: Callable[[Settings], ChatModel], token: str,
-               allowed_hosts: set[str] | None = None, secure_cookie: bool = False) -> FastAPI:
+               allowed_hosts: set[str] | None = None, secure_cookie: bool = False,
+               transcriber: Transcriber | None = None) -> FastAPI:
     app = FastAPI(title="BeyondMe", version=__version__, docs_url=None, redoc_url=None, openapi_url=None)
     client = client_factory(settings)
+    transcriber = transcriber or Transcriber(settings)
     hosts = {"127.0.0.1", "localhost", "::1"} | (allowed_hosts or set())
 
     @app.middleware("http")
@@ -125,7 +129,8 @@ def create_app(settings: Settings, client_factory: Callable[[Settings], ChatMode
     def status() -> dict[str, Any]:
         with stores() as (history, documents, memory):
             return {"version": __version__, "model": settings.model, "documents": documents.count(),
-                    "memories": len(memory.memories()), "conversations": len(history.conversations(10_000))}
+                    "memories": len(memory.memories()), "conversations": len(history.conversations(10_000)),
+                    "voice": transcriber.problem() is None}
 
     @app.post("/api/chat", dependencies=auth)
     def chat(body: ChatRequest) -> StreamingResponse:
@@ -262,6 +267,31 @@ def create_app(settings: Settings, client_factory: Callable[[Settings], ChatMode
                 results.append({"name": name, "status": result.status, "message": result.message,
                                 "document": _document_json(doc) if doc else None})
         return results
+
+    @app.post("/api/transcribe", dependencies=auth)
+    def transcribe(audio: UploadFile = File(...)) -> dict[str, Any]:
+        """Speech to text on this computer; the recording is deleted right after."""
+        problem = transcriber.problem()
+        if problem:
+            raise HTTPException(status_code=503, detail=f"voice input is not set up: {problem}")
+        upload_dir = settings.data_dir / "uploads"
+        upload_dir.mkdir(parents=True, exist_ok=True)
+        os.chmod(upload_dir, 0o700)
+        suffix = Path(audio.filename or "audio.wav").suffix.lower()[:8] or ".wav"
+        with tempfile.TemporaryDirectory(dir=upload_dir) as tmp:
+            target = Path(tmp) / f"recording{suffix}"
+            size = 0
+            with target.open("wb") as out:
+                while block := audio.file.read(1 << 20):
+                    size += len(block)
+                    if size > MAX_AUDIO_BYTES:
+                        raise HTTPException(status_code=413, detail="the recording is larger than 25 MB")
+                    out.write(block)
+            try:
+                result = transcriber.transcribe(target)
+            except VoiceUnavailable as exc:
+                raise HTTPException(status_code=422, detail=str(exc)) from exc
+        return {"text": result.text, "language": result.language}
 
     @app.get("/api/search", dependencies=auth)
     def search_documents(q: str, k: int = 8) -> list[dict[str, Any]]:

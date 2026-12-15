@@ -9,7 +9,7 @@ subscription, no data leaving the machine. It speaks German, English and
 Persian, and it is being built to learn from your own documents (receipts, ID
 cards, contracts) through local search instead of retraining.
 
-> Status: Phase 7 of 8 - CLI, web app (Mac and phone) and a native menu-bar app; answers from your documents, exact tools, memory and a super session; tested on Linux and macOS in CI. See [docs/PLAN.md](docs/PLAN.md).
+> Status: CLI, web app (Mac and phone) and a native menu-bar app, with voice input; answers from your documents, exact tools, memory and a super session; tested on Linux and macOS in CI. See [docs/PLAN.md](docs/PLAN.md).
 
 <p align="center">
   <img src="docs/screenshots/demo.gif" alt="Demo: a German spending question answered with the spending tool (a duplicate receipt left out), a Persian question about the car insurance answered with an exact date conversion and day count, then the list of stored documents" width="90%">
@@ -171,6 +171,23 @@ Security: every request needs the pairing code (kept in a protected cookie),
 unknown host names are refused, the page loads nothing from the internet, and
 model output is escaped. Details: [ADR 0004](docs/adr/0004-web-app-security.md).
 
+## Voice input
+
+Ask by speaking, in German, English or Persian - recognised on this computer
+with [whisper.cpp](https://github.com/ggml-org/whisper.cpp), nothing is sent anywhere.
+
+```bash
+brew install whisper-cpp
+uv run beyondme voice setup                 # downloads the speech model once (574 MB, checked)
+uv run beyondme voice transcribe memo.m4a   # or use the microphone button
+```
+
+The web app (Mac and phone) and the menu-bar app (Cmd-D) get a microphone button.
+The recognised text lands in the question field, so you can fix a word before
+sending. The speech-model download is the only thing BeyondMe itself fetches from
+the internet; it lives in one module (`online.py`) that the tests keep separate.
+Details: [ADR 0006](docs/adr/0006-voice-and-online-boundary.md).
+
 ## Menu-bar app (macOS)
 
 <p>
@@ -242,9 +259,9 @@ Larger models (Qwen4 35B, Qwen3-Coder-Next 80B) on a 64 GB Intel laptop scored
 ## Development
 
 ```bash
-uv run --group dev pytest           # 172 tests, no model server needed (CI: Linux and macOS)
+uv run --group dev pytest           # 184 tests, no model server needed (CI: Linux and macOS)
 uv run python -m evals.rag_eval     # answers from the demo documents (needs Ollama)
-xcrun swift test --package-path macos   # 25 tests for the menu-bar app (CI: macOS)
+xcrun swift test --package-path macos   # 27 tests for the menu-bar app (CI: macOS)
 ```
 
 ## Roadmap
@@ -257,4 +274,6 @@ xcrun swift test --package-path macos   # 25 tests for the menu-bar app (CI: mac
 6. ~~Web app and phone access on the home network~~ - done
 7. ~~Evaluation suite in CI, no-network test, demo~~ - done
 8. ~~macOS menu-bar app~~ - done
-9. Optional: personalisation with LoRA (MLX), voice input (whisper.cpp)
+9. ~~Voice input (whisper.cpp)~~ - done
+10. Model manager: suggest models that fit this computer, test them, switch and upgrade ([design](docs/PLAN.md))
+11. LoRA personalisation experiment on a small model, measured against the base

@@ -42,6 +42,10 @@ class Settings:
     allow_home_network: bool = False
     # Deleting a conversation also removes it from the super session, unless this is true.
     delete_keeps_knowledge: bool = False
+    # Voice input: a whisper.cpp model file (a name inside <data_dir>/models, or a full path)
+    # and the whisper.cpp command (installed with: brew install whisper-cpp).
+    voice_model: str = "ggml-large-v3-turbo-q5_0.bin"
+    whisper_command: str = "whisper-cli"
 
     @property
     def db_path(self) -> Path:
@@ -54,6 +58,15 @@ class Settings:
     @property
     def documents_dir(self) -> Path:
         return self.data_dir / "documents"
+
+    @property
+    def models_dir(self) -> Path:
+        return self.data_dir / "models"
+
+    @property
+    def voice_model_path(self) -> Path:
+        path = Path(self.voice_model).expanduser()
+        return path if path.is_absolute() else self.models_dir / path
 
 
 _KEYS = {f.name for f in fields(Settings)}
@@ -93,7 +106,7 @@ def _coerce(name: str, value: Any) -> Any:
     expected = {"server_url": str, "model": str, "think_model": str, "vision_model": str,
                 "embed_model": str, "data_dir": str,
                 "num_ctx": int, "temperature": (int, float), "allow_home_network": bool,
-                "delete_keeps_knowledge": bool}[name]
+                "delete_keeps_knowledge": bool, "voice_model": str, "whisper_command": str}[name]
     if isinstance(value, bool) and expected is not bool:
         raise ConfigError(f"{name} has the wrong type: {value!r}")
     if not isinstance(value, expected):

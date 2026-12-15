@@ -22,7 +22,10 @@ from beyondme.ingest import IngestResult, Ingestor
 from beyondme.llm import ChatModel, LLMError, OllamaClient
 from beyondme.memory import MemoryStore
 from beyondme.rag import cited_chats, cited_ids
+from beyondme import online
+from beyondme.online import WHISPER_MODELS
 from beyondme.search import search
+from beyondme.voice import Transcriber, VoiceUnavailable
 
 ClientFactory = Callable[[Settings], ChatModel]
 
@@ -127,6 +130,14 @@ def build_parser() -> argparse.ArgumentParser:
     serve.add_argument("--allow-http", action="store_true", help="allow --lan without HTTPS (not recommended)")
     serve.add_argument("--new-token", action="store_true", help="make a new pairing code (unpairs all devices)")
 
+    voice = sub.add_parser("voice", help="voice input: set up speech recognition, or turn a recording into text")
+    voice_sub = voice.add_subparsers(dest="action")
+    setup = voice_sub.add_parser("setup", help="download the speech model (the only step that uses the internet)")
+    setup.add_argument("--model", choices=sorted(WHISPER_MODELS), help="speech model (default: from config)")
+    setup.add_argument("--yes", action="store_true", help="do not ask before downloading")
+    voice_sub.add_parser("transcribe", help="print the text of a recording (WAV, M4A, MP3, ...)"
+                         ).add_argument("file", type=Path)
+
     sub.add_parser("models", help="list the installed models")
     sub.add_parser("doctor", help="check that everything is set up")
     return parser
@@ -159,6 +170,8 @@ def _run(command: str, args: argparse.Namespace, settings: Settings, client_fact
         return list_models(settings, client_factory, console)
     if command == "serve":
         return serve_command(args, settings, client_factory, console)
+    if command == "voice":
+        return voice_command(args, settings, console, input_fn)
     if command in ("ingest", "docs", "search"):
         with DocumentStore(settings.db_path) as documents:
             if command == "docs":
@@ -603,6 +616,62 @@ def list_models(settings: Settings, client_factory: ClientFactory, console: Cons
     return 0
 
 
+def voice_command(args: argparse.Namespace, settings: Settings, console: Console,
+                  input_fn: Callable[[str], str]) -> int:
+    transcriber = Transcriber(settings)
+    if args.action == "setup":
+        if transcriber.command is None:
+            console.write(f"{settings.whisper_command} not found. Install whisper.cpp first: brew install whisper-cpp")
+            return 1
+        name = args.model or Path(settings.voice_model).name
+        item = WHISPER_MODELS.get(name)
+        target = settings.models_dir / name if args.model else settings.voice_model_path
+        if target.exists():
+            console.write(f"Speech model already installed: {target}")
+            return 0
+        if item is None:
+            console.write(f"Unknown speech model {name!r}; known: {', '.join(sorted(WHISPER_MODELS))}")
+            return 1
+        console.write(f"This downloads {item.name} ({item.size / 1e6:.0f} MB) from {item.url}\n"
+                      "Only this public file is fetched; nothing about you is sent. It is checked with SHA-256.")
+        if not args.yes and input_fn("Download now? [y/N] ").strip().lower() not in ("y", "yes", "j", "ja"):
+            console.write("Cancelled.")
+            return 1
+        shown = [-1]
+
+        def progress(done: int, total: int) -> None:
+            percent = done * 100 // total
+            if percent >= shown[0] + 10:
+                shown[0] = percent
+                console.write(f"  {percent}%")
+
+        try:
+            online.download(item, target, progress)
+        except online.DownloadError as exc:
+            console.write(f"Error: {exc}")
+            return 1
+        if args.model and args.model != Path(settings.voice_model).name:
+            console.write(f'Saved {target}. To use it, add to config.toml: voice_model = "{name}"')
+        else:
+            console.write(f"Saved {target}. Voice input is ready.")
+        return 0
+    if args.action == "transcribe":
+        if not args.file.exists():
+            console.write(f"No such file: {args.file}")
+            return 1
+        try:
+            result = transcriber.transcribe(args.file)
+        except VoiceUnavailable as exc:
+            console.write(f"Error: {exc}")
+            return 1
+        console.dim(f"({result.language or 'unknown language'})")
+        console.write(result.text)
+        return 0
+    problem = transcriber.problem()
+    console.write(f"Voice input: {'ready' if problem is None else problem}")
+    return 0 if problem is None else 1
+
+
 def doctor(settings: Settings, client_factory: ClientFactory, console: Console) -> int:
     problems = 0
 
@@ -626,6 +695,10 @@ def doctor(settings: Settings, client_factory: ClientFactory, console: Console) 
                f"search model {settings.embed_model} installed", f"ollama pull {settings.embed_model}")
     except LLMError as exc:
         report(False, "model server answers", str(exc))
+
+    voice_problem = Transcriber(settings).problem()
+    console.write(f"[{'ok' if voice_problem is None else 'info'}] voice input "
+                  + ("ready" if voice_problem is None else f"not set up: {voice_problem}"))
 
     data_dir = settings.data_dir
     if data_dir.exists():
