@@ -45,8 +45,12 @@ def tool_summary(name: str, result: object) -> str:
         if name == "forget":
             return f"forgot memory {result.get('memory_id')}"
         if name == "spending":
-            totals = ", ".join(f"{v} {k}" for k, v in (result.get("totals") or {}).items())
-            return f"spending: {result.get('count')} receipts, {totals or 'nothing'}"
+            duplicates = len(result.get("possible_duplicates") or [])
+            sums = result.get("totals_without_duplicates") if duplicates else result.get("totals")
+            totals = ", ".join(f"{v} {k}" for k, v in (sums or {}).items())
+            line = f"spending: {result.get('count', 0) - duplicates} receipts, {totals or 'nothing'}"
+            return line + (f" ({duplicates} possible duplicate left out)" if duplicates == 1 else
+                           f" ({duplicates} possible duplicates left out)" if duplicates else "")
         if name == "deadlines":
             return f"deadlines: {len(result.get('items', []))} found"
         if name == "decision_matrix":

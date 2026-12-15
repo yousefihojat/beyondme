@@ -19,6 +19,16 @@ async function api(path, options = {}) {
 
 const jsonBody = (data) => ({ method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
 
+// 245000 stays 245000, 11.4 becomes 11.40.
+const money = (value) => (Number.isInteger(value) ? String(value) : Number(value).toFixed(2));
+
+// Grow the message box with its text; the border is added so no scrollbar appears.
+function fitInput() {
+  const box = $("input");
+  box.style.height = "auto";
+  box.style.height = box.scrollHeight + box.offsetHeight - box.clientHeight + "px";
+}
+
 // ---- safe rendering ----------------------------------------------------------------
 
 function escapeHtml(text) {
@@ -177,7 +187,7 @@ function newChat() {
 async function loadDocuments() {
   const list = $("doc-list"); list.replaceChildren();
   for (const doc of await api("/api/documents")) {
-    const extra = [doc.date, doc.total != null ? `${doc.total} ${doc.currency || ""}` : "", doc.expiry ? `until ${doc.expiry}` : ""]
+    const extra = [doc.date, doc.total != null ? `${money(doc.total)} ${doc.currency || ""}` : "", doc.expiry ? `until ${doc.expiry}` : ""]
       .filter(Boolean).join(" · ");
     list.append(listItem(`[${doc.type}] ${doc.title}${extra ? " · " + extra : ""}`, () => showDocument(doc.id), [
       ["delete", async () => { if (confirm(`Delete "${doc.title}" and its stored copy?`)) { await api(`/api/documents/${doc.id}`, { method: "DELETE" }); loadDocuments(); } }],
@@ -188,7 +198,7 @@ async function loadDocuments() {
 async function showDocument(id) {
   const doc = await api(`/api/documents/${id}`);
   $("doc-title").textContent = `#${doc.id} ${doc.title}`;
-  $("doc-meta").textContent = [doc.type, doc.date, doc.issuer, doc.holder, doc.total != null ? `${doc.total} ${doc.currency || ""}` : "",
+  $("doc-meta").textContent = [doc.type, doc.date, doc.issuer, doc.holder, doc.total != null ? `${money(doc.total)} ${doc.currency || ""}` : "",
     doc.expiry ? `until ${doc.expiry}` : ""].filter(Boolean).join(" · ");
   $("doc-open").href = `/api/documents/${id}/file`;
   $("doc-text").textContent = doc.text;
@@ -251,11 +261,11 @@ document.addEventListener("DOMContentLoaded", () => {
     e.preventDefault();
     try { await pair($("pair-token").value.trim()); start(); } catch (error) { showPairing(error.message); }
   });
-  $("composer").addEventListener("submit", (e) => { e.preventDefault(); const t = $("input").value; $("input").value = ""; send(t); });
+  $("composer").addEventListener("submit", (e) => { e.preventDefault(); const t = $("input").value; $("input").value = ""; fitInput(); send(t); });
   $("input").addEventListener("keydown", (e) => {
     if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); $("composer").requestSubmit(); }
   });
-  $("input").addEventListener("input", () => { $("input").style.height = "auto"; $("input").style.height = $("input").scrollHeight + "px"; });
+  $("input").addEventListener("input", fitInput);
   $("new-chat").addEventListener("click", newChat);
   $("menu").addEventListener("click", () => $("drawer").classList.toggle("open"));
   $("upload").addEventListener("change", (e) => upload([...e.target.files]));

@@ -221,8 +221,11 @@ def basic_tools(today: Callable[[], dt.date] = dt.date.today) -> ToolBox:
 
 
 def _money(value: Decimal) -> str:
+    """245000 stays 245000, 22.8 becomes 22.80; more than two decimals are kept."""
+    if value == value.to_integral_value():
+        return format(value.quantize(Decimal(1)), "f")
     value = value.normalize()
-    return format(value.quantize(Decimal(1)) if value == value.to_integral_value() else value, "f")
+    return format(value.quantize(Decimal("0.01")) if value.as_tuple().exponent >= -2 else value, "f")
 
 
 def spending(documents: Any, start: str, end: str, shop: str | None = None, *, today: dt.date) -> dict[str, Any]:
