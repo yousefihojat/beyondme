@@ -42,7 +42,9 @@ build/
 # Node
 node_modules/
 
-# macOS / Xcode
+# macOS / Xcode / Swift
 .DS_Store
 DerivedData/
 xcuserdata/
+.build/
+.swiftpm/

@@ -9,7 +9,7 @@ subscription, no data leaving the machine. It speaks German, English and
 Persian, and it is being built to learn from your own documents (receipts, ID
 cards, contracts) through local search instead of retraining.
 
-> Status: Phase 6 of 8 - CLI and web app (Mac and phone), answers from your documents, exact tools, memory and a super session; tested on Linux and macOS in CI. See [docs/PLAN.md](docs/PLAN.md).
+> Status: Phase 7 of 8 - CLI, web app (Mac and phone) and a native menu-bar app; answers from your documents, exact tools, memory and a super session; tested on Linux and macOS in CI. See [docs/PLAN.md](docs/PLAN.md).
 
 <p align="center">
   <img src="docs/screenshots/demo.gif" alt="Demo: a German spending question answered with the spending tool (a duplicate receipt left out), a Persian question about the car insurance answered with an exact date conversion and day count, then the list of stored documents" width="90%">
@@ -171,6 +171,35 @@ Security: every request needs the pairing code (kept in a protected cookie),
 unknown host names are refused, the page loads nothing from the internet, and
 model output is escaped. Details: [ADR 0004](docs/adr/0004-web-app-security.md).
 
+## Menu-bar app (macOS)
+
+<p>
+  <img src="docs/screenshots/menubar-de.png" alt="Menu-bar app: a German question about a tax office letter, answered with the deadline and the cited letter" width="45%">
+  <img src="docs/screenshots/menubar-fa.png" alt="Menu-bar app: a Persian question about the car insurance, shown right to left, with the date conversion and day count" width="45%">
+</p>
+
+A native SwiftUI app for quick questions: click the brain icon in the menu bar or
+press **Option-Space** anywhere. When the menu bar is too full and macOS hides the
+icon behind the camera notch, the same chat opens as a small floating window at the
+top of the screen.
+
+```bash
+scripts/build_mac_app.sh --install   # builds BeyondMe.app into ~/Applications
+open ~/Applications/BeyondMe.app
+```
+
+- It talks to `beyondme serve` on 127.0.0.1 with the pairing token from the data
+  folder, and starts the server itself when it is not running (and stops it again
+  on quit). Addresses other than this computer are refused.
+- Drop receipts, letters or photos onto the window to add them; click a source to
+  open the original; "Open web app" pairs the browser in one click.
+- Persian answers are shown right to left; links in answers are removed.
+- `BeyondMe.app/Contents/MacOS/BeyondMe --check "question"` tests the connection
+  without a window. Settings: server address, data folder, the `beyondme`
+  command, the shortcut and "Open at login".
+
+Details: [ADR 0005](docs/adr/0005-menu-bar-app.md).
+
 ## Privacy by design
 
 - Conversations are stored in SQLite in `~/BeyondMeData`, outside the code
@@ -215,6 +244,7 @@ Larger models (Qwen4 35B, Qwen3-Coder-Next 80B) on a 64 GB Intel laptop scored
 ```bash
 uv run --group dev pytest           # 172 tests, no model server needed (CI: Linux and macOS)
 uv run python -m evals.rag_eval     # answers from the demo documents (needs Ollama)
+xcrun swift test --package-path macos   # 25 tests for the menu-bar app (CI: macOS)
 ```
 
 ## Roadmap
@@ -225,5 +255,6 @@ uv run python -m evals.rag_eval     # answers from the demo documents (needs Oll
 4. ~~Questions over your documents, with sources~~ - done
 5. ~~Tools (calculator, dates, spending, deadlines, decisions), memory, super session~~ - done
 6. ~~Web app and phone access on the home network~~ - done
-7. Evaluation suite in CI, demo
-8. macOS menu-bar app
+7. ~~Evaluation suite in CI, no-network test, demo~~ - done
+8. ~~macOS menu-bar app~~ - done
+9. Optional: personalisation with LoRA (MLX), voice input (whisper.cpp)

@@ -204,6 +204,15 @@ Done 2026-12-13.
 5. README with CI badge, screenshots and a demo GIF recorded from the real app with the demo documents.
 6. 172 tests.
 
+## 9h. Phase 7 tasks (done 2026-12-15)
+
+1. Swift package in `macos/`: `BeyondMeKit` (server access with streaming, token and config lookup, text helpers) and the `BeyondMeBar` app (AppKit status item, SwiftUI chat). ADR 0005.
+2. The app uses the existing local API with the token as a Bearer header; only loopback addresses are accepted; it starts `beyondme serve` when needed and stops it on quit or signal.
+3. Option-Space shortcut (Carbon hot key, no accessibility permission); a floating panel when the menu-bar icon is hidden behind the notch.
+4. Drop files to add documents, open cited originals, open the paired web app; Persian right to left with citations kept in reading order; links removed from answers.
+5. `--check` mode for a connection test without a window; `scripts/build_mac_app.sh` builds and signs `BeyondMe.app` (icon drawn by `scripts/make_app_icon.swift`).
+6. 25 Swift tests (CI job on macOS); the no-network source scan now includes the Swift code. Real runs against Ollama with the demo documents in German and Persian.
+
 ## 10. Open questions
 
 - Does SQLCipher work together with the sqlite-vec extension in Python? (open)
