@@ -53,7 +53,9 @@ the user having to read model cards or guess memory needs.
 On the M2 Pro the advisor ranks the installed Gemma 4 26B first for chat and
 flags Gemma 4 31B as "slow for chat" (about 10 tokens/s); the upgrade check
 suggests Gemma 4 26B also as the thinking model instead of Qwen3.8 27B. A real
-audition of the current model against Qwen3.8 27B is recorded in the README.
+audition (about 25 minutes, nothing downloaded) confirmed the Phase 0 result:
+Gemma 4 26B 34/36 + 22/22 at 38 tokens/s (score 98), Qwen3.8 27B 30/36 + 18/22
+at 14 tokens/s (score 82); recommendation: keep Gemma.
 14 new tests (machine detection, fit verdicts, speed estimate, catalogue
 validation and update, config writing and rollback, the audition flow with
 stand-ins, the web API).

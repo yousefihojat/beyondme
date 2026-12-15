@@ -191,6 +191,16 @@ expected speed - measured on your chip when known. The same works in the web
 app's **Models** tab and from the menu-bar app (Models...). Details:
 [ADR 0007](docs/adr/0007-model-manager.md).
 
+A real audition on the M2 Pro (`beyondme models try qwen3.8:27b-mlx`, about 25 minutes):
+
+| Model | Benchmark | Documents | Speed | Score |
+|---|---|---|---|---|
+| gemma4:26b-mlx (current) | 34/36 | 22/22 | 38 tok/s | 98 |
+| qwen3.8:27b-mlx | 30/36 | 18/22 | 14 tok/s | 82 |
+
+Recommendation: keep Gemma. Qwen3.8 also cited documents for things that are not
+in them (the dentist and electricity questions).
+
 ## Voice input
 
 Ask by speaking, in German, English or Persian - recognised on this computer
