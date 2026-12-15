@@ -25,6 +25,11 @@ build-backend = "hatchling.build"
 [tool.hatch.build.targets.wheel]
 packages = ["src/beyondme"]
 
+[tool.uv]
+# uv's own Python builds can load SQLite extensions (sqlite-vec); some system and
+# python.org builds cannot (found by CI on macOS).
+python-preference = "only-managed"
+
 [dependency-groups]
 dev = ["pytest>=8"]
 

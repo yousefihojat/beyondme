@@ -16,7 +16,7 @@ from beyondme import __version__
 from beyondme.assistant import make_session, tool_summary
 from beyondme.chat import ChatSession, index_past_turns
 from beyondme.config import ConfigError, Settings, load_settings
-from beyondme.documents import Document, DocumentStore
+from beyondme.documents import Document, DocumentStore, SearchIndexUnavailable
 from beyondme.history import HistoryStore
 from beyondme.ingest import IngestResult, Ingestor
 from beyondme.llm import ChatModel, LLMError, OllamaClient
@@ -144,6 +144,15 @@ def main(argv: list[str] | None = None, *, client_factory: ClientFactory = _defa
         return 2
 
     command = args.command or "chat"
+    try:
+        return _run(command, args, settings, client_factory, console, input_fn)
+    except SearchIndexUnavailable as exc:
+        console.write(f"Error: {exc}")
+        return 2
+
+
+def _run(command: str, args: argparse.Namespace, settings: Settings, client_factory: ClientFactory,
+         console: Console, input_fn: Callable[[str], str]) -> int:
     if command == "doctor":
         return doctor(settings, client_factory, console)
     if command == "models":

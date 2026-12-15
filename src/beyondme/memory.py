@@ -19,8 +19,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
-import sqlite_vec
-
+from beyondme.documents import load_sqlite_vec
 from beyondme.text import fts_query, normalize_digits
 
 SCHEMA = """
@@ -84,9 +83,7 @@ class MemoryStore:
         os.chmod(db_path.parent, 0o700)
         self._db = sqlite3.connect(db_path, check_same_thread=False)
         self._db.row_factory = sqlite3.Row
-        self._db.enable_load_extension(True)
-        sqlite_vec.load(self._db)
-        self._db.enable_load_extension(False)
+        load_sqlite_vec(self._db)
         self._db.executescript(SCHEMA)
         self._db.commit()
         os.chmod(db_path, 0o600)

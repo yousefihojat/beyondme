@@ -2,12 +2,23 @@
 
 # BeyondMe
 
+[![tests](https://github.com/yousefihojat/beyondme/actions/workflows/tests.yml/badge.svg)](https://github.com/yousefihojat/beyondme/actions/workflows/tests.yml)
+
 A personal AI assistant that runs **entirely on your own Mac**: no cloud, no
 subscription, no data leaving the machine. It speaks German, English and
 Persian, and it is being built to learn from your own documents (receipts, ID
 cards, contracts) through local search instead of retraining.
 
-> Status: Phase 5 of 8 - CLI and web app (Mac and phone), answers from your documents, exact tools, memory and a super session. See [docs/PLAN.md](docs/PLAN.md).
+> Status: Phase 6 of 8 - CLI and web app (Mac and phone), answers from your documents, exact tools, memory and a super session; tested on Linux and macOS in CI. See [docs/PLAN.md](docs/PLAN.md).
+
+<p align="center">
+  <img src="docs/screenshots/demo.gif" alt="Demo: a German spending question answered with the spending tool (a duplicate receipt left out), a Persian question about the car insurance answered with an exact date conversion and day count, then the list of stored documents" width="90%">
+</p>
+
+<p>
+  <img src="docs/screenshots/web-spending.png" alt="Web app: spending in November across three currencies with a duplicate receipt left out, and a Persian question answered with the Jalali date and an exact day count" width="68%">
+  <img src="docs/screenshots/phone-persian.png" alt="Phone: a Persian question answered from a Persian insurance policy, with an exact day count and the source" width="28%">
+</p>
 
 ## Why
 
@@ -15,6 +26,9 @@ cards, contracts) through local search instead of retraining.
 - **Independent:** works offline; no account, no subscription.
 - **Measured:** every model choice is backed by a benchmark run on the target
   machine ([docs/adr/0001-models.md](docs/adr/0001-models.md)).
+- **Proven offline:** a test runs the whole app (reading documents, search, chat,
+  memory, web API) while checking every network connection; anything leaving
+  this computer fails the build.
 
 ## Quick start
 
@@ -199,7 +213,7 @@ Larger models (Qwen4 35B, Qwen3-Coder-Next 80B) on a 64 GB Intel laptop scored
 ## Development
 
 ```bash
-uv run --group dev pytest           # unit tests, no model server needed
+uv run --group dev pytest           # 172 tests, no model server needed (CI: Linux and macOS)
 uv run python -m evals.rag_eval     # answers from the demo documents (needs Ollama)
 ```
 

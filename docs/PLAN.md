@@ -195,6 +195,15 @@ Done 2026-12-13.
 4. Security: local by default, LAN only with HTTPS, pairing token cookie, host allow-list, CSP, escaped output. ADR 0004.
 5. 168 tests; real run against Ollama through the HTTP API.
 
+## 9g. Phase 6 tasks (done 2026-12-15)
+
+1. GitHub Actions: tests on Linux and macOS with Python 3.12 and 3.13; uv only uses its own Python builds, because some Pythons cannot load SQLite extensions (a clear message explains this instead of a crash).
+2. Network test: the whole app (CLI, ingest, search, chat, super session, web API) runs against a stand-in model server on 127.0.0.1 while every connection and DNS lookup is checked; the source code contains no outside addresses.
+3. Web fixes found by hand: stale cached scripts, sources missing in old chats, drawer shadow on phones, a scrollbar in the message box.
+4. The spending tool line counted a duplicate receipt twice; it now shows the totals without duplicates. Amounts are shown with two decimals.
+5. README with CI badge, screenshots and a demo GIF recorded from the real app with the demo documents.
+6. 172 tests.
+
 ## 10. Open questions
 
 - Does SQLCipher work together with the sqlite-vec extension in Python? (open)

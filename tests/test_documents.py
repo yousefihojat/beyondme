@@ -195,3 +195,13 @@ def test_hybrid_search_finds_the_right_document(settings, store):
     assert len(hits) == 1 and hits[0].doc_type == "receipt"
     assert len({h.document_id for h in search(store, fake, settings, "der die das", k=10)}) <= 3
     assert search(store, fake, settings, "   ") == []
+
+
+def test_python_without_sqlite_extensions_gets_a_clear_message():
+    from beyondme.documents import SearchIndexUnavailable, load_sqlite_vec
+
+    class NoExtensions:  # what python.org builds for macOS look like
+        pass
+
+    with pytest.raises(SearchIndexUnavailable, match="uv python install"):
+        load_sqlite_vec(NoExtensions())

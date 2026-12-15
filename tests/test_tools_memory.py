@@ -3,6 +3,7 @@ import json
 
 import pytest
 
+from beyondme.assistant import tool_summary
 from beyondme.chat import MAX_TOOL_ROUNDS, ChatSession, index_past_turns
 from beyondme.config import Settings
 from beyondme.dates import gregorian_to_jalali, jalali_to_gregorian
@@ -96,11 +97,14 @@ def test_spending_and_deadlines(settings):
 
         result = box.run("spending", {"start": "2026-11-01", "end": "2026-11-30"}).result
         assert result["count"] == 3
-        assert result["totals"] == {"EUR": "22.8", "USD": "23.47"}
-        assert result["totals_without_duplicates"] == {"EUR": "11.4", "USD": "23.47"}
+        assert result["totals"] == {"EUR": "22.80", "USD": "23.47"}
+        assert result["totals_without_duplicates"] == {"EUR": "11.40", "USD": "23.47"}
         assert result["possible_duplicates"] == [{"document_id": a + 1, "same_as": a}]
+        assert tool_summary("spending", result) == (
+            "spending: 2 receipts, 23.47 USD, 11.40 EUR (1 possible duplicate left out)")
         bakery = box.run("spending", {"start": "2026-10-01", "end": "today", "shop": "Bäckerei"}).result
         assert bakery["count"] == 3 and "USD" not in bakery["totals"]
+        assert box.run("spending", {"start": "2026-10-30", "end": "2026-10-31"}).result["totals"] == {"EUR": "5"}
 
         [deadline] = box.run("deadlines", {}).result["items"]
         assert deadline["title"] == "Personalausweis" and deadline["days_left"] == 78
