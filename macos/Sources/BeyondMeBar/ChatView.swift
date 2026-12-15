@@ -116,6 +116,19 @@ struct ChatView: View {
 
     private var composer: some View {
         HStack(alignment: .bottom, spacing: 8) {
+            if model.voiceAvailable {
+                Button(action: model.toggleRecording) {
+                    Image(systemName: model.recording ? "stop.circle.fill" : "mic.circle")
+                        .font(.title2)
+                        .foregroundStyle(model.recording ? Color.red : Color.secondary)
+                        .symbolEffect(.pulse, isActive: model.recording)
+                }
+                .buttonStyle(.plain)
+                .disabled(model.transcribing)
+                .overlay { if model.transcribing { ProgressView().controlSize(.small) } }
+                .help(model.recording ? "Stop and turn into text" : "Speak your question (recognised on this Mac)")
+                .keyboardShortcut("d", modifiers: [.command])
+            }
             TextField("Ask BeyondMe", text: $model.input, axis: .vertical)
                 .textFieldStyle(.plain)
                 .lineLimit(1...6)

@@ -43,6 +43,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
     <key>LSMinimumSystemVersion</key><string>14.0</string>
     <key>LSUIElement</key><true/>
     <key>NSHighResolutionCapable</key><true/>
+    <key>NSMicrophoneUsageDescription</key><string>BeyondMe turns your spoken questions into text on this Mac. Nothing is sent to the internet.</string>
     <key>NSAppTransportSecurity</key>
     <dict><key>NSAllowsLocalNetworking</key><true/></dict>
     <key>BeyondMeExecutable</key><string>$ROOT/.venv/bin/beyondme</string>

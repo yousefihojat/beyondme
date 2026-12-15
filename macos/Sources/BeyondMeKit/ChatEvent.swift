@@ -68,6 +68,14 @@ public struct ServerStatus: Codable, Equatable, Sendable {
     public let documents: Int
     public let memories: Int
     public let conversations: Int
+    /// True when the server can turn speech into text (nil from servers before voice input).
+    public var voice: Bool? = nil
+}
+
+/// Recognised speech, from POST /api/transcribe.
+public struct Transcript: Codable, Equatable, Sendable {
+    public let text: String
+    public let language: String?
 }
 
 /// The result for one uploaded file, from POST /api/documents.

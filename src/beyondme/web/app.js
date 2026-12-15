@@ -228,6 +228,91 @@ async function loadMemories() {
 async function loadStatus() {
   const s = await api("/api/status");
   $("status").textContent = `${s.documents} documents · ${s.memories} memories`;
+  // The microphone needs a secure page (localhost or HTTPS) and a speech model on the server.
+  $("mic").hidden = !(s.voice && window.isSecureContext && navigator.mediaDevices?.getUserMedia);
+}
+
+// ---- voice input: record here, recognise on the local server -------------------------------
+
+const voice = { recording: false, chunks: [], stream: null, context: null, timer: null };
+const MAX_RECORDING_MS = 120_000;
+
+async function startRecording() {
+  voice.stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true,
+                                                                      noiseSuppression: true } });
+  voice.context = new AudioContext();
+  await voice.context.audioWorklet.addModule("/static/recorder-worklet.js");
+  const source = voice.context.createMediaStreamSource(voice.stream);
+  const node = new AudioWorkletNode(voice.context, "beyondme-recorder");
+  const silent = voice.context.createGain();
+  silent.gain.value = 0;  // keeps the graph running without playing the microphone back
+  voice.chunks = [];
+  node.port.onmessage = (event) => voice.chunks.push(event.data);
+  source.connect(node).connect(silent).connect(voice.context.destination);
+  voice.recording = true;
+  $("mic").classList.add("recording");
+  $("mic").title = "Stop and turn into text";
+  voice.timer = setTimeout(stopRecording, MAX_RECORDING_MS);
+}
+
+async function stopRecording() {
+  clearTimeout(voice.timer);
+  voice.recording = false;
+  $("mic").classList.remove("recording");
+  $("mic").classList.add("working");
+  $("mic").title = "Recognising...";
+  voice.stream.getTracks().forEach((track) => track.stop());
+  const rate = voice.context.sampleRate;
+  await voice.context.close();
+  try {
+    const wav = encodeWav(downsample(voice.chunks, rate, 16000), 16000);
+    const form = new FormData();
+    form.append("audio", wav, "recording.wav");
+    const result = await api("/api/transcribe", { method: "POST", body: form });
+    if (result.text) {
+      const box = $("input");
+      box.value = (box.value ? box.value + " " : "") + result.text;
+      fitInput();
+      box.focus();
+    }
+  } catch (error) {
+    alert(`Voice input: ${error.message}`);
+  } finally {
+    $("mic").classList.remove("working");
+    $("mic").title = "Speak your question (recognised on this computer)";
+  }
+}
+
+function downsample(chunks, from, to) {
+  const length = chunks.reduce((sum, c) => sum + c.length, 0);
+  const input = new Float32Array(length);
+  let offset = 0;
+  for (const chunk of chunks) { input.set(chunk, offset); offset += chunk.length; }
+  if (from === to) return input;
+  const ratio = from / to;
+  const output = new Float32Array(Math.floor(length / ratio));
+  for (let i = 0; i < output.length; i++) {  // average the samples that fall into each output sample
+    const start = Math.floor(i * ratio), end = Math.min(length, Math.floor((i + 1) * ratio));
+    let sum = 0;
+    for (let j = start; j < end; j++) sum += input[j];
+    output[i] = end > start ? sum / (end - start) : 0;
+  }
+  return output;
+}
+
+function encodeWav(samples, rate) {
+  const buffer = new ArrayBuffer(44 + samples.length * 2);
+  const view = new DataView(buffer);
+  const text = (at, value) => { for (let i = 0; i < value.length; i++) view.setUint8(at + i, value.charCodeAt(i)); };
+  text(0, "RIFF"); view.setUint32(4, 36 + samples.length * 2, true); text(8, "WAVE");
+  text(12, "fmt "); view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+  view.setUint32(24, rate, true); view.setUint32(28, rate * 2, true); view.setUint16(32, 2, true);
+  view.setUint16(34, 16, true); text(36, "data"); view.setUint32(40, samples.length * 2, true);
+  for (let i = 0; i < samples.length; i++) {
+    const s = Math.max(-1, Math.min(1, samples[i]));
+    view.setInt16(44 + i * 2, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+  }
+  return new Blob([buffer], { type: "audio/wav" });
 }
 
 // ---- drawer, tabs, pairing ----------------------------------------------------------------
@@ -270,6 +355,14 @@ document.addEventListener("DOMContentLoaded", () => {
   $("menu").addEventListener("click", () => $("drawer").classList.toggle("open"));
   $("upload").addEventListener("change", (e) => upload([...e.target.files]));
   $("attach").addEventListener("change", (e) => upload([...e.target.files]));
+  $("mic").addEventListener("click", () => {
+    if ($("mic").classList.contains("working")) return;
+    (voice.recording ? stopRecording() : startRecording()).catch((error) => {
+      voice.recording = false;
+      $("mic").classList.remove("recording", "working");
+      alert(`Microphone: ${error.message}`);
+    });
+  });
   $("memory-form").addEventListener("submit", async (e) => {
     e.preventDefault();
     await api("/api/memories", jsonBody({ text: $("memory-text").value }));

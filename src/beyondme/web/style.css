@@ -64,6 +64,10 @@ input, textarea { border: 1px solid var(--line); background: var(--panel); borde
             padding-bottom: max(10px, env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: var(--panel); }
 .composer textarea { flex: 1; resize: none; max-height: 40vh; }
 .attach { cursor: pointer; }
+.mic { cursor: pointer; border-radius: 999px; }
+.mic.recording { background: #dc2626; color: #fff; animation: pulse 1.2s infinite; }
+.mic.working { opacity: .5; cursor: progress; }
+@keyframes pulse { 50% { box-shadow: 0 0 0 6px rgba(220, 38, 38, .25); } }
 
 dialog { max-width: min(680px, 94vw); width: 100%; border: 1px solid var(--line); border-radius: var(--radius);
          background: var(--panel); color: var(--text); padding: 18px; }

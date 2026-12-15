@@ -151,7 +151,21 @@ def test_source_code_contains_no_outside_addresses():
                *(ROOT / "macos" / "Sources").rglob("*.swift")]
     assert any(p.suffix == ".swift" for p in sources), "the menu-bar app sources were not found"
     for path in sources:
+        if path == ROOT / "src" / "beyondme" / "online.py":
+            continue  # the one module for explicit downloads; see the next test
         for match in re.finditer(r"https?://[^\s\"'`)>]+", path.read_text(encoding="utf-8")):
             if not allowed.match(match[0]):
                 offenders.append(f"{path.relative_to(ROOT)}: {match[0]}")
     assert offenders == []
+
+
+def test_internet_access_is_kept_in_one_module():
+    """online.py may download public files, but only explicit commands may use it."""
+    users = sorted(path.relative_to(ROOT).as_posix() for path in (ROOT / "src").rglob("*.py")
+                   if re.search(r"\bonline\b", path.read_text(encoding="utf-8"))
+                   and path.name != "online.py")
+    assert users == ["src/beyondme/cli.py"]
+    cli = (ROOT / "src" / "beyondme" / "cli.py").read_text(encoding="utf-8")
+    assert cli.count("online.download(") == 1  # only in `beyondme voice setup`, after asking
+    online_source = (ROOT / "src" / "beyondme" / "online.py").read_text(encoding="utf-8")
+    assert "http://" not in online_source.replace('"http://"', "")  # downloads use HTTPS only

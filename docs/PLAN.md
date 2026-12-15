@@ -137,7 +137,85 @@ beyondme/
 | 5 | FastAPI + web UI (PWA), LAN mode for phone | Usable every day |
 | 6 | Eval suite in CI, no-network test, docs, demo video | What reviewers look at |
 | 7 | SwiftUI menu-bar app | Native macOS skills |
-| 8 (optional) | LoRA personalisation with MLX, voice (whisper.cpp) | Extras |
+| 8a | Voice input (whisper.cpp) in the web app, phone and menu-bar app | Multimodal, offline |
+| 9 | **Model manager**: suggest models for this machine, test them, switch and upgrade (see section 8b) | Product thinking, MLOps on a laptop |
+| 8b | LoRA personalisation experiment on a small model, measured against the base | ML engineering, honest measurement |
+
+Order: 8a, then 9, then 8b. A LoRA adapter belongs to one base model, so it makes
+sense only after the model manager has picked that base, and the manager can then
+retrain the adapter after every upgrade.
+
+## 8b. Model manager (Phase 9) - design
+
+The owner's idea (2026-12-15): public models improve every few months. BeyondMe
+should suggest models that fit this computer, explain them, test the chosen ones
+the way Phase 0 did, download and use the winner, and later offer upgrades.
+
+**1. Know the machine.** Chip, memory, the GPU memory limit macOS allows
+(`iogpu.wired_limit_mb`), free disk, and measured speed of the current model.
+From that: the largest model that fits with room for the context, the documents
+index and the speech model.
+
+**2. A catalogue, not a guess.** `models.json` in the repository: per model the
+Ollama name, family, total and active parameters, download size, memory needed at
+8k and 32k context, roles (chat, thinking, reading images, embeddings, small and
+fast), tool calling, languages with notes on Persian and German, licence and
+release date. A copy ships with BeyondMe, so suggestions work offline;
+`beyondme models catalog --update` fetches the newest copy from the project's
+public repository and the current sizes from the Ollama registry (explicit,
+through `online.py`, nothing personal is sent).
+
+**3. Suggest with reasons.** `beyondme models suggest` (and a "Models" page in
+the web app and the menu-bar app) lists what fits, per role, in the user's
+language: "fits with 6 GB to spare, about 35 words per second expected, strong in
+Persian, can use tools, 17 GB download". Models that do not fit are listed
+separately with what they would need ("needs 48 GB memory").
+
+**4. Audition before switching.** The user picks one to three candidates.
+BeyondMe checks free disk, downloads one at a time, and runs:
+- the Phase 0 benchmark (36 questions: facts, maths, German, Persian, JSON, code),
+- the document evaluation (22 questions over the demo documents, tools included),
+- speed and memory under the real settings,
+- optionally a **personal exam**: questions from the user's own history whose
+  answers the user marked as good. It runs only on this computer; nothing leaves it.
+The result is a table with the current model as the baseline and a
+recommendation. Losers are deleted again unless the user keeps them.
+
+**5. Switch safely.** One command or click writes the new model into
+config.toml. The old model stays installed until the user confirms (one-step
+rollback). Changing the embedding model means re-indexing every document: the
+manager says how long it will take, builds the new index next to the old one, and
+switches only when it is complete.
+
+**6. Upgrades.** On request, or monthly if the user wants, BeyondMe compares the
+catalogue with the installed models and the machine, and tells the user when a
+newer model fits and is expected to be better ("Gemma 5 27B: better Persian,
+reads images; 2 GB more"). It never downloads without a yes. Every audition is
+kept in `benchmarks/results/`, so the user can see how the assistant improved
+over time.
+
+**7. Hardware advice.** For models that do not fit: what they would need, so the
+same data answers "is a bigger Mac worth it for me?".
+
+Roles covered: main chat model, thinking model, reading model (photos and
+scans), embedding model, speech model (whisper sizes), and later a small fast
+model for quick answers in the menu bar.
+
+## 8c. LoRA experiment (Phase 8b) - plan
+
+Checked on 2026-12-15:
+- Ollama 0.40 refuses LoRA adapters ("LoRA adapters are no longer supported",
+  removed in 0.34.1). An adapter must be fused into the base model and the result
+  imported as a new model.
+- Training the 26B main model with QLoRA needs about 18-21 GB of memory, which is
+  borderline on 32 GB, and LoRA is not recommended for this mixture-of-experts
+  model. A fused copy would also need more disk than is free.
+
+Plan: train a LoRA with mlx-lm on a small model (for example Gemma 4 E4B), on
+the user's own good answers (style, format, tool habits - never facts: facts stay
+in the documents and memory, where they can be deleted), fuse it, import it into
+Ollama, and measure base against base+LoRA with the benchmark and the document
+evaluation. The result, good or bad, goes into an ADR.
 
 ### Future side projects
 
@@ -212,6 +290,14 @@ Done 2026-12-13.
 4. Drop files to add documents, open cited originals, open the paired web app; Persian right to left with citations kept in reading order; links removed from answers.
 5. `--check` mode for a connection test without a window; `scripts/build_mac_app.sh` builds and signs `BeyondMe.app` (icon drawn by `scripts/make_app_icon.swift`).
 6. 25 Swift tests (CI job on macOS); the no-network source scan now includes the Swift code. Real runs against Ollama with the demo documents in German and Persian.
+
+## 9i. Phase 8a tasks (done 2026-12-15)
+
+1. `beyondme voice setup` downloads the speech model (whisper.cpp large-v3-turbo, 574 MB) after asking; size and SHA-256 checked. `beyondme voice transcribe FILE`; doctor shows the voice status.
+2. `POST /api/transcribe`; recordings in a private temporary folder, deleted right after; Persian heard as Arabic is retried as Persian.
+3. Web app: microphone button (AudioWorklet, WAV encoded in the page); menu-bar app: microphone button (Cmd-D) and `--check-voice FILE`.
+4. All internet access in `online.py`; the no-network test enforces it. ADR 0006.
+5. 184 Python tests, 27 Swift tests. Real runs: German and English test sentences word for word; a spoken question answered through the menu-bar app.
 
 ## 10. Open questions
 

@@ -140,6 +140,18 @@ public struct APIClient: Sendable {
         return results
     }
 
+    /// Turns a recording into text on the local server (whisper.cpp); the server deletes it right after.
+    public func transcribe(_ audio: URL) async throws -> Transcript {
+        let boundary = "BeyondMe-\(UUID().uuidString)"
+        var request = request("api/transcribe", method: "POST")
+        request.setValue("multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
+        request.httpBody = try Multipart.body(files: [audio], field: "audio", boundary: boundary)
+        request.timeoutInterval = 200
+        let data = try await send(request)
+        guard let transcript = try? JSONDecoder().decode(Transcript.self, from: data) else { throw APIError.badResponse }
+        return transcript
+    }
+
     /// Downloads the stored original of a document into a private temporary folder.
     public func downloadDocument(id: Int, into folder: URL) async throws -> URL {
         let response: URLResponse, data: Data
