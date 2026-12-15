@@ -185,10 +185,10 @@ def test_eval_questions_are_consistent():
     import json
     from pathlib import Path
 
-    from benchmarks.checks import check_answer
+    from beyondme.evaluation.checks import check_answer
 
     root = Path(__file__).resolve().parent.parent
-    data = json.loads((root / "evals" / "rag_questions.json").read_text(encoding="utf-8"))
+    data = json.loads((root / "src" / "beyondme" / "evaluation" / "rag_questions.json").read_text(encoding="utf-8"))
     demo_files = {p.name for p in (root / "demo_data").rglob("*") if p.is_file()}
     ids = [q["id"] for q in data["questions"]]
     assert len(ids) == len(set(ids))

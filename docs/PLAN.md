@@ -299,6 +299,15 @@ Done 2026-12-13.
 4. All internet access in `online.py`; the no-network test enforces it. ADR 0006.
 5. 184 Python tests, 27 Swift tests. Real runs: German and English test sentences word for word; a spoken question answered through the menu-bar app.
 
+## 9j. Phase 9 tasks - model manager (done 2026-12-15)
+
+1. Catalogue of 33 models with registry sizes, roles and measured or estimated quality; offline, updatable through `online.py`.
+2. Machine profile (memory, GPU limit, disk, memory speed) and fit rules with reasons and commands.
+3. Audition: benchmark + document evaluation per candidate, one download at a time, losers removed, results saved; evaluation code moved into `beyondme.evaluation` (old commands still work).
+4. `models use` / `rollback` with comment-preserving, validated config writes; the web server switches live.
+5. CLI commands, web "Models" tab, menu-bar "Models...". ADR 0007.
+6. 198 Python tests, 27 Swift tests.
+
 ## 10. Open questions
 
 - Does SQLCipher work together with the sqlite-vec extension in Python? (open)

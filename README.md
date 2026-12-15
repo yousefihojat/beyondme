@@ -171,6 +171,36 @@ Security: every request needs the pairing code (kept in a protected cookie),
 unknown host names are refused, the page loads nothing from the internet, and
 model output is escaped. Details: [ADR 0004](docs/adr/0004-web-app-security.md).
 
+## Model manager
+
+Open models get better every few months. BeyondMe knows what your computer can
+run, suggests models with reasons, tests them before you switch, and tells you
+when something better fits.
+
+```bash
+uv run beyondme models suggest              # what fits this computer, per role, and why
+uv run beyondme models try gemma4:31b-mlx   # download, test (58 questions), compare, clean up
+uv run beyondme models use gemma4:31b-mlx   # switch (the old model stays for rollback)
+uv run beyondme models rollback             # undo the last switch
+uv run beyondme models check                # is there something better that fits?
+```
+
+Each suggestion says how much memory and disk it needs, whether it fits (or
+fits only with a raised GPU memory limit, with the exact command), and its
+expected speed - measured on your chip when known. The same works in the web
+app's **Models** tab and from the menu-bar app (Models...). Details:
+[ADR 0007](docs/adr/0007-model-manager.md).
+
+A real audition on the M2 Pro (`beyondme models try qwen3.8:27b-mlx`, about 25 minutes):
+
+| Model | Benchmark | Documents | Speed | Score |
+|---|---|---|---|---|
+| gemma4:26b-mlx (current) | 34/36 | 22/22 | 38 tok/s | 98 |
+| qwen3.8:27b-mlx | 30/36 | 18/22 | 14 tok/s | 82 |
+
+Recommendation: keep Gemma. Qwen3.8 also cited documents for things that are not
+in them (the dentist and electricity questions).
+
 ## Voice input
 
 Ask by speaking, in German, English or Persian - recognised on this computer
@@ -259,7 +289,7 @@ Larger models (Qwen4 35B, Qwen3-Coder-Next 80B) on a 64 GB Intel laptop scored
 ## Development
 
 ```bash
-uv run --group dev pytest           # 184 tests, no model server needed (CI: Linux and macOS)
+uv run --group dev pytest           # 198 tests, no model server needed (CI: Linux and macOS)
 uv run python -m evals.rag_eval     # answers from the demo documents (needs Ollama)
 xcrun swift test --package-path macos   # 27 tests for the menu-bar app (CI: macOS)
 ```
@@ -275,5 +305,5 @@ xcrun swift test --package-path macos   # 27 tests for the menu-bar app (CI: mac
 7. ~~Evaluation suite in CI, no-network test, demo~~ - done
 8. ~~macOS menu-bar app~~ - done
 9. ~~Voice input (whisper.cpp)~~ - done
-10. Model manager: suggest models that fit this computer, test them, switch and upgrade ([design](docs/PLAN.md))
+10. ~~Model manager: suggest models that fit this computer, test them, switch and upgrade~~ - done
 11. LoRA personalisation experiment on a small model, measured against the base

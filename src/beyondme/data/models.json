@@ -1,0 +1,821 @@
+{
+ "version": 1,
+ "updated": "2026-12-15",
+ "about": "Models BeyondMe can suggest. Sizes from the Ollama registry and the whisper.cpp repository (2026-12-15). 'measured' scores come from BeyondMe's own benchmark; 'estimate' scores are rough guesses - the audition (beyondme models try) measures them on your computer.",
+ "models": [
+  {
+   "name": "gemma4:26b-mlx",
+   "label": "Gemma 4 26B-A4B",
+   "family": "Gemma 4",
+   "params_b": 26,
+   "active_b": 4,
+   "download_gb": 18.3,
+   "engine": "mlx",
+   "roles": [
+    "chat",
+    "think",
+    "vision"
+   ],
+   "tools": true,
+   "thinking": true,
+   "vision": true,
+   "languages": {
+    "en": "good",
+    "de": "good",
+    "fa": "good"
+   },
+   "quality": 94,
+   "quality_basis": "measured",
+   "licence": "Gemma",
+   "note": "BeyondMe default since Phase 0: 34/36 on the benchmark, 39 tokens/s on an M2 Pro.",
+   "measured_tokens_per_second": {
+    "Apple M2 Pro": 39.1
+   }
+  },
+  {
+   "name": "gemma4:31b-mlx",
+   "label": "Gemma 4 31B",
+   "family": "Gemma 4",
+   "params_b": 31,
+   "active_b": 31,
+   "download_gb": 19.4,
+   "engine": "mlx",
+   "roles": [
+    "chat",
+    "think",
+    "vision"
+   ],
+   "tools": true,
+   "thinking": true,
+   "vision": true,
+   "languages": {
+    "en": "good",
+    "de": "good",
+    "fa": "good"
+   },
+   "quality": 92,
+   "quality_basis": "estimate",
+   "licence": "Gemma",
+   "note": "Larger dense sibling of the default; better image reading, about 3x slower."
+  },
+  {
+   "name": "gemma4:12b-mlx",
+   "label": "Gemma 4 12B",
+   "family": "Gemma 4",
+   "params_b": 12,
+   "active_b": 12,
+   "download_gb": 7.7,
+   "engine": "mlx",
+   "roles": [
+    "chat",
+    "vision"
+   ],
+   "tools": true,
+   "thinking": true,
+   "vision": true,
+   "languages": {
+    "en": "good",
+    "de": "good",
+    "fa": "good"
+   },
+   "quality": 80,
+   "quality_basis": "measured",
+   "licence": "Gemma",
+   "note": "Good choice for 16 GB Macs; 20/22 on the first question set, 22 tokens/s on an M2 Pro.",
+   "measured_tokens_per_second": {
+    "Apple M2 Pro": 21.9
+   }
+  },
+  {
+   "name": "gemma4:e4b-mlx",
+   "label": "Gemma 4 E4B",
+   "family": "Gemma 4",
+   "params_b": 8,
+   "active_b": 4,
+   "download_gb": 9.5,
+   "engine": "mlx",
+   "roles": [
+    "chat",
+    "vision",
+    "small"
+   ],
+   "tools": true,
+   "thinking": false,
+   "vision": true,
+   "languages": {
+    "en": "good",
+    "de": "good",
+    "fa": "ok"
+   },
+   "quality": 70,
+   "quality_basis": "estimate",
+   "licence": "Gemma",
+   "note": "Small and fast; for 8-16 GB machines or quick answers."
+  },
+  {
+   "name": "gemma4:e2b-mlx",
+   "label": "Gemma 4 E2B",
+   "family": "Gemma 4",
+   "params_b": 5,
+   "active_b": 2,
+   "download_gb": 7.5,
+   "engine": "mlx",
+   "roles": [
+    "small"
+   ],
+   "tools": true,
+   "thinking": false,
+   "vision": true,
+   "languages": {
+    "en": "good",
+    "de": "ok",
+    "fa": "ok"
+   },
+   "quality": 60,
+   "quality_basis": "estimate",
+   "licence": "Gemma",
+   "note": "Smallest Gemma 4; quick answers only."
+  },
+  {
+   "name": "gemma4:12b",
+   "label": "Gemma 4 12B (GGUF)",
+   "family": "Gemma 4",
+   "params_b": 12,
+   "active_b": 12,
+   "download_gb": 8.0,
+   "engine": "gguf",
+   "roles": [
+    "chat",
+    "vision"
+   ],
+   "tools": true,
+   "thinking": true,
+   "vision": true,
+   "languages": {
+    "en": "good",
+    "de": "good",
+    "fa": "good"
+   },
+   "quality": 80,
+   "quality_basis": "estimate",
+   "licence": "Gemma",
+   "note": "For Linux or Windows; the -mlx version is faster on a Mac."
+  },
+  {
+   "name": "gemma4:26b",
+   "label": "Gemma 4 26B-A4B (GGUF)",
+   "family": "Gemma 4",
+   "params_b": 26,
+   "active_b": 4,
+   "download_gb": 18.7,
+   "engine": "gguf",
+   "roles": [
+    "chat",
+    "think",
+    "vision"
+   ],
+   "tools": true,
+   "thinking": true,
+   "vision": true,
+   "languages": {
+    "en": "good",
+    "de": "good",
+    "fa": "good"
+   },
+   "quality": 94,
+   "quality_basis": "estimate",
+   "licence": "Gemma",
+   "note": "For Linux or Windows; same model as the Mac default."
+  },
+  {
+   "name": "gemma4:e2b",
+   "label": "Gemma 4 E2B (GGUF)",
+   "family": "Gemma 4",
+   "params_b": 5,
+   "active_b": 2,
+   "download_gb": 4.6,
+   "engine": "gguf",
+   "roles": [
+    "small"
+   ],
+   "tools": true,
+   "thinking": false,
+   "vision": true,
+   "languages": {
+    "en": "good",
+    "de": "ok",
+    "fa": "ok"
+   },
+   "quality": 60,
+   "quality_basis": "estimate",
+   "licence": "Gemma",
+   "note": "Runs on almost anything; quick answers only."
+  },
+  {
+   "name": "qwen3.8:27b-mlx",
+   "label": "Qwen3.8 27B",
+   "family": "Qwen3.8",
+   "params_b": 27,
+   "active_b": 27,
+   "download_gb": 18.2,
+   "engine": "mlx",
+   "roles": [
+    "chat",
+    "think"
+   ],
+   "tools": true,
+   "thinking": true,
+   "vision": false,
+   "languages": {
+    "en": "good",
+    "de": "good",
+    "fa": "good"
+   },
+   "quality": 83,
+   "quality_basis": "measured",
+   "licence": "Apache-2.0",
+   "note": "Current thinking model: 30/36 without thinking, 22/22 with thinking on the old set; 14 tokens/s on an M2 Pro.",
+   "measured_tokens_per_second": {
+    "Apple M2 Pro": 13.9
+   }
+  },
+  {
+   "name": "qwen3.6:35b-a3b-nvfp4",
+   "label": "Qwen3.6 35B-A3B",
+   "family": "Qwen3.6",
+   "params_b": 35,
+   "active_b": 3,
+   "download_gb": 23.1,
+   "engine": "mlx",
+   "roles": [
+    "chat",
+    "think"
+   ],
+   "tools": true,
+   "thinking": true,
+   "vision": false,
+   "languages": {
+    "en": "good",
+    "de": "good",
+    "fa": "good"
+   },
+   "quality": 86,
+   "quality_basis": "estimate",
+   "licence": "Apache-2.0",
+   "note": "Fast mixture-of-experts model; on a 32 GB Mac it needs a raised GPU memory limit."
+  },
+  {
+   "name": "qwen3.6:35b-a3b-coding-nvfp4",
+   "label": "Qwen3.6 35B-A3B Coding",
+   "family": "Qwen3.6",
+   "params_b": 35,
+   "active_b": 3,
+   "download_gb": 23.6,
+   "engine": "mlx",
+   "roles": [
+    "chat",
+    "code"
+   ],
+   "tools": true,
+   "thinking": true,
+   "vision": false,
+   "languages": {
+    "en": "good",
+    "de": "good",
+    "fa": "good"
+   },
+   "quality": 86,
+   "quality_basis": "measured",
+   "licence": "Apache-2.0",
+   "note": "31/36 on the benchmark and 40 tokens/s on an M2 Pro (with a raised GPU memory limit).",
+   "measured_tokens_per_second": {
+    "Apple M2 Pro": 40.0
+   }
+  },
+  {
+   "name": "qwen4:35b-a3b-q4_K_M",
+   "label": "Qwen4 35B-A3B",
+   "family": "Qwen4",
+   "params_b": 35,
+   "active_b": 3,
+   "download_gb": 37.0,
+   "engine": "gguf",
+   "roles": [
+    "chat",
+    "think"
+   ],
+   "tools": true,
+   "thinking": true,
+   "vision": false,
+   "languages": {
+    "en": "good",
+    "de": "good",
+    "fa": "good"
+   },
+   "quality": 89,
+   "quality_basis": "measured",
+   "licence": "Apache-2.0",
+   "note": "32/36 on the benchmark (7 tokens/s on a 64 GB PC without a big GPU); needs about 40 GB."
+  },
+  {
+   "name": "qwen3-coder-next:latest",
+   "label": "Qwen3 Coder Next 80B-A3B",
+   "family": "Qwen3",
+   "params_b": 80,
+   "active_b": 3,
+   "download_gb": 51.7,
+   "engine": "gguf",
+   "roles": [
+    "code"
+   ],
+   "tools": true,
+   "thinking": false,
+   "vision": false,
+   "languages": {
+    "en": "good",
+    "de": "good",
+    "fa": "good"
+   },
+   "quality": 86,
+   "quality_basis": "measured",
+   "licence": "Apache-2.0",
+   "note": "Coding specialist; 31/36 on the benchmark on a 64 GB PC."
+  },
+  {
+   "name": "qwen3-coder:30b",
+   "label": "Qwen3 Coder 30B-A3B",
+   "family": "Qwen3",
+   "params_b": 30,
+   "active_b": 3,
+   "download_gb": 18.6,
+   "engine": "gguf",
+   "roles": [
+    "code"
+   ],
+   "tools": true,
+   "thinking": false,
+   "vision": false,
+   "languages": {
+    "en": "good",
+    "de": "good",
+    "fa": "ok"
+   },
+   "quality": 75,
+   "quality_basis": "estimate",
+   "licence": "Apache-2.0",
+   "note": "Coding specialist that fits in 32 GB."
+  },
+  {
+   "name": "qwen3:30b-a3b",
+   "label": "Qwen3 30B-A3B",
+   "family": "Qwen3",
+   "params_b": 30,
+   "active_b": 3,
+   "download_gb": 18.6,
+   "engine": "gguf",
+   "roles": [
+    "chat",
+    "think"
+   ],
+   "tools": true,
+   "thinking": true,
+   "vision": false,
+   "languages": {
+    "en": "good",
+    "de": "good",
+    "fa": "ok"
+   },
+   "quality": 80,
+   "quality_basis": "estimate",
+   "licence": "Apache-2.0",
+   "note": "Older but fast mixture-of-experts model."
+  },
+  {
+   "name": "qwen3:14b",
+   "label": "Qwen3 14B",
+   "family": "Qwen3",
+   "params_b": 14,
+   "active_b": 14,
+   "download_gb": 9.3,
+   "engine": "gguf",
+   "roles": [
+    "chat",
+    "think"
+   ],
+   "tools": true,
+   "thinking": true,
+   "vision": false,
+   "languages": {
+    "en": "good",
+    "de": "good",
+    "fa": "ok"
+   },
+   "quality": 74,
+   "quality_basis": "estimate",
+   "licence": "Apache-2.0",
+   "note": "Solid for 16 GB machines."
+  },
+  {
+   "name": "qwen3:8b",
+   "label": "Qwen3 8B",
+   "family": "Qwen3",
+   "params_b": 8,
+   "active_b": 8,
+   "download_gb": 5.2,
+   "engine": "gguf",
+   "roles": [
+    "chat",
+    "small"
+   ],
+   "tools": true,
+   "thinking": true,
+   "vision": false,
+   "languages": {
+    "en": "good",
+    "de": "ok",
+    "fa": "ok"
+   },
+   "quality": 68,
+   "quality_basis": "estimate",
+   "licence": "Apache-2.0",
+   "note": "For 8-16 GB machines."
+  },
+  {
+   "name": "qwen3:4b",
+   "label": "Qwen3 4B",
+   "family": "Qwen3",
+   "params_b": 4,
+   "active_b": 4,
+   "download_gb": 2.5,
+   "engine": "gguf",
+   "roles": [
+    "small"
+   ],
+   "tools": true,
+   "thinking": true,
+   "vision": false,
+   "languages": {
+    "en": "good",
+    "de": "ok",
+    "fa": "weak"
+   },
+   "quality": 58,
+   "quality_basis": "estimate",
+   "licence": "Apache-2.0",
+   "note": "Very small; quick answers only."
+  },
+  {
+   "name": "gpt-oss:20b",
+   "label": "gpt-oss 20B",
+   "family": "gpt-oss",
+   "params_b": 21,
+   "active_b": 3.6,
+   "download_gb": 13.8,
+   "engine": "gguf",
+   "roles": [
+    "chat",
+    "think"
+   ],
+   "tools": true,
+   "thinking": true,
+   "vision": false,
+   "languages": {
+    "en": "good",
+    "de": "good",
+    "fa": "ok"
+   },
+   "quality": 78,
+   "quality_basis": "estimate",
+   "licence": "Apache-2.0",
+   "note": "OpenAI's open model; strong reasoning, weaker in Persian."
+  },
+  {
+   "name": "gpt-oss:120b",
+   "label": "gpt-oss 120B",
+   "family": "gpt-oss",
+   "params_b": 117,
+   "active_b": 5.1,
+   "download_gb": 65.4,
+   "engine": "gguf",
+   "roles": [
+    "chat",
+    "think"
+   ],
+   "tools": true,
+   "thinking": true,
+   "vision": false,
+   "languages": {
+    "en": "good",
+    "de": "good",
+    "fa": "ok"
+   },
+   "quality": 88,
+   "quality_basis": "estimate",
+   "licence": "Apache-2.0",
+   "note": "Needs about 70 GB of memory."
+  },
+  {
+   "name": "mistral-small3.2:24b",
+   "label": "Mistral Small 3.2 24B",
+   "family": "Mistral",
+   "params_b": 24,
+   "active_b": 24,
+   "download_gb": 15.2,
+   "engine": "gguf",
+   "roles": [
+    "chat",
+    "vision"
+   ],
+   "tools": true,
+   "thinking": false,
+   "vision": true,
+   "languages": {
+    "en": "good",
+    "de": "good",
+    "fa": "ok"
+   },
+   "quality": 78,
+   "quality_basis": "estimate",
+   "licence": "Apache-2.0",
+   "note": "Strong in European languages; reads images."
+  },
+  {
+   "name": "devstral-small-2:24b",
+   "label": "Devstral Small 2 24B",
+   "family": "Mistral",
+   "params_b": 24,
+   "active_b": 24,
+   "download_gb": 15.2,
+   "engine": "gguf",
+   "roles": [
+    "code"
+   ],
+   "tools": true,
+   "thinking": false,
+   "vision": false,
+   "languages": {
+    "en": "good",
+    "de": "good",
+    "fa": "weak"
+   },
+   "quality": 72,
+   "quality_basis": "estimate",
+   "licence": "Apache-2.0",
+   "note": "Coding agent model."
+  },
+  {
+   "name": "ministral-3:8b",
+   "label": "Ministral 3 8B",
+   "family": "Mistral",
+   "params_b": 8,
+   "active_b": 8,
+   "download_gb": 6.0,
+   "engine": "gguf",
+   "roles": [
+    "chat",
+    "small"
+   ],
+   "tools": true,
+   "thinking": false,
+   "vision": false,
+   "languages": {
+    "en": "good",
+    "de": "good",
+    "fa": "weak"
+   },
+   "quality": 66,
+   "quality_basis": "estimate",
+   "licence": "Apache-2.0",
+   "note": "Small European model."
+  },
+  {
+   "name": "glm-4.7-flash:latest",
+   "label": "GLM-4.7 Flash 30B-A3B",
+   "family": "GLM",
+   "params_b": 30,
+   "active_b": 3,
+   "download_gb": 19.0,
+   "engine": "gguf",
+   "roles": [
+    "chat",
+    "think",
+    "code"
+   ],
+   "tools": true,
+   "thinking": true,
+   "vision": false,
+   "languages": {
+    "en": "good",
+    "de": "good",
+    "fa": "ok"
+   },
+   "quality": 82,
+   "quality_basis": "estimate",
+   "licence": "MIT",
+   "note": "Fast mixture-of-experts model, good at code."
+  },
+  {
+   "name": "llama3.3:70b",
+   "label": "Llama 3.3 70B",
+   "family": "Llama",
+   "params_b": 70,
+   "active_b": 70,
+   "download_gb": 42.5,
+   "engine": "gguf",
+   "roles": [
+    "chat"
+   ],
+   "tools": true,
+   "thinking": false,
+   "vision": false,
+   "languages": {
+    "en": "good",
+    "de": "good",
+    "fa": "ok"
+   },
+   "quality": 82,
+   "quality_basis": "estimate",
+   "licence": "Llama 3.3 Community",
+   "note": "Large dense model; slow unless the memory is very fast."
+  },
+  {
+   "name": "llama4:scout",
+   "label": "Llama 4 Scout 109B-A17B",
+   "family": "Llama",
+   "params_b": 109,
+   "active_b": 17,
+   "download_gb": 67.4,
+   "engine": "gguf",
+   "roles": [
+    "chat",
+    "vision"
+   ],
+   "tools": true,
+   "thinking": false,
+   "vision": true,
+   "languages": {
+    "en": "good",
+    "de": "good",
+    "fa": "ok"
+   },
+   "quality": 80,
+   "quality_basis": "estimate",
+   "licence": "Llama 4 Community",
+   "note": "Needs about 72 GB of memory."
+  },
+  {
+   "name": "nemotron-3-super:120b",
+   "label": "Nemotron 3 Super 120B-A12B",
+   "family": "Nemotron",
+   "params_b": 120,
+   "active_b": 12,
+   "download_gb": 86.8,
+   "engine": "gguf",
+   "roles": [
+    "chat",
+    "think"
+   ],
+   "tools": true,
+   "thinking": true,
+   "vision": false,
+   "languages": {
+    "en": "good",
+    "de": "good",
+    "fa": "ok"
+   },
+   "quality": 88,
+   "quality_basis": "estimate",
+   "licence": "NVIDIA Open Model",
+   "note": "Needs about 92 GB of memory."
+  },
+  {
+   "name": "bge-m3:latest",
+   "label": "BGE-M3",
+   "family": "BGE",
+   "params_b": 0.6,
+   "active_b": 0.6,
+   "download_gb": 1.2,
+   "engine": "gguf",
+   "roles": [
+    "embed"
+   ],
+   "tools": false,
+   "thinking": false,
+   "vision": false,
+   "languages": {
+    "en": "good",
+    "de": "good",
+    "fa": "good"
+   },
+   "quality": 90,
+   "quality_basis": "measured",
+   "licence": "MIT",
+   "note": "Current search model: multilingual, 1024 dimensions."
+  },
+  {
+   "name": "embeddinggemma:latest",
+   "label": "EmbeddingGemma 300M",
+   "family": "Gemma",
+   "params_b": 0.3,
+   "active_b": 0.3,
+   "download_gb": 0.6,
+   "engine": "gguf",
+   "roles": [
+    "embed"
+   ],
+   "tools": false,
+   "thinking": false,
+   "vision": false,
+   "languages": {
+    "en": "good",
+    "de": "good",
+    "fa": "good"
+   },
+   "quality": 85,
+   "quality_basis": "estimate",
+   "licence": "Gemma",
+   "note": "Smaller search model; 768 dimensions."
+  },
+  {
+   "name": "qwen3-embedding:0.6b",
+   "label": "Qwen3 Embedding 0.6B",
+   "family": "Qwen3",
+   "params_b": 0.6,
+   "active_b": 0.6,
+   "download_gb": 0.6,
+   "engine": "gguf",
+   "roles": [
+    "embed"
+   ],
+   "tools": false,
+   "thinking": false,
+   "vision": false,
+   "languages": {
+    "en": "good",
+    "de": "good",
+    "fa": "good"
+   },
+   "quality": 87,
+   "quality_basis": "estimate",
+   "licence": "Apache-2.0",
+   "note": "Small multilingual search model; 1024 dimensions."
+  },
+  {
+   "name": "ggml-large-v3-turbo-q5_0.bin",
+   "label": "Whisper large-v3-turbo (q5)",
+   "family": "Whisper",
+   "download_gb": 0.57,
+   "engine": "whisper",
+   "roles": [
+    "speech"
+   ],
+   "quality": 90,
+   "quality_basis": "measured",
+   "languages": {
+    "en": "good",
+    "de": "good",
+    "fa": "good"
+   },
+   "licence": "MIT",
+   "note": "Current speech model: German and English test sentences word for word."
+  },
+  {
+   "name": "ggml-large-v3-turbo.bin",
+   "label": "Whisper large-v3-turbo",
+   "family": "Whisper",
+   "download_gb": 1.62,
+   "engine": "whisper",
+   "roles": [
+    "speech"
+   ],
+   "quality": 91,
+   "quality_basis": "estimate",
+   "languages": {
+    "en": "good",
+    "de": "good",
+    "fa": "good"
+   },
+   "licence": "MIT",
+   "note": "Full precision; slightly better, 3x larger."
+  },
+  {
+   "name": "ggml-small.bin",
+   "label": "Whisper small",
+   "family": "Whisper",
+   "download_gb": 0.49,
+   "engine": "whisper",
+   "roles": [
+    "speech"
+   ],
+   "quality": 75,
+   "quality_basis": "estimate",
+   "languages": {
+    "en": "good",
+    "de": "ok",
+    "fa": "weak"
+   },
+   "licence": "MIT",
+   "note": "For slow machines; weak in Persian."
+  }
+ ]
+}

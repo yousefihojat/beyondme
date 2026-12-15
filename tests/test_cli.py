@@ -76,7 +76,8 @@ def test_commands_and_server_error(config):
 
 def test_models_and_doctor(config):
     code, output, _ = run(config, ["models"])
-    assert code == 0 and "gemma4:26b-mlx (default)" in output and "qwen3.8:27b-mlx (thinking)" in output
+    lines = {line.split()[0]: line for line in output.splitlines() if line and not line.startswith("Speech")}
+    assert code == 0 and "chat" in lines["gemma4:26b-mlx"] and "think" in lines["qwen3.8:27b-mlx"]
 
     run(config, [], ["hi"])  # creates the data folder and database
     code, output, _ = run(config, ["doctor"])

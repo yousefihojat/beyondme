@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import json
-from collections.abc import Iterator, Sequence
+from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass, field
 from typing import Any, Protocol
 
@@ -88,6 +88,39 @@ class OllamaClient:
 
     def list_models(self) -> list[str]:
         return sorted(m["name"] for m in self._get("/api/tags").get("models", []))
+
+    def installed_sizes(self) -> dict[str, int]:
+        """Installed models and their size on disk in bytes."""
+        return {m["name"]: int(m.get("size") or 0) for m in self._get("/api/tags").get("models", [])}
+
+    def pull(self, name: str, progress: Callable[[str, int, int], None] | None = None) -> None:
+        """Asks Ollama to download a model (Ollama fetches it from its registry)."""
+        try:
+            with self._http.stream("POST", "/api/pull", json={"model": name, "stream": True},
+                                   timeout=httpx.Timeout(30.0, read=600.0)) as resp:
+                if resp.status_code >= 400:
+                    raise LLMError(f"download of {name} failed: {_error_text(resp.read().decode(errors='replace'))}")
+                for line in resp.iter_lines():
+                    if not line.strip():
+                        continue
+                    data = json.loads(line)
+                    if "error" in data:
+                        raise LLMError(f"download of {name} failed: {data['error']}")
+                    if progress:
+                        progress(str(data.get("status", "")), int(data.get("completed") or 0),
+                                 int(data.get("total") or 0))
+        except httpx.ConnectError as exc:
+            raise LLMError(self._unreachable()) from exc
+        except httpx.TimeoutException as exc:
+            raise LLMError(f"download of {name} stalled") from exc
+
+    def delete(self, name: str) -> None:
+        try:
+            resp = self._http.request("DELETE", "/api/delete", json={"model": name})
+        except httpx.ConnectError as exc:
+            raise LLMError(self._unreachable()) from exc
+        if resp.status_code >= 400:
+            raise LLMError(f"could not remove {name}: {_error_text(resp.text)}")
 
     def _post(self, path: str, payload: dict[str, Any]) -> dict[str, Any]:
         try:

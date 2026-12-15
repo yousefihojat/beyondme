@@ -29,6 +29,7 @@
         <button class="tab active" data-tab="chats" role="tab">Chats</button>
         <button class="tab" data-tab="docs" role="tab">Documents</button>
         <button class="tab" data-tab="memories" role="tab">Memory</button>
+        <button class="tab" data-tab="models" role="tab">Models</button>
       </nav>
       <section id="tab-chats" class="panel">
         <button id="new-chat" class="primary wide">+ New chat</button>
@@ -47,6 +48,16 @@
           <button type="submit">Save</button>
         </form>
         <ul id="memory-list" class="list"></ul>
+      </section>
+      <section id="tab-models" class="panel" hidden>
+        <p id="models-machine" class="muted small"></p>
+        <div id="models-upgrades"></div>
+        <div id="models-roles"></div>
+        <button id="models-try" class="primary wide" disabled>Test selected models</button>
+        <p class="muted small">A test answers 58 questions per model (about 10 minutes each). Downloads happen
+          one at a time; models that lose are removed again.</p>
+        <pre id="models-log" class="log small" hidden></pre>
+        <div id="models-report"></div>
       </section>
     </aside>
 

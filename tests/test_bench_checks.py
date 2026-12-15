@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from benchmarks.checks import check_answer, check_number, detect_language, normalize_digits
+from beyondme.evaluation.checks import check_answer, check_number, detect_language, normalize_digits
 
 
 def test_persian_digits_are_normalized():
@@ -81,7 +81,7 @@ def test_contains_any_check():
 
 
 def test_question_file_is_consistent():
-    data = json.loads((Path(__file__).parent.parent / "benchmarks" / "questions.json").read_text())
+    data = json.loads((Path(__file__).parent.parent / "src" / "beyondme" / "evaluation" / "questions.json").read_text())
     ids = [q["id"] for q in data["questions"]]
     assert len(ids) == len(set(ids))
     for q in data["questions"]:
@@ -147,7 +147,7 @@ def next_workday(d, holidays):
 
 
 def _questions():
-    data = json.loads((Path(__file__).parent.parent / "benchmarks" / "questions.json").read_text())
+    data = json.loads((Path(__file__).parent.parent / "src" / "beyondme" / "evaluation" / "questions.json").read_text())
     return {q["id"]: q for q in data["questions"]}
 
 

@@ -23,6 +23,10 @@ from beyondme.llm import ChatModel, LLMError, OllamaClient
 from beyondme.memory import MemoryStore
 from beyondme.rag import cited_chats, cited_ids
 from beyondme import online
+from beyondme.advisor import CONFIG_KEY, ROLES, Catalog, current_models, load_catalog, suggest, too_big, upgrades
+from beyondme.audition import Audition
+from beyondme.configfile import config_path, rollback, switch_model
+from beyondme.machine import detect
 from beyondme.online import WHISPER_MODELS
 from beyondme.search import search
 from beyondme.voice import Transcriber, VoiceUnavailable
@@ -138,7 +142,25 @@ def build_parser() -> argparse.ArgumentParser:
     voice_sub.add_parser("transcribe", help="print the text of a recording (WAV, M4A, MP3, ...)"
                          ).add_argument("file", type=Path)
 
-    sub.add_parser("models", help="list the installed models")
+    models = sub.add_parser("models", help="the model manager: suggest, test, switch and upgrade models")
+    models_sub = models.add_subparsers(dest="action")
+    models_sub.add_parser("list", help="installed models and what each one is used for (default)")
+    suggest_parser = models_sub.add_parser("suggest", help="models that fit this computer, with reasons")
+    suggest_parser.add_argument("--role", choices=sorted(ROLES), help="only this role (default: the main ones)")
+    try_parser = models_sub.add_parser("try", help="test candidate models on this computer before switching")
+    try_parser.add_argument("names", nargs="+", help="Ollama model names, e.g. gemma4:31b-mlx")
+    try_parser.add_argument("--keep", action="store_true", help="keep downloaded candidates that did not win")
+    try_parser.add_argument("--no-baseline", action="store_true", help="do not test the current model for comparison")
+    try_parser.add_argument("--yes", action="store_true", help="do not ask before downloads")
+    use = models_sub.add_parser("use", help="switch to a model (the old one stays installed for rollback)")
+    use.add_argument("name")
+    use.add_argument("--role", choices=sorted(CONFIG_KEY), default="chat")
+    models_sub.add_parser("rollback", help="undo the last model switch")
+    models_sub.add_parser("check", help="look for better models that fit (uses only the catalogue)")
+    models_sub.add_parser("remove", help="delete an installed model that BeyondMe does not use").add_argument("name")
+    catalog_parser = models_sub.add_parser("catalog", help="show the model catalogue, or update it from the project")
+    catalog_parser.add_argument("--update", action="store_true",
+                                help="download the newest catalogue (public file, nothing about you is sent)")
     sub.add_parser("doctor", help="check that everything is set up")
     return parser
 
@@ -167,7 +189,7 @@ def _run(command: str, args: argparse.Namespace, settings: Settings, client_fact
     if command == "doctor":
         return doctor(settings, client_factory, console)
     if command == "models":
-        return list_models(settings, client_factory, console)
+        return models_command(args, settings, client_factory, console, input_fn)
     if command == "serve":
         return serve_command(args, settings, client_factory, console)
     if command == "voice":
@@ -578,7 +600,8 @@ def serve_command(args: argparse.Namespace, settings: Settings, client_factory: 
         import socket
 
         hosts = set(_lan_addresses()) | {f"{socket.gethostname().split('.')[0]}.local".lower()}
-    app = create_app(settings, client_factory, token, allowed_hosts=hosts, secure_cookie=https)
+    app = create_app(settings, client_factory, token, allowed_hosts=hosts, secure_cookie=https,
+                     config_file=config_path(args.config))
     scheme = "https" if https else "http"
     urls = [f"{scheme}://127.0.0.1:{args.port}/#token={token}"]
     urls += [f"{scheme}://{h}:{args.port}/#token={token}" for h in sorted(hosts)]
@@ -605,15 +628,168 @@ def serve_command(args: argparse.Namespace, settings: Settings, client_factory: 
 
 
 def list_models(settings: Settings, client_factory: ClientFactory, console: Console) -> int:
+    client = client_factory(settings)
     try:
-        models = client_factory(settings).list_models()
+        sizes = client.installed_sizes() if hasattr(client, "installed_sizes") else dict.fromkeys(client.list_models(), 0)
     except LLMError as exc:
         console.write(f"Error: {exc}")
         return 1
-    for name in models:
-        role = " (default)" if name == settings.model else " (thinking)" if name == settings.think_model else ""
-        console.write(f"{name}{role}")
+    uses = {}
+    for role, name in current_models(settings).items():
+        uses.setdefault(name, []).append(role)
+        if ":" not in name and role != "speech":
+            uses.setdefault(f"{name}:latest", []).append(role)
+    for name, size in sorted(sizes.items()):
+        roles = uses.get(name, [])
+        size_text = f"  {size / 1e9:5.1f} GB" if size else ""
+        console.write(f"{name:34}{size_text}  {', '.join(roles) if roles else 'not used by BeyondMe'}")
+    console.write(f"Speech model: {settings.voice_model}"
+                  + ("" if settings.voice_model_path.exists() else " (not downloaded: beyondme voice setup)"))
+    unused = [n for n in sizes if not uses.get(n)]
+    if unused:
+        console.dim(f"Not used: {', '.join(unused)} - free the disk with: beyondme models remove NAME")
     return 0
+
+
+def models_command(args: argparse.Namespace, settings: Settings, client_factory: ClientFactory, console: Console,
+                   input_fn: Callable[[str], str]) -> int:
+    action = args.action or "list"
+    if action == "list":
+        return list_models(settings, client_factory, console)
+    catalog = load_catalog(settings)
+    machine = detect()
+    client = client_factory(settings)
+
+    def installed() -> set[str]:
+        try:
+            return set(client.list_models())
+        except LLMError:
+            return set()
+
+    if action == "catalog":
+        if args.update:
+            try:
+                saved = online.update_catalog(settings.data_dir / "catalog.json")
+            except online.DownloadError as exc:
+                console.write(f"Error: {exc}")
+                return 1
+            catalog = load_catalog(settings)
+            console.write(f"Catalogue updated: {len(catalog.models)} models, dated {catalog.updated} ({saved}).")
+            return 0
+        console.write(f"Catalogue from {catalog.updated} ({catalog.source}), {len(catalog.models)} models:")
+        for model in catalog.models:
+            basis = "" if model.quality_basis == "measured" else " (estimate)"
+            console.write(f"  {model.name:34} {model.download_gb:5.1f} GB  {', '.join(model.roles):24} "
+                          f"quality {model.quality}{basis}")
+        return 0
+
+    if action == "suggest":
+        have = installed()
+        console.write(f"This computer: {machine.describe()}")
+        for role in [args.role] if args.role else ["chat", "think", "vision", "speech"]:
+            current = current_models(settings).get(role)
+            console.write(f"\n{role} - {ROLES[role]}" + (f" (now: {current})" if current else ""))
+            fits = suggest(catalog, machine, have, role)
+            if not fits:
+                console.write("  nothing in the catalogue fits")
+            for fit in fits:
+                basis = "" if fit.model.quality_basis == "measured" else "~"
+                console.write(f"  {fit.model.name:32} quality {basis}{fit.model.quality:<3} {fit.explain(machine)}")
+                if fit.model.note:
+                    console.dim(f"      {fit.model.note}")
+        big = too_big(catalog, machine)[:3]
+        if big and not args.role:
+            console.write("\nToo big for this computer (for a future upgrade):")
+            for fit in big:
+                console.write(f"  {fit.model.name:32} {fit.explain(machine)}")
+        console.dim("\nQuality: measured by BeyondMe's benchmark, or ~ a rough estimate. "
+                    "Measure on this computer with: beyondme models try NAME")
+        return 0
+
+    if action == "check":
+        found = upgrades(catalog, machine, settings, installed())
+        console.write(f"Catalogue from {catalog.updated}. " + ("Newer catalogue: beyondme models catalog --update"
+                                                                if catalog.source == "bundled" else ""))
+        if not found:
+            console.write("Your models are the best in the catalogue that fit this computer.")
+            return 0
+        for upgrade in found:
+            console.write(f"{upgrade.role}: {upgrade.better.model.name} could be better than {upgrade.current} "
+                          f"(+{upgrade.gain} expected quality) - {upgrade.better.explain(machine)}")
+        console.write("Test before switching: beyondme models try " + " ".join(u.better.model.name for u in found
+                                                                                if u.role != "speech"))
+        return 0
+
+    if action == "use":
+        return use_model(args.name, args.role, settings, client, catalog, console, args)
+
+    if action == "rollback":
+        ok, message = rollback(settings, config_path(args.config))
+        console.write(message)
+        return 0 if ok else 1
+
+    if action == "remove":
+        if args.name in current_models(settings).values():
+            console.write(f"{args.name} is in use. Switch to another model first (beyondme models use ...).")
+            return 1
+        if input_fn(f"Delete {args.name} from this computer? [y/N] ").strip().lower() not in ("y", "yes", "j", "ja"):
+            console.write("Cancelled.")
+            return 1
+        try:
+            client.delete(args.name)
+        except LLMError as exc:
+            console.write(f"Error: {exc}")
+            return 1
+        console.write(f"Removed {args.name}.")
+        return 0
+
+    if action == "try":
+        def confirm(question: str) -> bool:
+            if args.yes:
+                return True
+            try:
+                return input_fn(f"{question} [y/N] ").strip().lower() in ("y", "yes", "j", "ja")
+            except EOFError:  # no keyboard (for example started from a script): never switch on its own
+                return False
+
+        audition = Audition(settings, client, catalog, machine, log=console.dim)
+        console.write(f"This computer: {machine.describe()}")
+        console.write("Each model answers 36 benchmark questions and 22 questions about the demo documents; "
+                      "this takes about 10 minutes per model.")
+        report = audition.run(args.names, baseline=not args.no_baseline, keep=args.keep, confirm=confirm)
+        console.write("\n" + report.table())
+        for name, reason in report.skipped.items():
+            console.write(f"Skipped {name}: {reason}")
+        if report.removed:
+            console.write(f"Removed again: {', '.join(report.removed)}")
+        best = report.recommended
+        if best is None:
+            console.write("No model was fast enough and finished both tests.")
+            return 1
+        if best == report.current:
+            console.write(f"Recommendation: keep {best}.")
+            return 0
+        console.write(f"Recommendation: {best}.")
+        if confirm(f"Use {best} as your main model now?"):
+            return use_model(best, "chat", settings, client, catalog, console, args)
+        console.write(f"Switch later with: beyondme models use {best}")
+        return 0
+    return 1
+
+
+def use_model(name: str, role: str, settings: Settings, client: ChatModel, catalog: Catalog,
+              console: Console, args: argparse.Namespace) -> int:
+    installed: set[str] = set()
+    if role != "speech":
+        try:
+            installed = set(client.list_models())
+        except LLMError as exc:
+            console.write(f"Error: {exc}")
+            return 1
+    sizes = {m.name: m.download_gb for m in catalog.models}
+    ok, message = switch_model(settings, installed, name, role, config_path(args.config), sizes)
+    console.write(message)
+    return 0 if ok else 1
 
 
 def voice_command(args: argparse.Namespace, settings: Settings, console: Console,

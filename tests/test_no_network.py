@@ -166,6 +166,7 @@ def test_internet_access_is_kept_in_one_module():
                    and path.name != "online.py")
     assert users == ["src/beyondme/cli.py"]
     cli = (ROOT / "src" / "beyondme" / "cli.py").read_text(encoding="utf-8")
-    assert cli.count("online.download(") == 1  # only in `beyondme voice setup`, after asking
+    # only `beyondme voice setup` (after asking) and `beyondme models catalog --update`
+    assert sorted(re.findall(r"online\.(\w+)\(", cli)) == ["download", "update_catalog"]
     online_source = (ROOT / "src" / "beyondme" / "online.py").read_text(encoding="utf-8")
     assert "http://" not in online_source.replace('"http://"', "")  # downloads use HTTPS only
