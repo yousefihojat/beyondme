@@ -59,13 +59,18 @@ def default_gpu_limit(memory_gb: float) -> float:
     return memory_gb * (2 / 3 if memory_gb <= 36 else 0.75)
 
 
+def free_disk_gb(models_dir: Path | None = None) -> float:
+    """Free space (GB) on the disk where Ollama keeps its models."""
+    path = models_dir or Path(os.environ.get("OLLAMA_MODELS", "~/.ollama/models")).expanduser()
+    while not path.exists() and path != path.parent:
+        path = path.parent
+    return shutil.disk_usage(path).free / GB
+
+
 def detect(models_dir: Path | None = None, run: Callable[..., subprocess.CompletedProcess] = subprocess.run,
            system: str | None = None) -> Machine:
     system = system or platform.system()
-    disk_path = models_dir or Path(os.environ.get("OLLAMA_MODELS", "~/.ollama/models")).expanduser()
-    while not disk_path.exists() and disk_path != disk_path.parent:
-        disk_path = disk_path.parent
-    free_disk = shutil.disk_usage(disk_path).free / GB
+    free_disk = free_disk_gb(models_dir)
 
     if system == "Darwin":
         chip = _sysctl("machdep.cpu.brand_string", run) or platform.processor() or "Mac"

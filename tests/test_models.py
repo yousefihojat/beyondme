@@ -210,7 +210,8 @@ def make_audition(tmp_path, fake, table, catalog_models=(), free_disk=500):
     catalog = Catalog(1, "2026-12-15", tuple(catalog_models), "test")
     bench, documents = scores(table)
     machine = replace(M2_PRO, free_disk_gb=free_disk)
-    return Audition(settings, fake, catalog, machine, log=lambda text: None, bench=bench, documents=documents)
+    return Audition(settings, fake, catalog, machine, log=lambda text: None, bench=bench, documents=documents,
+                    free_disk=lambda: free_disk)
 
 
 def test_audition_downloads_tests_and_cleans_up(tmp_path):
@@ -273,7 +274,8 @@ def test_models_api_suggests_tests_and_switches(tmp_path):
     bench, documents = scores(table)
 
     def factory(settings, client, catalog, machine, log):
-        return Audition(settings, fake, catalog, machine, log=log, bench=bench, documents=documents)
+        return Audition(settings, fake, catalog, machine, log=log, bench=bench, documents=documents,
+                        free_disk=lambda: 500)
 
     app = create_app(settings, lambda s: fake, "tok", config_file=config, detect_machine=lambda: M2_PRO,
                      audition_factory=factory)

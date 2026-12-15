@@ -23,7 +23,7 @@ from beyondme.advisor import DISK_MARGIN_GB, Catalog, assess
 from beyondme.config import Settings
 from beyondme.evaluation import model_bench, rag_eval
 from beyondme.llm import LLMError, OllamaClient
-from beyondme.machine import Machine
+from beyondme.machine import Machine, free_disk_gb
 
 MIN_TOKENS_PER_SECOND = 8.0  # slower than this feels broken in a chat
 Log = Callable[[str], None]
@@ -90,8 +90,10 @@ def recommend(results: list[Result], current: str) -> str | None:
 class Audition:
     def __init__(self, settings: Settings, client: OllamaClient, catalog: Catalog, machine: Machine,
                  log: Log = print, bench: Callable[..., dict[str, Any]] | None = None,
-                 documents: Callable[..., dict[str, Any]] | None = None) -> None:
+                 documents: Callable[..., dict[str, Any]] | None = None,
+                 free_disk: Callable[[], float] = free_disk_gb) -> None:
         self.settings, self.client, self.catalog, self.machine, self.log = settings, client, catalog, machine, log
+        self.free_disk = free_disk  # measured again before each download
         self.folder = settings.data_dir / "auditions"
         self._bench = bench or self._run_benchmark
         self._documents = documents or self._run_documents
@@ -193,8 +195,7 @@ class Audition:
                     continue
             if name not in installed:
                 size = entry.download_gb if entry else 0
-                free = shutil.disk_usage(self.settings.data_dir if self.settings.data_dir.exists()
-                                         else Path.home()).free / 1e9
+                free = self.free_disk()
                 if entry and free < size + DISK_MARGIN_GB:
                     skipped[name] = f"needs {size + DISK_MARGIN_GB:.0f} GB free disk, {free:.0f} GB free"
                     continue
