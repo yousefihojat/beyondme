@@ -29,3 +29,13 @@ jobs:
         run: uv sync --group dev --locked
       - name: Unit tests, including the no-network proof
         run: uv run --group dev pytest -q
+
+  macos-app:
+    name: macOS menu-bar app (Swift)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: swift build --package-path macos
+      - name: Unit tests
+        run: swift test --package-path macos

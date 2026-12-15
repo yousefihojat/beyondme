@@ -147,7 +147,10 @@ def test_guard_catches_outside_connections(network_guard):
 def test_source_code_contains_no_outside_addresses():
     allowed = re.compile(r"https?://(127\.0\.0\.1|localhost|\[::1\]|192\.168\.|10\.|homeserver\.local)")
     offenders = []
-    for path in [*(ROOT / "src").rglob("*.py"), *(ROOT / "src").rglob("*.js"), *(ROOT / "src").rglob("*.html")]:
+    sources = [*(ROOT / "src").rglob("*.py"), *(ROOT / "src").rglob("*.js"), *(ROOT / "src").rglob("*.html"),
+               *(ROOT / "macos" / "Sources").rglob("*.swift")]
+    assert any(p.suffix == ".swift" for p in sources), "the menu-bar app sources were not found"
+    for path in sources:
         for match in re.finditer(r"https?://[^\s\"'`)>]+", path.read_text(encoding="utf-8")):
             if not allowed.match(match[0]):
                 offenders.append(f"{path.relative_to(ROOT)}: {match[0]}")
