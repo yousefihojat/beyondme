@@ -239,9 +239,9 @@ final class ChatViewModel {
         }
     }
 
-    func openWebApp() {
+    func openWebApp(tab: String? = nil) {
         guard let client else { return }
-        NSWorkspace.shared.open(client.webAppLink())
+        NSWorkspace.shared.open(client.webAppLink(tab: tab))
     }
 
     func savePreferences(_ new: Preferences) async {

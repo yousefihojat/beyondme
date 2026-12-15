@@ -57,7 +57,9 @@ struct ChatView: View {
             Menu {
                 Button("New chat", action: model.newChat).keyboardShortcut("n")
                 Button("Add documents...", action: model.chooseFiles)
-                Button("Open web app", action: model.openWebApp).disabled(!model.connection.isConnected)
+                Button("Open web app") { model.openWebApp() }.disabled(!model.connection.isConnected)
+                Button("Models...") { model.openWebApp(tab: "models") }.disabled(!model.connection.isConnected)
+                    .help("Suggest, test and switch models for this Mac")
                 Divider()
                 Button(model.showSettings ? "Back to chat" : "Settings...") { model.showSettings.toggle() }
                     .keyboardShortcut(",")

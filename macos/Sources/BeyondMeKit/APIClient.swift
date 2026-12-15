@@ -171,10 +171,11 @@ public struct APIClient: Sendable {
     }
 
     /// The link that opens the web app in a browser and pairs it (the token stays in the fragment).
-    public func webAppLink() -> URL {
+    /// `tab` opens one part of the page, for example "models".
+    public func webAppLink(tab: String? = nil) -> URL {
         var components = URLComponents(url: baseURL, resolvingAgainstBaseURL: false)!
         components.path = "/"
-        components.fragment = "token=\(token)"
+        components.fragment = "token=\(token)" + (tab.map { "&tab=\($0)" } ?? "")
         return components.url!
     }
 }

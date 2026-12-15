@@ -146,5 +146,6 @@ final class StubProtocol: URLProtocol, @unchecked Sendable {
         let link = client.webAppLink()
         #expect(link.absoluteString == "http://127.0.0.1:8765/#token=tok-123")
         #expect(link.query() == nil)
+        #expect(client.webAppLink(tab: "models").absoluteString == "http://127.0.0.1:8765/#token=tok-123&tab=models")
     }
 }

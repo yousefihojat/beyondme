@@ -82,3 +82,15 @@ dialog .close { float: right; }
   .drawer.open { transform: none; box-shadow: 0 0 40px rgba(0, 0, 0, .3); }
   .toggles { gap: 6px; font-size: .78rem; }
 }
+
+/* model manager */
+.model { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; margin: 6px 0; }
+.model .name { font-weight: 600; }
+.model .why { font-size: .85rem; color: var(--muted); margin-top: 2px; }
+.model .actions { display: flex; gap: 8px; align-items: center; margin-top: 6px; font-size: .85rem; }
+.model.current { border-color: var(--accent, #db2777); }
+.role-title { margin: 14px 0 4px; font-size: .9rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.upgrade { background: var(--bg); border-radius: 10px; padding: 8px 10px; margin: 6px 0; font-size: .9rem; }
+.log { max-height: 220px; overflow: auto; background: var(--bg); padding: 8px; border-radius: 10px; white-space: pre-wrap; }
+.report-table { width: 100%; border-collapse: collapse; font-size: .85rem; margin: 8px 0; }
+.report-table th, .report-table td { text-align: left; padding: 3px 4px; border-bottom: 1px solid var(--line); }

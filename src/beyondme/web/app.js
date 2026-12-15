@@ -315,6 +315,115 @@ function encodeWav(samples, rate) {
   return new Blob([buffer], { type: "audio/wav" });
 }
 
+// ---- model manager ---------------------------------------------------------------------------
+
+const ROLE_NAMES = { chat: "Main model", think: "Thinking model", vision: "Reading photos and scans" };
+let modelsPoll = null;
+
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+async function loadModels() {
+  const data = await api("/api/models");
+  $("models-machine").textContent = `This computer: ${data.machine}. Catalogue from ${data.catalog.updated}.`;
+  const upgrades = $("models-upgrades"); upgrades.replaceChildren();
+  for (const u of data.upgrades) {
+    upgrades.append(el("div", "upgrade", `${ROLE_NAMES[u.role] || u.role}: ${u.name} may be better than ${u.current} (+${u.gain} expected quality).`));
+  }
+  const roles = $("models-roles"); roles.replaceChildren();
+  const seen = new Set();
+  for (const [role, fits] of Object.entries(data.suggestions)) {
+    roles.append(el("div", "role-title", `${ROLE_NAMES[role] || role} - now ${data.current[role]}`));
+    for (const fit of fits) {
+      const card = el("div", "model" + (fit.name === data.current[role] ? " current" : ""));
+      card.append(el("div", "name", `${fit.label} · quality ${fit.measured ? "" : "~"}${fit.quality}`));
+      card.append(el("div", "why", fit.explain));
+      if (fit.note) card.append(el("div", "why", fit.note));
+      const actions = el("div", "actions");
+      if (fit.installed && fit.name !== data.current[role]) {
+        const use = el("button", "", "Use");
+        use.addEventListener("click", () => useModel(fit.name, role));
+        actions.append(use);
+      }
+      if (!seen.has(fit.name) && fit.name !== data.current.chat && (fit.installed || fit.disk_ok)) {
+        const label = el("label");
+        const box = el("input"); box.type = "checkbox"; box.className = "try-box"; box.value = fit.name;
+        box.addEventListener("change", updateTryButton);
+        label.append(box, ` test${fit.installed ? "" : ` (${fit.download_gb} GB download)`}`);
+        actions.append(label);
+        seen.add(fit.name);
+      }
+      card.append(actions);
+      roles.append(card);
+    }
+  }
+  updateTryButton();
+  showAudition(data.audition);
+}
+
+function updateTryButton() {
+  const chosen = [...document.querySelectorAll(".try-box:checked")];
+  $("models-try").disabled = chosen.length === 0 || chosen.length > 3 || Boolean(modelsPoll);
+  $("models-try").textContent = chosen.length > 3 ? "Choose at most 3" : "Test selected models";
+}
+
+async function useModel(name, role) {
+  try {
+    const result = await api("/api/models/use", jsonBody({ name, role }));
+    alert(result.message);
+    loadModels(); loadStatus();
+  } catch (error) { alert(error.message); }
+}
+
+async function startAudition() {
+  const names = [...document.querySelectorAll(".try-box:checked")].map((b) => b.value);
+  try {
+    showAudition(await api("/api/models/audition", jsonBody({ names })));
+  } catch (error) { alert(error.message); }
+}
+
+function showAudition(state) {
+  const log = $("models-log");
+  log.hidden = !(state.running || state.log.length);
+  log.textContent = state.log.join("\n");
+  log.scrollTop = log.scrollHeight;
+  const report = $("models-report"); report.replaceChildren();
+  if (state.error) report.append(el("p", "muted", `The test stopped: ${state.error}`));
+  if (state.report) {
+    const table = el("table", "report-table");
+    const head = el("tr");
+    for (const title of ["Model", "Benchmark", "Documents", "Speed", "Score"]) head.append(el("th", "", title));
+    table.append(head);
+    for (const r of [...state.report.results].sort((a, b) => b.score - a.score)) {
+      const row = el("tr");
+      const mark = r.model === state.report.recommended ? " ★" : r.model === state.report.current ? " (now)" : "";
+      const cells = r.error ? [r.model + mark, `error: ${r.error}`, "", "", ""] :
+        [r.model + mark, r.benchmark, r.documents, r.tokens_per_second ? `${Math.round(r.tokens_per_second)} tok/s` : "?", String(Math.round(r.score))];
+      for (const cell of cells) row.append(el("td", "", cell));
+      table.append(row);
+    }
+    report.append(table);
+    for (const [name, reason] of Object.entries(state.report.skipped)) report.append(el("p", "muted small", `Skipped ${name}: ${reason}`));
+    const best = state.report.recommended;
+    if (best && best !== state.report.current) {
+      const use = el("button", "primary", `Use ${best} as the main model`);
+      use.addEventListener("click", () => useModel(best, "chat"));
+      report.append(use);
+    } else if (best) {
+      report.append(el("p", "", `Recommendation: keep ${best}.`));
+    }
+  }
+  clearTimeout(modelsPoll); modelsPoll = null;
+  if (state.running) {
+    modelsPoll = setTimeout(async () => { modelsPoll = null; try { showAudition(await api("/api/models/audition")); } catch (_) { /* retry on next open */ } }, 3000);
+  }
+  updateTryButton();
+}
+
 // ---- drawer, tabs, pairing ----------------------------------------------------------------
 
 const closeDrawer = () => $("drawer").classList.remove("open");
@@ -331,7 +440,9 @@ async function pair(token) {
 }
 
 async function start() {
-  const fromLink = new URLSearchParams(location.hash.slice(1)).get("token");
+  const params = new URLSearchParams(location.hash.slice(1));
+  const fromLink = params.get("token");
+  const openTab = params.get("tab");
   if (fromLink) {
     history.replaceState(null, "", location.pathname);  // keep the code out of the address bar
     try { await pair(fromLink); } catch (error) { showPairing(error.message); return; }
@@ -339,6 +450,10 @@ async function start() {
   try { await loadStatus(); } catch (_) { return; }
   $("pair").hidden = true; $("app").hidden = false;
   loadChats(); loadDocuments(); loadMemories();
+  if (openTab) {  // e.g. the menu-bar app's "Models..." opens this tab
+    document.querySelector(`.tab[data-tab="${CSS.escape(openTab)}"]`)?.click();
+    $("drawer").classList.add("open");
+  }
 }
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -370,8 +485,10 @@ document.addEventListener("DOMContentLoaded", () => {
   });
   document.querySelectorAll(".tab").forEach((tab) => tab.addEventListener("click", () => {
     document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("active", t === tab));
-    for (const name of ["chats", "docs", "memories"]) $(`tab-${name}`).hidden = name !== tab.dataset.tab;
+    for (const name of ["chats", "docs", "memories", "models"]) $(`tab-${name}`).hidden = name !== tab.dataset.tab;
+    if (tab.dataset.tab === "models") loadModels().catch((error) => { $("models-machine").textContent = error.message; });
   }));
+  $("models-try").addEventListener("click", startAudition);
   $("messages").addEventListener("click", (e) => {
     const target = e.target.closest(".cite");
     if (target?.dataset.doc) showDocument(target.dataset.doc);

@@ -16,7 +16,9 @@ import os
 import secrets
 import shutil
 import tempfile
+import threading
 from collections.abc import Callable, Iterator
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
@@ -26,12 +28,16 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from beyondme import __version__
+from beyondme.advisor import Fit, current_models, load_catalog, suggest, upgrades
 from beyondme.assistant import make_session, tool_summary
+from beyondme.audition import Audition
 from beyondme.config import Settings
+from beyondme.configfile import ROLE_KEYS, config_path, switch_model
 from beyondme.documents import Document, DocumentStore
 from beyondme.history import HistoryStore
 from beyondme.ingest import Ingestor
 from beyondme.llm import ChatModel, LLMError
+from beyondme.machine import Machine, detect
 from beyondme.memory import MemoryStore
 from beyondme.rag import cited_chats, cited_ids
 from beyondme.search import search
@@ -72,6 +78,54 @@ class MemoryRequest(BaseModel):
     text: str = Field(min_length=1, max_length=2_000)
 
 
+class AuditionRequest(BaseModel):
+    names: list[str] = Field(min_length=1, max_length=3)
+    keep: bool = False
+
+
+class UseModelRequest(BaseModel):
+    name: str = Field(min_length=1, max_length=200)
+    role: str = "chat"
+
+
+class AuditionJob:
+    """One model audition at a time, run in the background; the page polls its log."""
+
+    def __init__(self) -> None:
+        self.lock = threading.Lock()
+        self.thread: threading.Thread | None = None
+        self.log: list[str] = []
+        self.report: dict[str, Any] | None = None
+        self.error: str | None = None
+
+    @property
+    def running(self) -> bool:
+        return self.thread is not None and self.thread.is_alive()
+
+    def start(self, work: Callable[[Callable[[str], None]], dict[str, Any]]) -> bool:
+        with self.lock:
+            if self.running:
+                return False
+            self.log, self.report, self.error = [], None, None
+
+            def run() -> None:
+                try:
+                    self.report = work(self.add)
+                except Exception as exc:  # noqa: BLE001 - shown to the user, never crashes the server
+                    self.error = str(exc)[:300]
+
+            self.thread = threading.Thread(target=run, name="beyondme-audition", daemon=True)
+            self.thread.start()
+            return True
+
+    def add(self, line: str) -> None:
+        self.log.append(line.strip("\n"))
+        del self.log[:-300]
+
+    def state(self) -> dict[str, Any]:
+        return {"running": self.running, "log": self.log[-80:], "report": self.report, "error": self.error}
+
+
 def _document_json(doc: Document) -> dict[str, Any]:
     return {"id": doc.id, "type": doc.doc_type, "title": doc.title, "date": doc.doc_date, "date_iso": doc.doc_date_iso,
             "expiry": doc.expiry_date_iso, "total": doc.total, "currency": doc.currency, "issuer": doc.issuer,
@@ -80,7 +134,9 @@ def _document_json(doc: Document) -> dict[str, Any]:
 
 def create_app(settings: Settings, client_factory: Callable[[Settings], ChatModel], token: str,
                allowed_hosts: set[str] | None = None, secure_cookie: bool = False,
-               transcriber: Transcriber | None = None) -> FastAPI:
+               transcriber: Transcriber | None = None, config_file: Path | None = None,
+               detect_machine: Callable[[], Machine] | None = None,
+               audition_factory: Callable[..., Audition] | None = None) -> FastAPI:
     app = FastAPI(title="BeyondMe", version=__version__, docs_url=None, redoc_url=None, openapi_url=None)
     client = client_factory(settings)
     transcriber = transcriber or Transcriber(settings)
@@ -292,6 +348,74 @@ def create_app(settings: Settings, client_factory: Callable[[Settings], ChatMode
             except VoiceUnavailable as exc:
                 raise HTTPException(status_code=422, detail=str(exc)) from exc
         return {"text": result.text, "language": result.language}
+
+    audition_job = AuditionJob()
+    detect_machine = detect_machine or (lambda: detect())
+    audition_factory = audition_factory or Audition
+
+    def installed_models() -> set[str]:
+        try:
+            return set(client.list_models())
+        except LLMError:
+            return set()
+
+    def fit_json(fit: Fit, machine: Machine) -> dict[str, Any]:
+        m = fit.model
+        return {"name": m.name, "label": m.label, "quality": m.quality, "measured": m.quality_basis == "measured",
+                "verdict": fit.verdict, "installed": fit.installed, "disk_ok": fit.disk_ok,
+                "download_gb": m.download_gb, "tokens_per_second": fit.tokens_per_second,
+                "explain": fit.explain(machine), "note": m.note}
+
+    @app.get("/api/models", dependencies=auth)
+    def models_overview() -> dict[str, Any]:
+        catalog, machine, have = load_catalog(settings), detect_machine(), installed_models()
+        return {
+            "machine": machine.describe(),
+            "current": current_models(settings),
+            "installed": sorted(have),
+            "catalog": {"updated": catalog.updated, "source": catalog.source},
+            "suggestions": {role: [fit_json(f, machine) for f in suggest(catalog, machine, have, role)]
+                            for role in ("chat", "think", "vision")},
+            "upgrades": [{"role": u.role, "current": u.current, "name": u.better.model.name, "gain": u.gain}
+                         for u in upgrades(catalog, machine, settings, have)],
+            "audition": audition_job.state(),
+        }
+
+    @app.post("/api/models/audition", dependencies=auth)
+    def start_audition(body: AuditionRequest) -> dict[str, Any]:
+        catalog, machine = load_catalog(settings), detect_machine()
+
+        def work(log: Callable[[str], None]) -> dict[str, Any]:
+            audition = audition_factory(settings, client, catalog, machine, log=log)
+            # The user chose the candidates on the page, which shows their download sizes.
+            report = audition.run(body.names, keep=body.keep, confirm=lambda question: True)
+            return {"table": report.table(), "recommended": report.recommended, "current": report.current,
+                    "removed": report.removed, "skipped": report.skipped,
+                    "results": [{"model": r.model, "benchmark": r.benchmark, "documents": r.documents,
+                                 "tokens_per_second": r.tokens_per_second, "score": r.score, "error": r.error}
+                                for r in report.results]}
+
+        if not audition_job.start(work):
+            raise HTTPException(status_code=409, detail="an audition is already running")
+        return audition_job.state()
+
+    @app.get("/api/models/audition", dependencies=auth)
+    def audition_state() -> dict[str, Any]:
+        return audition_job.state()
+
+    @app.post("/api/models/use", dependencies=auth)
+    def use_model(body: UseModelRequest) -> dict[str, Any]:
+        nonlocal settings
+        if body.role not in ROLE_KEYS:
+            raise HTTPException(status_code=400, detail=f"unknown role {body.role!r}")
+        if audition_job.running:
+            raise HTTPException(status_code=409, detail="wait until the audition has finished")
+        path = config_file or config_path()
+        ok, message = switch_model(settings, installed_models(), body.name, body.role, path)
+        if not ok:
+            raise HTTPException(status_code=400, detail=message)
+        settings = replace(settings, **{ROLE_KEYS[body.role]: body.name})  # used from the next answer on
+        return {"message": message, "current": current_models(settings)}
 
     @app.get("/api/search", dependencies=auth)
     def search_documents(q: str, k: int = 8) -> list[dict[str, Any]]:

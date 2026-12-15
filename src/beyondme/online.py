@@ -88,3 +88,36 @@ def download(item: Download, target: Path, progress: Callable[[int, int], None] 
         partial.unlink(missing_ok=True)
         if own_client:
             client.close()
+
+
+# The model catalogue, as published in the project's public repository.
+CATALOG_URL = "https://raw.githubusercontent.com/yousefihojat/beyondme/main/src/beyondme/data/models.json"
+MAX_CATALOG_BYTES = 1_000_000
+
+
+def update_catalog(target: Path, client: httpx.Client | None = None) -> Path:
+    """Downloads the newest model catalogue and saves it after checking that it is valid."""
+    from beyondme.advisor import CatalogError, parse_catalog
+
+    own_client = client is None
+    client = client or httpx.Client(follow_redirects=True, timeout=30.0)
+    try:
+        response = client.get(CATALOG_URL)
+        if response.status_code != 200:
+            raise DownloadError(f"{CATALOG_URL} answered HTTP {response.status_code}")
+        if len(response.content) > MAX_CATALOG_BYTES:
+            raise DownloadError("the catalogue is unexpectedly large - not saved")
+        try:
+            parse_catalog(response.json(), CATALOG_URL)
+        except (CatalogError, ValueError) as exc:
+            raise DownloadError(f"the downloaded catalogue is not valid - not saved ({exc})") from exc
+        target.parent.mkdir(parents=True, exist_ok=True)
+        partial = target.with_name(target.name + ".part")
+        partial.write_bytes(response.content)
+        os.replace(partial, target)
+        return target
+    except httpx.HTTPError as exc:
+        raise DownloadError(f"catalogue download failed: {exc}") from exc
+    finally:
+        if own_client:
+            client.close()
