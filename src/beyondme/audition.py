@@ -193,7 +193,7 @@ class Audition:
                 if fit.verdict in ("too-big", "wrong-engine"):
                     skipped[name] = fit.explain(self.machine)
                     continue
-            if name not in installed:
+            if name not in installed and f"{name}:latest" not in installed:  # Ollama adds ":latest"
                 size = entry.download_gb if entry else 0
                 free = self.free_disk()
                 if entry and free < size + DISK_MARGIN_GB:

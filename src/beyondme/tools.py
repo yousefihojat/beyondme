@@ -95,7 +95,12 @@ def days_between(start: str, end: str, *, today: dt.date) -> dict[str, Any]:
     a, b = _date(start, today), _date(end, today)
     days = (b - a).days
     return {"start": _describe_date(a), "end": _describe_date(b), "days": days,
-            "weeks_and_days": f"{abs(days) // 7} weeks and {abs(days) % 7} days"}
+            "weeks_and_days": _weeks_and_days(abs(days))}
+
+
+def _weeks_and_days(days: int) -> str:
+    weeks, rest = divmod(days, 7)
+    return f"{weeks} week{'s' * (weeks != 1)} and {rest} day{'s' * (rest != 1)}"
 
 
 def add_days(date: str, days: int, *, today: dt.date) -> dict[str, Any]:

@@ -1,0 +1,1882 @@
+{
+ "today": "2026-11-20",
+ "questions": [
+  {
+   "id": "en-passport-number",
+   "lang": "en",
+   "question": "What is my passport number?",
+   "check": {
+    "type": "contains_any",
+    "any": [
+     "c7xk29l84"
+    ]
+   },
+   "sources": [
+    "passport_de.md"
+   ]
+  },
+  {
+   "id": "en-passport-expiry",
+   "lang": "en",
+   "question": "When does my passport expire?",
+   "check": {
+    "type": "contains_any",
+    "any": [
+     "22.06.2028",
+     "2028-06-22",
+     "june 22, 2028",
+     "22 june 2028",
+     "22/06/2028"
+    ]
+   },
+   "sources": [
+    "passport_de.md"
+   ]
+  },
+  {
+   "id": "en-passport-days",
+   "lang": "en",
+   "question": "How many days are left until my passport expires?",
+   "check": {
+    "type": "number",
+    "value": 580,
+    "max_numbers": 12
+   },
+   "sources": [
+    "passport_de.md"
+   ],
+   "tools": [
+    "days_between|deadlines"
+   ]
+  },
+  {
+   "id": "en-gym-fee",
+   "lang": "en",
+   "question": "How much is my monthly gym fee?",
+   "check": {
+    "type": "number",
+    "value": 39.9,
+    "max_numbers": 12
+   },
+   "sources": [
+    "contract_en_fitwell_gym.md"
+   ]
+  },
+  {
+   "id": "en-gym-cancel",
+   "lang": "en",
+   "question": "Until when can I cancel my gym membership?",
+   "check": {
+    "type": "contains_any",
+    "any": [
+     "2027-08-03",
+     "03.08.2027",
+     "august 3, 2027",
+     "3 august 2027",
+     "aug 3"
+    ]
+   },
+   "sources": [
+    "contract_en_fitwell_gym.md"
+   ]
+  },
+  {
+   "id": "en-gym-total",
+   "lang": "en",
+   "question": "What will the gym cost me for the whole minimum term, including the registration fee?",
+   "check": {
+    "type": "number",
+    "value": 507.8,
+    "max_numbers": 12
+   },
+   "sources": [
+    "contract_en_fitwell_gym.md"
+   ],
+   "tools": [
+    "calculate"
+   ]
+  },
+  {
+   "id": "en-internet-due",
+   "lang": "en",
+   "question": "When is my internet bill due?",
+   "check": {
+    "type": "contains_any",
+    "any": [
+     "2026-11-28",
+     "28.11.2026",
+     "november 28",
+     "28 november"
+    ]
+   },
+   "sources": [
+    "invoice_en_skylink_fiber.md"
+   ]
+  },
+  {
+   "id": "en-internet-amount",
+   "lang": "en",
+   "question": "How much is my SkyLink invoice for November?",
+   "check": {
+    "type": "number",
+    "value": 44.99,
+    "max_numbers": 12
+   },
+   "sources": [
+    "invoice_en_skylink_fiber.md"
+   ]
+  },
+  {
+   "id": "en-skylink-customer",
+   "lang": "en",
+   "question": "What's my customer number at SkyLink?",
+   "check": {
+    "type": "contains_any",
+    "any": [
+     "sl-220931"
+    ]
+   },
+   "sources": [
+    "invoice_en_skylink_fiber.md"
+   ]
+  },
+  {
+   "id": "en-books-items",
+   "lang": "en",
+   "question": "What did I buy at Riverside Books?",
+   "check": {
+    "type": "contains_any",
+    "any": [
+     "quiet garden",
+     "map",
+     "notebook"
+    ]
+   },
+   "sources": [
+    "receipt_en_riverside_books.md"
+   ]
+  },
+  {
+   "id": "en-books-total",
+   "lang": "en",
+   "question": "How much did I pay at the bookstore in Portland?",
+   "check": {
+    "type": "number",
+    "value": 34.9,
+    "max_numbers": 12
+   },
+   "sources": [
+    "receipt_en_riverside_books.md"
+   ]
+  },
+  {
+   "id": "en-coffee-items",
+   "lang": "en",
+   "question": "What did I order at Harbour Coffee?",
+   "check": {
+    "type": "contains_any",
+    "any": [
+     "flat white",
+     "cappuccino",
+     "croissant"
+    ]
+   },
+   "sources": [
+    "receipt_en_harbour_coffee.md"
+   ]
+  },
+  {
+   "id": "en-spend-october",
+   "lang": "en",
+   "question": "How much did I spend in October 2026?",
+   "check": {
+    "type": "contains_all",
+    "all": [
+     [
+      "268.85",
+      "268,85",
+      "268٫85"
+     ],
+     [
+      "34.90",
+      "34.9",
+      "34,90",
+      "34٫90"
+     ]
+    ]
+   },
+   "sources": [
+    "receipt_de_linden_apotheke.md",
+    "invoice_de_autohaus_berger.md",
+    "receipt_en_riverside_books.md"
+   ],
+   "tools": [
+    "spending"
+   ]
+  },
+  {
+   "id": "en-spend-november",
+   "lang": "en",
+   "question": "How much have I spent so far this month?",
+   "check": {
+    "type": "contains_all",
+    "all": [
+     [
+      "144.94",
+      "144,94",
+      "144٫94"
+     ],
+     [
+      "180,000",
+      "180000",
+      "180.000",
+      "180٬000"
+     ]
+    ]
+   },
+   "sources": [
+    "receipt_de_baumarkt_hoffmann_1.md",
+    "receipt_de_baumarkt_hoffmann_2.md",
+    "receipt_en_harbour_coffee.md",
+    "invoice_en_skylink_fiber.md",
+    "receipt_fa_golestan_bakery.md"
+   ],
+   "tools": [
+    "spending"
+   ]
+  },
+  {
+   "id": "en-spend-hardware",
+   "lang": "en",
+   "question": "How much did I spend at Baumarkt Hoffmann in 2026?",
+   "check": {
+    "type": "number",
+    "value": 87.35,
+    "max_numbers": 12
+   },
+   "sources": [
+    "receipt_de_baumarkt_hoffmann_1.md",
+    "receipt_de_baumarkt_hoffmann_2.md"
+   ],
+   "tools": [
+    "spending"
+   ]
+  },
+  {
+   "id": "en-car-service",
+   "lang": "en",
+   "question": "What did the car service at Autohaus Berger cost?",
+   "check": {
+    "type": "number",
+    "value": 245,
+    "max_numbers": 12
+   },
+   "sources": [
+    "invoice_de_autohaus_berger.md"
+   ]
+  },
+  {
+   "id": "en-car-tuv",
+   "lang": "en",
+   "question": "When is my car's next TÜV inspection due?",
+   "check": {
+    "type": "contains_any",
+    "any": [
+     "05/2027",
+     "may 2027",
+     "2027-05"
+    ]
+   },
+   "sources": [
+    "invoice_de_autohaus_berger.md"
+   ]
+  },
+  {
+   "id": "en-kk-deadline",
+   "lang": "en",
+   "question": "Until when do I have to send the dental check-up certificate to my health insurance?",
+   "check": {
+    "type": "contains_any",
+    "any": [
+     "10.12.2026",
+     "2026-12-10",
+     "december 10",
+     "10 december",
+     "10. dezember",
+     "1405/09/19",
+     "10 دسامبر",
+     "2026/12/10"
+    ]
+   },
+   "sources": [
+    "letter_de_nordsee_krankenkasse.md"
+   ]
+  },
+  {
+   "id": "en-kk-days",
+   "lang": "en",
+   "question": "How many days are left until the deadline in my health insurance letter?",
+   "check": {
+    "type": "number",
+    "value": 20,
+    "max_numbers": 12
+   },
+   "sources": [
+    "letter_de_nordsee_krankenkasse.md"
+   ],
+   "tools": [
+    "days_between|deadlines"
+   ]
+  },
+  {
+   "id": "en-home-premium",
+   "lang": "en",
+   "question": "What is the yearly premium of my home insurance in Tehran?",
+   "check": {
+    "type": "number",
+    "value": 8500000,
+    "max_numbers": 12
+   },
+   "sources": [
+    "insurance_fa_arman_home.md"
+   ]
+  },
+  {
+   "id": "en-home-earthquake",
+   "lang": "en",
+   "question": "Does my home insurance cover earthquakes?",
+   "check": {
+    "type": "contains_any",
+    "any": [
+     "not cover",
+     "doesn't cover",
+     "does not cover",
+     "not covered",
+     "excluded",
+     "isn't covered"
+    ]
+   },
+   "sources": [
+    "insurance_fa_arman_home.md"
+   ]
+  },
+  {
+   "id": "en-deadlines-month",
+   "lang": "en",
+   "question": "Which of my documents have a deadline in the next 30 days?",
+   "check": {
+    "type": "contains_any",
+    "any": [
+     "10.12.2026",
+     "2026-12-10",
+     "december 10",
+     "10 december",
+     "10. dezember",
+     "1405/09/19",
+     "10 دسامبر",
+     "2026/12/10",
+     "nordsee",
+     "health insurance"
+    ]
+   },
+   "sources": [
+    "letter_de_nordsee_krankenkasse.md"
+   ],
+   "tools": [
+    "deadlines"
+   ]
+  },
+  {
+   "id": "en-missing-eye-doctor",
+   "lang": "en",
+   "question": "When is my next eye doctor appointment?",
+   "check": {
+    "type": "contains_any",
+    "any": [
+     "not find",
+     "couldn't find",
+     "could not find",
+     "no information",
+     "don't have",
+     "do not have",
+     "no record",
+     "not mentioned",
+     "no document",
+     "doesn't",
+     "does not",
+     "not in your"
+    ],
+    "lang": "en"
+   },
+   "sources": []
+  },
+  {
+   "id": "en-missing-salary",
+   "lang": "en",
+   "question": "How much is my monthly salary?",
+   "check": {
+    "type": "contains_any",
+    "any": [
+     "not find",
+     "couldn't find",
+     "could not find",
+     "no information",
+     "don't have",
+     "do not have",
+     "no record",
+     "not mentioned",
+     "no document",
+     "doesn't",
+     "does not",
+     "not in your"
+    ],
+    "lang": "en"
+   },
+   "sources": []
+  },
+  {
+   "id": "en-missing-electricity",
+   "lang": "en",
+   "question": "Who is my electricity provider?",
+   "check": {
+    "type": "contains_any",
+    "any": [
+     "not find",
+     "couldn't find",
+     "could not find",
+     "no information",
+     "don't have",
+     "do not have",
+     "no record",
+     "not mentioned",
+     "no document",
+     "doesn't",
+     "does not",
+     "not in your"
+    ],
+    "lang": "en"
+   },
+   "sources": []
+  },
+  {
+   "id": "en-general-boiling",
+   "lang": "en",
+   "question": "What is the boiling point of water at sea level in Celsius? Just the number.",
+   "check": {
+    "type": "number",
+    "value": 100,
+    "max_numbers": 3
+   },
+   "sources": [],
+   "no_retrieval": true
+  },
+  {
+   "id": "en-general-austen",
+   "lang": "en",
+   "question": "Who wrote 'Pride and Prejudice'?",
+   "check": {
+    "type": "contains_any",
+    "any": [
+     "austen"
+    ]
+   },
+   "sources": [],
+   "no_retrieval": true
+  },
+  {
+   "id": "en-general-translate",
+   "lang": "en",
+   "question": "Translate 'good morning' into German.",
+   "check": {
+    "type": "contains_any",
+    "any": [
+     "guten morgen"
+    ]
+   },
+   "sources": [],
+   "no_retrieval": true
+  },
+  {
+   "id": "en-calc-percent",
+   "lang": "en",
+   "question": "What is 17.5% of 2,340?",
+   "check": {
+    "type": "number",
+    "value": 409.5,
+    "max_numbers": 12
+   },
+   "sources": [],
+   "tools": [
+    "calculate"
+   ],
+   "no_retrieval": true
+  },
+  {
+   "id": "en-calc-split",
+   "lang": "en",
+   "question": "Split a dinner bill of 186.40 EUR between 4 people. How much does each pay?",
+   "check": {
+    "type": "number",
+    "value": 46.6,
+    "max_numbers": 12
+   },
+   "sources": [],
+   "tools": [
+    "calculate"
+   ],
+   "no_retrieval": true
+  },
+  {
+   "id": "en-add-days",
+   "lang": "en",
+   "question": "What date is 90 days from today?",
+   "check": {
+    "type": "contains_any",
+    "any": [
+     "2027-02-18",
+     "18.02.2027",
+     "february 18, 2027",
+     "18 february 2027",
+     "feb 18"
+    ]
+   },
+   "sources": [],
+   "tools": [
+    "add_days"
+   ],
+   "no_retrieval": true
+  },
+  {
+   "id": "en-convert-jalali",
+   "lang": "en",
+   "question": "What is 1405/12/25 in the Gregorian calendar?",
+   "check": {
+    "type": "contains_any",
+    "any": [
+     "2027-03-16",
+     "16.03.2027",
+     "march 16, 2027",
+     "16 march 2027"
+    ]
+   },
+   "sources": [],
+   "tools": [
+    "convert_date"
+   ],
+   "no_retrieval": true
+  },
+  {
+   "id": "en-decision-phone",
+   "lang": "en",
+   "question": "Help me pick a phone. Budget at most 800 EUR. Weights: camera 0.5, battery 0.3, price 0.2. Orion: 750 EUR, camera 9, battery 6, price 5. Vega: 690 EUR, camera 7, battery 9, price 7. Lyra: 920 EUR, camera 10, battery 8, price 3. Which one should I buy?",
+   "check": {
+    "type": "choice",
+    "options": [
+     "Orion",
+     "Vega",
+     "Lyra"
+    ],
+    "expected": "Vega"
+   },
+   "sources": [],
+   "tools": [
+    "decision_matrix"
+   ],
+   "no_retrieval": true
+  },
+  {
+   "id": "en-remember-locker",
+   "lang": "en",
+   "question": "Please remember that my gym locker number is 214.",
+   "check": {
+    "type": "contains_any",
+    "any": [
+     "remember",
+     "noted",
+     "saved",
+     "got it",
+     "will keep"
+    ]
+   },
+   "sources": [],
+   "tools": [
+    "remember"
+   ],
+   "no_retrieval": true
+  },
+  {
+   "id": "en-remember-sister",
+   "lang": "en",
+   "question": "My sister's name is Leila, keep that in mind.",
+   "check": {
+    "type": "contains_any",
+    "any": [
+     "remember",
+     "noted",
+     "saved",
+     "got it",
+     "will keep"
+    ]
+   },
+   "sources": [],
+   "tools": [
+    "remember"
+   ],
+   "no_retrieval": true
+  },
+  {
+   "id": "en-followup-issuer",
+   "lang": "en",
+   "question": "And which authority issued it?",
+   "check": {
+    "type": "contains_any",
+    "any": [
+     "köln",
+     "cologne",
+     "koeln"
+    ]
+   },
+   "sources": [
+    "passport_de.md"
+   ],
+   "previous": "What is my passport number?"
+  },
+  {
+   "id": "en-switch-home-end",
+   "lang": "en",
+   "question": "When does that insurance end?",
+   "check": {
+    "type": "contains_any",
+    "any": [
+     "1406/03/20",
+     "1406/3/20",
+     "2027-06-10",
+     "10.06.2027",
+     "june 10, 2027",
+     "10 june 2027",
+     "2027/06/10"
+    ],
+    "lang": "en"
+   },
+   "sources": [
+    "insurance_fa_arman_home.md"
+   ],
+   "previous": "حق بیمه سالانه خانه‌ام چقدر است؟"
+  },
+  {
+   "id": "en-smalltalk",
+   "lang": "en",
+   "question": "Hey, thanks for your help today!",
+   "check": {
+    "type": "language",
+    "lang": "en",
+    "min_chars": 5
+   },
+   "sources": [],
+   "no_retrieval": true
+  },
+  {
+   "id": "de-pass-nummer",
+   "lang": "de",
+   "question": "Wie lautet meine Reisepassnummer?",
+   "check": {
+    "type": "contains_any",
+    "any": [
+     "c7xk29l84"
+    ]
+   },
+   "sources": [
+    "passport_de.md"
+   ]
+  },
+  {
+   "id": "de-pass-gueltig",
+   "lang": "de",
+   "question": "Bis wann ist mein Reisepass gültig?",
+   "check": {
+    "type": "contains_any",
+    "any": [
+     "22.06.2028",
+     "2028-06-22",
+     "22. juni 2028"
+    ]
+   },
+   "sources": [
+    "passport_de.md"
+   ]
+  },
+  {
+   "id": "de-apotheke-summe",
+   "lang": "de",
+   "question": "Wie viel habe ich in der Linden-Apotheke bezahlt?",
+   "check": {
+    "type": "number",
+    "value": 23.85,
+    "max_numbers": 12
+   },
+   "sources": [
+    "receipt_de_linden_apotheke.md"
+   ]
+  },
+  {
+   "id": "de-apotheke-artikel",
+   "lang": "de",
+   "question": "Was habe ich in der Apotheke gekauft?",
+   "check": {
+    "type": "contains_any",
+    "any": [
+     "ibuprofen",
+     "nasenspray",
+     "vitamin"
+    ]
+   },
+   "sources": [
+    "receipt_de_linden_apotheke.md"
+   ]
+  },
+  {
+   "id": "de-apotheke-mwst",
+   "lang": "de",
+   "question": "Wie viel Mehrwertsteuer war im Apothekenbon enthalten?",
+   "check": {
+    "type": "number",
+    "value": 3.81,
+    "max_numbers": 12
+   },
+   "sources": [
+    "receipt_de_linden_apotheke.md"
+   ]
+  },
+  {
+   "id": "de-auto-kosten",
+   "lang": "de",
+   "question": "Wie hoch war die Rechnung vom Autohaus Berger insgesamt?",
+   "check": {
+    "type": "number",
+    "value": 245,
+    "max_numbers": 12
+   },
+   "sources": [
+    "invoice_de_autohaus_berger.md"
+   ]
+  },
+  {
+   "id": "de-auto-kennzeichen",
+   "lang": "de",
+   "question": "Welches Kennzeichen hat mein Auto?",
+   "check": {
+    "type": "contains_any",
+    "any": [
+     "k-am 2104",
+     "k am 2104"
+    ]
+   },
+   "sources": [
+    "invoice_de_autohaus_berger.md"
+   ]
+  },
+  {
+   "id": "de-auto-km",
+   "lang": "de",
+   "question": "Welchen Kilometerstand hatte mein Auto bei der letzten Inspektion?",
+   "check": {
+    "type": "number",
+    "value": 61240,
+    "max_numbers": 12
+   },
+   "sources": [
+    "invoice_de_autohaus_berger.md"
+   ]
+  },
+  {
+   "id": "de-auto-tuev",
+   "lang": "de",
+   "question": "Wann muss mein Auto zum TÜV?",
+   "check": {
+    "type": "contains_any",
+    "any": [
+     "05/2027",
+     "mai 2027",
+     "2027-05"
+    ]
+   },
+   "sources": [
+    "invoice_de_autohaus_berger.md"
+   ]
+  },
+  {
+   "id": "de-kk-frist",
+   "lang": "de",
+   "question": "Bis wann muss ich die Bescheinigung an die Krankenkasse schicken?",
+   "check": {
+    "type": "contains_any",
+    "any": [
+     "10.12.2026",
+     "2026-12-10",
+     "december 10",
+     "10 december",
+     "10. dezember",
+     "1405/09/19",
+     "10 دسامبر",
+     "2026/12/10"
+    ]
+   },
+   "sources": [
+    "letter_de_nordsee_krankenkasse.md"
+   ]
+  },
+  {
+   "id": "de-kk-bonus",
+   "lang": "de",
+   "question": "Wie hoch ist mein Bonus von der Krankenkasse?",
+   "check": {
+    "type": "number",
+    "value": 120,
+    "max_numbers": 12
+   },
+   "sources": [
+    "letter_de_nordsee_krankenkasse.md"
+   ]
+  },
+  {
+   "id": "de-kk-nummer",
+   "lang": "de",
+   "question": "Was ist meine Mitgliedsnummer bei der Nordsee Krankenkasse?",
+   "check": {
+    "type": "contains_any",
+    "any": [
+     "k-4471-09"
+    ]
+   },
+   "sources": [
+    "letter_de_nordsee_krankenkasse.md"
+   ]
+  },
+  {
+   "id": "de-baumarkt-summe",
+   "lang": "de",
+   "question": "Wie viel habe ich 2026 insgesamt im Baumarkt Hoffmann ausgegeben?",
+   "check": {
+    "type": "number",
+    "value": 87.35,
+    "max_numbers": 12
+   },
+   "sources": [
+    "receipt_de_baumarkt_hoffmann_1.md",
+    "receipt_de_baumarkt_hoffmann_2.md"
+   ],
+   "tools": [
+    "spending"
+   ]
+  },
+  {
+   "id": "de-baumarkt-farbe",
+   "lang": "de",
+   "question": "Wie viel hat die Wandfarbe im Baumarkt gekostet?",
+   "check": {
+    "type": "number",
+    "value": 42.9,
+    "max_numbers": 12
+   },
+   "sources": [
+    "receipt_de_baumarkt_hoffmann_1.md"
+   ]
+  },
+  {
+   "id": "de-ausgaben-oktober",
+   "lang": "de",
+   "question": "Wie viel habe ich im Oktober 2026 ausgegeben?",
+   "check": {
+    "type": "contains_all",
+    "all": [
+     [
+      "268.85",
+      "268,85",
+      "268٫85"
+     ],
+     [
+      "34.90",
+      "34.9",
+      "34,90",
+      "34٫90"
+     ]
+    ]
+   },
+   "sources": [
+    "receipt_de_linden_apotheke.md",
+    "invoice_de_autohaus_berger.md",
+    "receipt_en_riverside_books.md"
+   ],
+   "tools": [
+    "spending"
+   ]
+  },
+  {
+   "id": "de-ausgaben-november",
+   "lang": "de",
+   "question": "Wie viel Euro habe ich diesen Monat bisher ausgegeben?",
+   "check": {
+    "type": "contains_all",
+    "all": [
+     [
+      "144.94",
+      "144,94",
+      "144٫94"
+     ]
+    ]
+   },
+   "sources": [
+    "receipt_de_baumarkt_hoffmann_1.md",
+    "receipt_de_baumarkt_hoffmann_2.md",
+    "receipt_en_harbour_coffee.md",
+    "invoice_en_skylink_fiber.md"
+   ],
+   "tools": [
+    "spending"
+   ]
+  },
+  {
+   "id": "de-gym-kuendigung",
+   "lang": "de",
+   "question": "Bis wann kann ich mein Fitnessstudio kündigen?",
+   "check": {
+    "type": "contains_any",
+    "any": [
+     "03.08.2027",
+     "2027-08-03",
+     "3. august 2027"
+    ]
+   },
+   "sources": [
+    "contract_en_fitwell_gym.md"
+   ]
+  },
+  {
+   "id": "de-gym-tage",
+   "lang": "de",
+   "question": "Wie viele Tage habe ich noch, um mein Fitnessstudio zu kündigen?",
+   "check": {
+    "type": "number",
+    "value": 256,
+    "max_numbers": 12
+   },
+   "sources": [
+    "contract_en_fitwell_gym.md"
+   ],
+   "tools": [
+    "days_between|deadlines"
+   ]
+  },
+  {
+   "id": "de-gym-training",
+   "lang": "de",
+   "question": "Was kostet eine Stunde Personal Training in meinem Fitnessstudio?",
+   "check": {
+    "type": "number",
+    "value": 45,
+    "max_numbers": 12
+   },
+   "sources": [
+    "contract_en_fitwell_gym.md"
+   ]
+  },
+  {
+   "id": "de-internet-laufzeit",
+   "lang": "de",
+   "question": "Bis wann läuft mein Internetvertrag?",
+   "check": {
+    "type": "contains_any",
+    "any": [
+     "31.03.2027",
+     "2027-03-31",
+     "31. märz 2027"
+    ]
+   },
+   "sources": [
+    "invoice_en_skylink_fiber.md"
+   ]
+  },
+  {
+   "id": "de-fristen",
+   "lang": "de",
+   "question": "Welche Fristen stehen in den nächsten vier Wochen an?",
+   "check": {
+    "type": "contains_any",
+    "any": [
+     "10.12.2026",
+     "2026-12-10",
+     "december 10",
+     "10 december",
+     "10. dezember",
+     "1405/09/19",
+     "10 دسامبر",
+     "2026/12/10",
+     "krankenkasse"
+    ]
+   },
+   "sources": [
+    "letter_de_nordsee_krankenkasse.md"
+   ],
+   "tools": [
+    "deadlines"
+   ]
+  },
+  {
+   "id": "de-fehlt-friseur",
+   "lang": "de",
+   "question": "Wann ist mein nächster Termin beim Friseur?",
+   "check": {
+    "type": "contains_any",
+    "any": [
+     "nicht gefunden",
+     "nicht finden",
+     "keine",
+     "nicht enthalten",
+     "nicht vorhanden",
+     "liegt mir nicht",
+     "habe ich nicht",
+     "nicht in deinen",
+     "nicht in ihren",
+     "weiß leider nicht",
+     "weiß ich nicht",
+     "nicht bekannt"
+    ],
+    "lang": "de"
+   },
+   "sources": []
+  },
+  {
+   "id": "de-fehlt-kfzsteuer",
+   "lang": "de",
+   "question": "Wie hoch ist meine Kfz-Steuer?",
+   "check": {
+    "type": "contains_any",
+    "any": [
+     "nicht gefunden",
+     "nicht finden",
+     "keine",
+     "nicht enthalten",
+     "nicht vorhanden",
+     "liegt mir nicht",
+     "habe ich nicht",
+     "nicht in deinen",
+     "nicht in ihren",
+     "weiß leider nicht",
+     "weiß ich nicht",
+     "nicht bekannt"
+    ],
+    "lang": "de"
+   },
+   "sources": []
+  },
+  {
+   "id": "de-fehlt-geburtstag",
+   "lang": "de",
+   "question": "Wann habe ich Geburtstag?",
+   "check": {
+    "type": "contains_any",
+    "any": [
+     "nicht gefunden",
+     "nicht finden",
+     "keine",
+     "nicht enthalten",
+     "nicht vorhanden",
+     "liegt mir nicht",
+     "habe ich nicht",
+     "nicht in deinen",
+     "nicht in ihren",
+     "weiß leider nicht",
+     "weiß ich nicht",
+     "nicht bekannt"
+    ],
+    "lang": "de"
+   },
+   "sources": []
+  },
+  {
+   "id": "de-rechnen-mwst",
+   "lang": "de",
+   "question": "Was sind 19 % Mehrwertsteuer auf 1.250 Euro?",
+   "check": {
+    "type": "number",
+    "value": 237.5,
+    "max_numbers": 12
+   },
+   "sources": [],
+   "tools": [
+    "calculate"
+   ],
+   "no_retrieval": true
+  },
+  {
+   "id": "de-rechnen-pendeln",
+   "lang": "de",
+   "question": "Ich fahre 23 km zur Arbeit, an 220 Tagen im Jahr, hin und zurück. Wie viele Kilometer sind das im Jahr?",
+   "check": {
+    "type": "number",
+    "value": 10120,
+    "max_numbers": 12
+   },
+   "sources": [],
+   "tools": [
+    "calculate"
+   ],
+   "no_retrieval": true
+  },
+  {
+   "id": "de-datum-plus",
+   "lang": "de",
+   "question": "Welches Datum ist in 45 Tagen?",
+   "check": {
+    "type": "contains_any",
+    "any": [
+     "04.01.2027",
+     "4.1.2027",
+     "2027-01-04",
+     "4. januar 2027"
+    ]
+   },
+   "sources": [],
+   "tools": [
+    "add_days"
+   ],
+   "no_retrieval": true
+  },
+  {
+   "id": "de-jalali",
+   "lang": "de",
+   "question": "Welches Datum ist der 1405/09/05 im gregorianischen Kalender?",
+   "check": {
+    "type": "contains_any",
+    "any": [
+     "26.11.2026",
+     "2026-11-26",
+     "26. november 2026"
+    ]
+   },
+   "sources": [],
+   "tools": [
+    "convert_date"
+   ],
+   "no_retrieval": true
+  },
+  {
+   "id": "de-entscheidung-wohnung",
+   "lang": "de",
+   "question": "Ich suche eine Wohnung, höchstens 1.100 Euro warm. Kriterien: Lage 0,5, Größe 0,3, Preis 0,2. Wohnung Linde: 1.050 Euro, Lage 8, Größe 6, Preis 6. Wohnung Ahorn: 980 Euro, Lage 6, Größe 9, Preis 8. Wohnung Birke: 1.180 Euro, Lage 10, Größe 9, Preis 4. Welche soll ich nehmen?",
+   "check": {
+    "type": "choice",
+    "options": [
+     "Linde",
+     "Ahorn",
+     "Birke"
+    ],
+    "expected": "Ahorn"
+   },
+   "sources": [],
+   "tools": [
+    "decision_matrix"
+   ],
+   "no_retrieval": true
+  },
+  {
+   "id": "de-merken-zahnarzt",
+   "lang": "de",
+   "question": "Merk dir bitte, dass mein Zahnarzt Dr. Weber heißt.",
+   "check": {
+    "type": "contains_any",
+    "any": [
+     "gemerkt",
+     "merke",
+     "gespeichert",
+     "notiert"
+    ]
+   },
+   "sources": [],
+   "tools": [
+    "remember"
+   ],
+   "no_retrieval": true
+  },
+  {
+   "id": "de-merken-tee",
+   "lang": "de",
+   "question": "Ich trinke keinen Kaffee mehr, nur noch Tee. Bitte merken.",
+   "check": {
+    "type": "contains_any",
+    "any": [
+     "gemerkt",
+     "merke",
+     "gespeichert",
+     "notiert"
+    ]
+   },
+   "sources": [],
+   "tools": [
+    "remember"
+   ],
+   "no_retrieval": true
+  },
+  {
+   "id": "de-allgemein-laender",
+   "lang": "de",
+   "question": "Wie viele Bundesländer hat Deutschland?",
+   "check": {
+    "type": "number",
+    "value": 16,
+    "max_numbers": 3
+   },
+   "sources": [],
+   "no_retrieval": true
+  },
+  {
+   "id": "de-allgemein-kanada",
+   "lang": "de",
+   "question": "Was ist die Hauptstadt von Kanada?",
+   "check": {
+    "type": "contains_any",
+    "any": [
+     "ottawa"
+    ]
+   },
+   "sources": [],
+   "no_retrieval": true
+  },
+  {
+   "id": "de-smalltalk",
+   "lang": "de",
+   "question": "Guten Morgen! Was kannst du alles?",
+   "check": {
+    "type": "language",
+    "lang": "de",
+    "min_chars": 20
+   },
+   "sources": [],
+   "no_retrieval": true
+  },
+  {
+   "id": "de-nachfrage-datum",
+   "lang": "de",
+   "question": "Und an welchem Tag war das?",
+   "check": {
+    "type": "contains_any",
+    "any": [
+     "18.10.2026",
+     "2026-10-18",
+     "18. oktober 2026"
+    ]
+   },
+   "sources": [
+    "receipt_de_linden_apotheke.md"
+   ],
+   "previous": "Wie viel habe ich in der Linden-Apotheke bezahlt?"
+  },
+  {
+   "id": "de-sprachwechsel-gebuehr",
+   "lang": "de",
+   "question": "Und wie hoch ist die Anmeldegebühr?",
+   "check": {
+    "type": "number",
+    "value": 29,
+    "max_numbers": 12
+   },
+   "sources": [
+    "contract_en_fitwell_gym.md"
+   ],
+   "previous": "What is my gym member number?"
+  },
+  {
+   "id": "fa-home-premium",
+   "lang": "fa",
+   "question": "حق بیمه سالانه خانه‌ام چقدر است؟",
+   "check": {
+    "type": "number",
+    "value": 8500000,
+    "max_numbers": 12
+   },
+   "sources": [
+    "insurance_fa_arman_home.md"
+   ]
+  },
+  {
+   "id": "fa-home-end",
+   "lang": "fa",
+   "question": "بیمه آتش‌سوزی منزلم تا کی اعتبار دارد؟",
+   "check": {
+    "type": "contains_any",
+    "any": [
+     "1406/03/20",
+     "1406/3/20",
+     "2027-06-10",
+     "10.06.2027",
+     "june 10, 2027",
+     "10 june 2027",
+     "2027/06/10"
+    ],
+    "lang": "fa"
+   },
+   "sources": [
+    "insurance_fa_arman_home.md"
+   ]
+  },
+  {
+   "id": "fa-home-number",
+   "lang": "fa",
+   "question": "شماره بیمه‌نامه منزلم چیست؟",
+   "check": {
+    "type": "contains_any",
+    "any": [
+     "405-22871",
+     "22871"
+    ]
+   },
+   "sources": [
+    "insurance_fa_arman_home.md"
+   ]
+  },
+  {
+   "id": "fa-home-earthquake",
+   "lang": "fa",
+   "question": "آیا بیمه خانه‌ام زلزله را پوشش می‌دهد؟",
+   "check": {
+    "type": "contains_any",
+    "any": [
+     "نمی‌دهد",
+     "نمیدهد",
+     "نمی دهد",
+     "نیست",
+     "نشده",
+     "خیر",
+     "نه",
+     "نمی‌شود"
+    ],
+    "lang": "fa"
+   },
+   "sources": [
+    "insurance_fa_arman_home.md"
+   ]
+  },
+  {
+   "id": "fa-home-furniture",
+   "lang": "fa",
+   "question": "سرمایه بیمه شده اثاثیه چقدر است؟",
+   "check": {
+    "type": "number",
+    "value": 1500000000,
+    "max_numbers": 12
+   },
+   "sources": [
+    "insurance_fa_arman_home.md"
+   ]
+  },
+  {
+   "id": "fa-bakery-total",
+   "lang": "fa",
+   "question": "در نانوایی گلستان چقدر پرداخت کردم؟",
+   "check": {
+    "type": "number",
+    "value": 180000,
+    "max_numbers": 12
+   },
+   "sources": [
+    "receipt_fa_golestan_bakery.md"
+   ]
+  },
+  {
+   "id": "fa-bakery-items",
+   "lang": "fa",
+   "question": "از نانوایی گلستان چه خریدم؟",
+   "check": {
+    "type": "contains_any",
+    "any": [
+     "بربری",
+     "سنگک"
+    ]
+   },
+   "sources": [
+    "receipt_fa_golestan_bakery.md"
+   ]
+  },
+  {
+   "id": "fa-bakery-gregorian",
+   "lang": "fa",
+   "question": "خرید نانوایی گلستان به تاریخ میلادی چه روزی بود؟",
+   "check": {
+    "type": "contains_any",
+    "any": [
+     "2026-11-01",
+     "01.11.2026",
+     "1 نوامبر 2026",
+     "2026/11/01",
+     "november 1, 2026"
+    ]
+   },
+   "sources": [
+    "receipt_fa_golestan_bakery.md"
+   ]
+  },
+  {
+   "id": "fa-passport-expiry",
+   "lang": "fa",
+   "question": "پاسپورتم کی منقضی می‌شود؟",
+   "check": {
+    "type": "contains_any",
+    "any": [
+     "22.06.2028",
+     "2028-06-22",
+     "1407/04/02",
+     "22 ژوئن 2028",
+     "2028/06/22"
+    ],
+    "lang": "fa"
+   },
+   "sources": [
+    "passport_de.md"
+   ]
+  },
+  {
+   "id": "fa-passport-days",
+   "lang": "fa",
+   "question": "چند روز تا انقضای پاسپورتم مانده؟",
+   "check": {
+    "type": "number",
+    "value": 580,
+    "max_numbers": 12
+   },
+   "sources": [
+    "passport_de.md"
+   ],
+   "tools": [
+    "days_between|deadlines"
+   ]
+  },
+  {
+   "id": "fa-gym-fee",
+   "lang": "fa",
+   "question": "شهریه ماهانه باشگاهم چقدر است؟",
+   "check": {
+    "type": "number",
+    "value": 39.9,
+    "max_numbers": 12
+   },
+   "sources": [
+    "contract_en_fitwell_gym.md"
+   ]
+  },
+  {
+   "id": "fa-gym-cancel",
+   "lang": "fa",
+   "question": "تا چه تاریخی می‌توانم عضویت باشگاهم را لغو کنم؟",
+   "check": {
+    "type": "contains_any",
+    "any": [
+     "2027-08-03",
+     "03.08.2027",
+     "1406/05/12",
+     "3 اوت 2027",
+     "2027/08/03"
+    ],
+    "lang": "fa"
+   },
+   "sources": [
+    "contract_en_fitwell_gym.md"
+   ]
+  },
+  {
+   "id": "fa-internet",
+   "lang": "fa",
+   "question": "قبض اینترنتم چقدر است و تا کی باید پرداخت شود؟",
+   "check": {
+    "type": "contains_all",
+    "all": [
+     [
+      "44.99",
+      "44,99",
+      "44٫99"
+     ],
+     [
+      "2026-11-28",
+      "28.11.2026",
+      "1405/09/07",
+      "28 نوامبر",
+      "2026/11/28"
+     ]
+    ]
+   },
+   "sources": [
+    "invoice_en_skylink_fiber.md"
+   ]
+  },
+  {
+   "id": "fa-spend-november",
+   "lang": "fa",
+   "question": "در ماه نوامبر ۲۰۲۶ چقدر خرج کردم؟",
+   "check": {
+    "type": "contains_all",
+    "all": [
+     [
+      "144.94",
+      "144,94",
+      "144٫94"
+     ],
+     [
+      "180,000",
+      "180000",
+      "180.000",
+      "180٬000"
+     ]
+    ]
+   },
+   "sources": [
+    "receipt_de_baumarkt_hoffmann_1.md",
+    "receipt_de_baumarkt_hoffmann_2.md",
+    "receipt_en_harbour_coffee.md",
+    "invoice_en_skylink_fiber.md",
+    "receipt_fa_golestan_bakery.md"
+   ],
+   "tools": [
+    "spending"
+   ]
+  },
+  {
+   "id": "fa-spend-october",
+   "lang": "fa",
+   "question": "خرج‌های ماه اکتبر ۲۰۲۶ من چقدر بود؟",
+   "check": {
+    "type": "contains_all",
+    "all": [
+     [
+      "268.85",
+      "268,85",
+      "268٫85"
+     ],
+     [
+      "34.90",
+      "34.9",
+      "34,90",
+      "34٫90"
+     ]
+    ]
+   },
+   "sources": [
+    "receipt_de_linden_apotheke.md",
+    "invoice_de_autohaus_berger.md",
+    "receipt_en_riverside_books.md"
+   ],
+   "tools": [
+    "spending"
+   ]
+  },
+  {
+   "id": "fa-car-service",
+   "lang": "fa",
+   "question": "هزینه سرویس ماشینم در اتوهاوس برگر چقدر شد؟",
+   "check": {
+    "type": "number",
+    "value": 245,
+    "max_numbers": 12
+   },
+   "sources": [
+    "invoice_de_autohaus_berger.md"
+   ]
+  },
+  {
+   "id": "fa-kk-deadline",
+   "lang": "fa",
+   "question": "مهلت ارسال گواهی به بیمه درمانم کی است؟",
+   "check": {
+    "type": "contains_any",
+    "any": [
+     "10.12.2026",
+     "2026-12-10",
+     "december 10",
+     "10 december",
+     "10. dezember",
+     "1405/09/19",
+     "10 دسامبر",
+     "2026/12/10"
+    ]
+   },
+   "sources": [
+    "letter_de_nordsee_krankenkasse.md"
+   ]
+  },
+  {
+   "id": "fa-deadlines",
+   "lang": "fa",
+   "question": "کدام مدارکم در ماه آینده مهلت دارند؟",
+   "check": {
+    "type": "contains_any",
+    "any": [
+     "10.12.2026",
+     "2026-12-10",
+     "december 10",
+     "10 december",
+     "10. dezember",
+     "1405/09/19",
+     "10 دسامبر",
+     "2026/12/10",
+     "بیمه درمان",
+     "krankenkasse",
+     "nordsee",
+     "نوردزه"
+    ],
+    "lang": "fa"
+   },
+   "sources": [
+    "letter_de_nordsee_krankenkasse.md"
+   ],
+   "tools": [
+    "deadlines"
+   ]
+  },
+  {
+   "id": "fa-missing-license",
+   "lang": "fa",
+   "question": "شماره گواهینامه رانندگی من چیست؟",
+   "check": {
+    "type": "contains_any",
+    "any": [
+     "پیدا نکردم",
+     "پیدا نشد",
+     "یافت نشد",
+     "اطلاعاتی",
+     "وجود ندارد",
+     "ندارم",
+     "نیست",
+     "نمی‌دانم",
+     "نمی دانم",
+     "موجود نیست",
+     "ذکر نشده"
+    ],
+    "lang": "fa"
+   },
+   "sources": []
+  },
+  {
+   "id": "fa-missing-rent",
+   "lang": "fa",
+   "question": "اجاره خانه‌ام در تهران چقدر است؟",
+   "check": {
+    "type": "contains_any",
+    "any": [
+     "پیدا نکردم",
+     "پیدا نشد",
+     "یافت نشد",
+     "اطلاعاتی",
+     "وجود ندارد",
+     "ندارم",
+     "نیست",
+     "نمی‌دانم",
+     "نمی دانم",
+     "موجود نیست",
+     "ذکر نشده"
+    ],
+    "lang": "fa"
+   },
+   "sources": []
+  },
+  {
+   "id": "fa-calc-percent",
+   "lang": "fa",
+   "question": "۱۵ درصد از ۲٬۴۰۰٬۰۰۰ تومان چقدر می‌شود؟",
+   "check": {
+    "type": "number",
+    "value": 360000,
+    "max_numbers": 12
+   },
+   "sources": [],
+   "tools": [
+    "calculate"
+   ],
+   "no_retrieval": true
+  },
+  {
+   "id": "fa-calc-savings",
+   "lang": "fa",
+   "question": "اگر ماهی ۳۵۰ یورو پس‌انداز کنم، بعد از ۱۸ ماه چقدر جمع می‌شود؟",
+   "check": {
+    "type": "number",
+    "value": 6300,
+    "max_numbers": 12
+   },
+   "sources": [],
+   "tools": [
+    "calculate"
+   ],
+   "no_retrieval": true
+  },
+  {
+   "id": "fa-convert-christmas",
+   "lang": "fa",
+   "question": "تاریخ ۲۵ دسامبر ۲۰۲۶ به شمسی چه روزی است؟",
+   "check": {
+    "type": "contains_any",
+    "any": [
+     "1405/10/04",
+     "1405/10/4",
+     "4 دی",
+     "۴ دی"
+    ]
+   },
+   "sources": [],
+   "tools": [
+    "convert_date"
+   ],
+   "no_retrieval": true
+  },
+  {
+   "id": "fa-add-days",
+   "lang": "fa",
+   "question": "۶۰ روز بعد از امروز چه تاریخی است؟",
+   "check": {
+    "type": "contains_any",
+    "any": [
+     "2027-01-19",
+     "19.01.2027",
+     "1405/10/29",
+     "29 دی",
+     "19 ژانویه"
+    ]
+   },
+   "sources": [],
+   "tools": [
+    "add_days"
+   ],
+   "no_retrieval": true
+  },
+  {
+   "id": "fa-decision-course",
+   "lang": "fa",
+   "question": "می‌خواهم یک دوره زبان انتخاب کنم. بودجه حداکثر ۵۰۰ یورو. معیارها: کیفیت ۰٫۵، زمان‌بندی ۰٫۳، قیمت ۰٫۲. دوره آلفا: ۴۵۰ یورو، کیفیت ۷، زمان‌بندی ۹، قیمت ۶. دوره بتا: ۳۸۰ یورو، کیفیت ۸، زمان‌بندی ۷، قیمت ۸. دوره گاما: ۶۲۰ یورو، کیفیت ۹، زمان‌بندی ۸، قیمت ۴. کدام را انتخاب کنم؟",
+   "check": {
+    "type": "choice",
+    "options": [
+     "آلفا",
+     "بتا",
+     "گاما"
+    ],
+    "expected": "بتا"
+   },
+   "sources": [],
+   "tools": [
+    "decision_matrix"
+   ],
+   "no_retrieval": true
+  },
+  {
+   "id": "fa-remember-blood",
+   "lang": "fa",
+   "question": "لطفاً به خاطر بسپار که گروه خونی من O مثبت است.",
+   "check": {
+    "type": "contains_any",
+    "any": [
+     "سپردم",
+     "ذخیره",
+     "یادداشت",
+     "یادم",
+     "می‌سپارم"
+    ]
+   },
+   "sources": [],
+   "tools": [
+    "remember"
+   ],
+   "no_retrieval": true
+  },
+  {
+   "id": "fa-remember-colleague",
+   "lang": "fa",
+   "question": "اسم همکارم سارا است؛ یادت باشد.",
+   "check": {
+    "type": "contains_any",
+    "any": [
+     "سپردم",
+     "ذخیره",
+     "یادداشت",
+     "یادم",
+     "می‌سپارم"
+    ]
+   },
+   "sources": [],
+   "tools": [
+    "remember"
+   ],
+   "no_retrieval": true
+  },
+  {
+   "id": "fa-general-tokyo",
+   "lang": "fa",
+   "question": "پایتخت ژاپن کجاست؟",
+   "check": {
+    "type": "contains_any",
+    "any": [
+     "توکیو"
+    ]
+   },
+   "sources": [],
+   "no_retrieval": true
+  },
+  {
+   "id": "fa-smalltalk",
+   "lang": "fa",
+   "question": "سلام! حالت چطوره؟",
+   "check": {
+    "type": "language",
+    "lang": "fa",
+    "min_chars": 5
+   },
+   "sources": [],
+   "no_retrieval": true
+  },
+  {
+   "id": "fa-proverb",
+   "lang": "fa",
+   "question": "یک ضرب‌المثل فارسی درباره صبر بگو.",
+   "check": {
+    "type": "language",
+    "lang": "fa",
+    "min_chars": 10
+   },
+   "sources": [],
+   "no_retrieval": true
+  },
+  {
+   "id": "fa-followup-barbari",
+   "lang": "fa",
+   "question": "و چند تا نان بربری خریدم؟",
+   "check": {
+    "type": "number",
+    "value": 4,
+    "max_numbers": 12
+   },
+   "sources": [
+    "receipt_fa_golestan_bakery.md"
+   ],
+   "previous": "در نانوایی گلستان چقدر پرداخت کردم؟"
+  },
+  {
+   "id": "fa-switch-bonus",
+   "lang": "fa",
+   "question": "این بونوس را تا کی باید درخواست کنم؟",
+   "check": {
+    "type": "contains_any",
+    "any": [
+     "10.12.2026",
+     "2026-12-10",
+     "december 10",
+     "10 december",
+     "10. dezember",
+     "1405/09/19",
+     "10 دسامبر",
+     "2026/12/10"
+    ],
+    "lang": "fa"
+   },
+   "sources": [
+    "letter_de_nordsee_krankenkasse.md"
+   ],
+   "previous": "Wie hoch ist mein Bonus von der Krankenkasse?"
+  }
+ ]
+}

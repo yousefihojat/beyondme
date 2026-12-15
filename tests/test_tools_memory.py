@@ -53,6 +53,9 @@ def test_date_tools_and_errors():
     box = basic_tools(today=lambda: TODAY)
     result = box.run("days_between", {"start": "today", "end": "01.03.2027"}).result
     assert result["days"] == 78 and result["end"]["jalali"] == "1405/12/10"
+    assert result["weeks_and_days"] == "11 weeks and 1 day"
+    assert box.run("days_between", {"start": "today", "end": "2026-12-21"}).result["weeks_and_days"] == \
+        "1 week and 1 day"
     assert box.run("days_between", '{"start": "1405/08/20", "end": "2026-11-14"}').result["days"] == 3
     assert box.run("add_days", {"date": "2026-12-13", "days": 30}).result["date"] == "2027-01-12"
     assert box.run("convert_date", {"date": "۱۴۰۶/۰۱/۱۵"}).result["date"] == "2027-04-04"

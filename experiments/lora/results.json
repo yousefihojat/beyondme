@@ -1,0 +1,28 @@
+{
+ "date": "2026-12-15",
+ "machine": "Apple M2 Pro, 32 GB",
+ "base": "mlx-community/gemma-4-e4b-it-4bit (Gemma 4 E4B, 4-bit), saved text-only through mlx-lm",
+ "teacher": "gemma4:26b-mlx, through BeyondMe's own chat code, 2 answers per training question",
+ "training_data": {"questions": 106, "answers": 212, "kept": 188, "train_examples": 148, "valid_examples": 18,
+                   "answer_tokens": 5487},
+ "training": {"method": "LoRA rank 8, scale 20, last 16 of 42 layers, lr 1e-4, batch 1 x 4 accumulation",
+              "trainable_parameters": "6.9M of 7.46B (0.093 %)",
+              "loss": "cross-entropy on the answer tokens only (experiments/lora/train.py)",
+              "validation_loss": {"1": 0.981, "100": 0.568, "200": 0.676, "296": 0.645},
+              "checkpoint_used": 100},
+ "evaluation": {
+  "benchmark_36_greedy": {"base": {"total": "29/36", "en": "14/20", "de": "8/9", "fa": "7/7"},
+                          "lora": {"total": "24/36", "en": "10/20", "de": "7/9", "fa": "7/7"}},
+  "documents_22_temperature_0.7": {
+   "base": {"runs": [20, 20, 20, 18], "mean": 19.5, "crashes": 0},
+   "lora": {"runs": [18, 21, 20, 20, 21], "mean": 20.0, "crashes": 1,
+            "crash": "model server error 500: expected 'call:' prefix (malformed tool call)"}},
+  "tool_calls_in_4_document_runs": {
+   "base": {"calculate": 3, "days_between": 3, "spending": 6, "convert_date": 3, "decision_matrix": 3},
+   "lora": {"calculate": 0, "days_between": 4, "spending": 8, "convert_date": 2, "decision_matrix": 0}},
+  "seconds_per_document_answer": {"base": 1.8, "lora": 1.1},
+  "generation_tokens_per_second": {"base": 56.1, "lora": 56.1},
+  "audition_score": {"base": 86.8, "lora": 75.8, "gemma4:26b-mlx_for_reference": 98}
+ },
+ "decision": "not used: worse general answers (29 -> 24), one broken tool call, and it copied the teacher's habit of skipping the calculator"
+}

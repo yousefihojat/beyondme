@@ -32,6 +32,8 @@ python-preference = "only-managed"
 
 [dependency-groups]
 dev = ["pytest>=8"]
+# Only for the LoRA experiment (experiments/lora), Apple silicon only: uv sync --group lora
+lora = ["mlx-lm[train]==0.32.2; sys_platform == 'darwin'"]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]

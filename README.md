@@ -289,7 +289,7 @@ Larger models (Qwen4 35B, Qwen3-Coder-Next 80B) on a 64 GB Intel laptop scored
 ## Development
 
 ```bash
-uv run --group dev pytest           # 198 tests, no model server needed (CI: Linux and macOS)
+uv run --group dev pytest           # 206 tests, no model server needed (CI: Linux and macOS)
 uv run python -m evals.rag_eval     # answers from the demo documents (needs Ollama)
 xcrun swift test --package-path macos   # 27 tests for the menu-bar app (CI: macOS)
 ```
@@ -306,4 +306,6 @@ xcrun swift test --package-path macos   # 27 tests for the menu-bar app (CI: mac
 8. ~~macOS menu-bar app~~ - done
 9. ~~Voice input (whisper.cpp)~~ - done
 10. ~~Model manager: suggest models that fit this computer, test them, switch and upgrade~~ - done
-11. LoRA personalisation experiment on a small model, measured against the base
+11. ~~LoRA personalisation experiment on a small model, measured against the base~~ - done, not used:
+    worse general answers and one broken tool call ([ADR 0008](docs/adr/0008-lora-experiment.md),
+    [experiments/lora](experiments/lora))

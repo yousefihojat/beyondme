@@ -232,6 +232,43 @@ def test_audition_downloads_tests_and_cleans_up(tmp_path):
     assert calls == ["winner:1b"]
 
 
+def test_try_with_yes_downloads_but_never_switches_on_its_own(tmp_path, monkeypatch):
+    from beyondme import cli
+    from beyondme.audition import Report
+
+    config = tmp_path / "config.toml"
+    config.write_text(f'data_dir = "{tmp_path / "data"}"\n')
+    fake = FakeOllama({"gemma4:26b-mlx": 1, "better:4b": 1})
+    seen = {}
+
+    class StubAudition:
+        def __init__(self, settings, *rest, **kw):
+            self.current = settings.model
+
+        def run(self, names, *, baseline, keep, confirm):
+            seen["download ok"] = confirm("Download better:4b (3.0 GB) for the test?")
+            result = Result("better:4b", "34/36", "22/22", tokens_per_second=60, score=97)
+            return Report([result], "better:4b", self.current, [], {})
+
+    def no_keyboard(prompt):
+        raise EOFError
+
+    monkeypatch.setattr(cli, "Audition", StubAudition)
+    code = main(["--config", str(config), "models", "try", "better:4b", "--yes"], client_factory=lambda s: fake,
+                out=open(tmp_path / "out.txt", "w"), input_fn=no_keyboard)
+    assert code == 0 and seen["download ok"] is True
+    assert load_settings(config).model == "gemma4:26b-mlx"  # recommended, but not switched
+
+
+def test_audition_finds_local_models_without_the_latest_tag(tmp_path):
+    # Models made with "ollama create name" are listed as "name:latest".
+    table = {"current:1b": ("30/36", "20/22", 40), "my-model": ("31/36", "21/22", 45)}
+    fake = FakeOllama({"current:1b": 1, "my-model:latest": 1})
+    report = make_audition(tmp_path, fake, table).run(["my-model"], confirm=lambda q: False)
+    assert fake.pulled == [] and not report.skipped
+    assert [r.model for r in report.results] == ["current:1b", "my-model"]
+
+
 def test_audition_skips_what_cannot_work(tmp_path):
     table = {"current:1b": ("30/36", "20/22", 40)}
     fake = FakeOllama({"current:1b": 1})

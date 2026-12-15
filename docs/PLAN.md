@@ -217,6 +217,13 @@ in the documents and memory, where they can be deleted), fuse it, import it into
 Ollama, and measure base against base+LoRA with the benchmark and the document
 evaluation. The result, good or bad, goes into an ADR.
 
+Done 2026-12-15 (docs/adr/0008-lora-experiment.md): trained on answers of the 26B
+model over made-up documents (the owner's own marked answers do not exist yet).
+The LoRA matched the plain E4B on documents (20.0 vs 19.5 of 22) but lost general
+ability (24 vs 29 of 36), wrote one broken tool call and stopped calling the
+calculator. Not used. The plain E4B (87 points, 56 tokens/s) is a candidate for a
+quick-answer role.
+
 ### Future side projects
 
 - **Train a tiny language model from scratch** (GPT-2 size, about 100M parameters), following nanoGPT / nanochat, on the Mac or on rented GPUs (about $100). Goal: understand pre-training end to end; portfolio piece. Not meant to replace the assistant model.

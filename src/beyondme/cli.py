@@ -744,19 +744,21 @@ def models_command(args: argparse.Namespace, settings: Settings, client_factory:
         return 0
 
     if action == "try":
-        def confirm(question: str) -> bool:
-            if args.yes:
-                return True
+        def ask(question: str) -> bool:
             try:
                 return input_fn(f"{question} [y/N] ").strip().lower() in ("y", "yes", "j", "ja")
             except EOFError:  # no keyboard (for example started from a script): never switch on its own
                 return False
 
+        def confirm_download(question: str) -> bool:
+            return args.yes or ask(question)  # --yes covers downloads only, never the switch
+
         audition = Audition(settings, client, catalog, machine, log=console.dim)
         console.write(f"This computer: {machine.describe()}")
         console.write("Each model answers 36 benchmark questions and 22 questions about the demo documents; "
                       "this takes about 10 minutes per model.")
-        report = audition.run(args.names, baseline=not args.no_baseline, keep=args.keep, confirm=confirm)
+        report = audition.run(args.names, baseline=not args.no_baseline, keep=args.keep,
+                              confirm=confirm_download)
         console.write("\n" + report.table())
         for name, reason in report.skipped.items():
             console.write(f"Skipped {name}: {reason}")
@@ -770,7 +772,7 @@ def models_command(args: argparse.Namespace, settings: Settings, client_factory:
             console.write(f"Recommendation: keep {best}.")
             return 0
         console.write(f"Recommendation: {best}.")
-        if confirm(f"Use {best} as your main model now?"):
+        if ask(f"Use {best} as your main model now?"):
             return use_model(best, "chat", settings, client, catalog, console, args)
         console.write(f"Switch later with: beyondme models use {best}")
         return 0
